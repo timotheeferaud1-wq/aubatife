@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prix, memeModele, pourCompleter, GUIDE_TAILLES, categorie } from "@/lib/produits";
-import { chargerCatalogue } from "@/lib/catalogue";
+import { chargerCatalogue, chargerLooks } from "@/lib/catalogue";
+import PhotoLook from "../../components/PhotoLook";
 
 export const revalidate = 60;
 
@@ -26,6 +27,7 @@ export default async function FicheProduit({ params }) {
   const { produits, categories, p } = await trouver(await params);
   if (!p) notFound();
   const variantes = memeModele(produits, p);
+  const vuDans = (await chargerLooks()).filter((l) => l.points.some((pt) => pt.slug === p.slug));
   const fam = categorie(categories, p.famille);
   const typ = categorie(categories, p.categorie);
 
@@ -96,6 +98,18 @@ export default async function FicheProduit({ params }) {
           </div>
         </div>
       </div>
+
+      {vuDans.length > 0 && (
+        <section className="completer anim">
+          <div className="completer-entete">
+            <h2>Vu dans le lookbook</h2>
+            <Link href="/lookbook" className="lien-souligne">Tout le lookbook →</Link>
+          </div>
+          <div className="lookbook-grille">
+            {vuDans.map((l) => <PhotoLook key={l.id} look={l} produits={produits} />)}
+          </div>
+        </section>
+      )}
 
       <section className="completer anim">
         <div className="completer-entete">

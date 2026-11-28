@@ -421,3 +421,20 @@ a:hover .logo-marque::after { animation: couture 1.2s linear infinite; }
   .bouton-look-flottant { right: 0.9rem; bottom: 0.9rem; padding: 0.7rem 1rem; font-size: 0.85rem; }
   .pied { padding-bottom: 5rem; }
 }
+
+/* ---------- Lookbook (photos à points) ---------- */
+.lookbook-grille { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; }
+.photo-look { display: flex; flex-direction: column; gap: 0.8rem; }
+.photo-look-cadre { position: relative; border-radius: 22px; overflow: hidden; background: var(--doux); }
+.photo-look-cadre > img { width: 100%; display: block; aspect-ratio: 825 / 1024; object-fit: cover; }
+.photo-look .bulle-produit { bottom: 1rem; }
+.photo-look-indice { position: absolute; left: 1rem; top: 1rem; background: rgba(251,247,241,.92); padding: 0.35rem 0.8rem; border-radius: 999px; font-size: 0.78rem; color: var(--encre); pointer-events: none; }
+.photo-look figcaption { display: flex; flex-direction: column; gap: 0.2rem; }
+.photo-look figcaption strong { font-family: "Fraunces", serif; font-weight: 500; font-size: 1.3rem; }
+.photo-look-pieces { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; font-size: 0.9rem; margin-top: 0.2rem; }
+.bouton-petit { padding: 0.5rem 1.1rem; font-size: 0.85rem; margin-top: 0.2rem; }
+.accueil-look { max-width: 560px; margin: 0 auto; }
+.looks-entete .lien-souligne { display: inline-block; margin-top: -1rem; margin-bottom: 1.5rem; }
+@media (max-width: 900px) {
+  .lookbook-grille { grid-template-columns: 1fr; gap: 2.5rem; }
+}

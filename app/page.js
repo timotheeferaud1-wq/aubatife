@@ -2,7 +2,8 @@ import Link from "next/link";
 import CarteProduit from "./components/CarteProduit";
 import NewsletterForm from "./components/NewsletterForm";
 import { memeModele } from "@/lib/produits";
-import { chargerProduits } from "@/lib/catalogue";
+import { chargerProduits, chargerLooks } from "@/lib/catalogue";
+import PhotoLook from "./components/PhotoLook";
 
 export const revalidate = 60;
 
@@ -13,7 +14,7 @@ const UNIVERS = [
 ];
 
 export default async function Home() {
-  const produits = await chargerProduits();
+  const [produits, looks] = await Promise.all([chargerProduits(), chargerLooks()]);
   const nouveautes = produits.filter((p) => p.nouveau).slice(0, 4);
 
   return (
@@ -65,6 +66,18 @@ export default async function Home() {
           {nouveautes.map((p) => <CarteProduit key={p.slug} p={p} couleurs={memeModele(produits, p)} />)}
         </div>
       </section>
+
+      {looks[0] && (
+        <section className="section">
+          <div className="section-entete anim">
+            <h2>Shop the look</h2>
+            <Link href="/lookbook" className="lien-souligne">Tout le lookbook →</Link>
+          </div>
+          <div className="accueil-look anim">
+            <PhotoLook look={looks[0]} produits={produits} />
+          </div>
+        </section>
+      )}
 
       <section className="histoire anim">
         <img src="/ambiance/bloomers-collection.jpg" alt="Les bloomers en velours de l'atelier" loading="lazy" />

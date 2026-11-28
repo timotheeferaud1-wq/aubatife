@@ -51,6 +51,7 @@ export default function LookClient({ produits, lookInitial }) {
         <p className="surtitre">Composer un look</p>
         <h1>Besoin d&apos;une idée ?</h1>
         <p className="sous-titre">Associe nos pièces sur le petit mannequin, ou laisse-nous proposer un look qui va bien ensemble. Touche un point pour voir la pièce.</p>
+        <Link href="/lookbook" className="lien-souligne">Voir les looks en photo →</Link>
       </header>
 
       <div className="looks-grille">

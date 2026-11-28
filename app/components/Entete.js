@@ -9,6 +9,7 @@ import Logo from "./Logo";
 const PRINCIPAUX = [
   { href: "/", label: "Accueil" },
   { href: "/boutique", label: "Boutique" },
+  { href: "/lookbook", label: "Lookbook" },
   { href: "/looks", label: "Composer un look" },
   { href: "/qui-suis-je", label: "Qui suis-je" },
 ];
