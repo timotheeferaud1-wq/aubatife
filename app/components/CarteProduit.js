@@ -1,14 +1,24 @@
 import Link from "next/link";
-import { prix } from "@/lib/produits";
+import { prix, memeModele } from "@/lib/produits";
 
 export default function CarteProduit({ p }) {
+  const couleurs = memeModele(p);
   return (
     <Link href={`/boutique/${p.slug}`} className="carte">
-      <div className="carte-image" style={{ background: p.fond }}>
-        <img src={p.image} alt={p.nom} />
+      <div className="carte-image">
+        <img src={p.images[0]} alt={p.nomComplet} loading="lazy" />
+        {p.images[1] && <img className="carte-image-survol" src={p.images[1]} alt="" loading="lazy" />}
+        {p.nouveau && <span className="badge">Nouveau</span>}
       </div>
-      <span className="carte-titre">{p.nom}</span>
-      <span className="carte-prix">{prix(p.prix)}</span>
+      <span className="carte-titre">{p.nomComplet}</span>
+      <span className="carte-bas">
+        <span className="carte-prix">{prix(p.prix)}</span>
+        {couleurs.length > 1 && (
+          <span className="pastilles" aria-label={`${couleurs.length} couleurs`}>
+            {couleurs.map((c) => <i key={c.slug} style={{ background: c.couleurHex }} />)}
+          </span>
+        )}
+      </span>
     </Link>
   );
 }

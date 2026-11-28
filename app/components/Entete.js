@@ -26,7 +26,7 @@ export default function Entete() {
 
   return (
     <>
-      <div className="annonce">Bienvenue sur Aubatifé</div>
+      <div className="annonce">Nouvelle collection velours · Cousu main, à la commande</div>
       <header className="entete">
         <nav className="nav-gauche">{GAUCHE.map(lien)}</nav>
         <Link href="/" className="logo">Aubatifé</Link>

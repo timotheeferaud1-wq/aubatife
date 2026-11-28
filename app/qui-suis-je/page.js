@@ -6,7 +6,7 @@ export default function QuiSuisJe() {
   return (
     <main className="page">
       <section className="qsj">
-        <div className="qsj-photo" aria-label="Photo de la créatrice ou du créateur" />
+        <div className="qsj-photo"><img src="/ambiance/bloomers-collection.jpg" alt="Les bloomers de l'atelier" /></div>
         <div className="qsj-texte">
           <p className="surtitre">Qui suis-je</p>
           <h1>Derrière Aubatifé</h1>

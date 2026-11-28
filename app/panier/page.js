@@ -35,9 +35,9 @@ export default function Panier() {
           <ul className="panier">
             {detail.map((l, i) => (
               <li key={`${l.slug}-${l.taille}`}>
-                <div className="panier-image" style={{ background: l.p.fond }}><img src={l.p.image} alt="" /></div>
+                <div className="panier-image"><img src={l.p.images[0]} alt="" /></div>
                 <div className="panier-info">
-                  <Link href={`/boutique/${l.slug}`}>{l.p.nom}</Link>
+                  <Link href={`/boutique/${l.slug}`}>{l.p.nomComplet}</Link>
                   <span className="note">{l.taille}</span>
                 </div>
                 <div className="quantite">

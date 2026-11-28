@@ -1,55 +1,93 @@
 import Link from "next/link";
 import CarteProduit from "./components/CarteProduit";
-import { PRODUITS } from "@/lib/produits";
 import NewsletterForm from "./components/NewsletterForm";
+import { PRODUITS } from "@/lib/produits";
+
+const UNIVERS = [
+  { titre: "Bloomers & collants", lien: "/boutique?categorie=bloomers", image: "/ambiance/bloomers-collection.jpg" },
+  { titre: "Pantalons", lien: "/boutique?categorie=pantalons", image: "/ambiance/pantalons-collection.jpg" },
+  { titre: "Hauts & accessoires", lien: "/boutique?categorie=hauts", image: "/ambiance/tenue-blouse-fuchsia.jpg" },
+];
 
 export default function Home() {
+  const nouveautes = PRODUITS.filter((p) => p.nouveau).slice(0, 4);
+
   return (
     <>
-      <section className="hero">
-        <div>
-          <p className="surtitre">Fait main, fait avec soin</p>
-          <h1>Nouvelle collection bientôt disponible</h1>
-          <Link href="/boutique" className="bouton">Découvrir</Link>
-        </div>
-      </section>
-
-      <section className="intro">
-        <p>
-          Aubatifé imagine et fabrique des pièces en petites séries, dans un
-          atelier à taille humaine. Des matières choisies, des finitions soignées,
-          et des créations pensées pour durer.
-        </p>
-      </section>
-
-      <section className="collection">
-        <h2>La collection</h2>
-        <div className="grille">
-          {PRODUITS.slice(0, 4).map((p) => <CarteProduit key={p.slug} p={p} />)}
-        </div>
-        <p className="centre"><Link href="/boutique" className="lien-souligne">Voir toute la boutique →</Link></p>
-      </section>
-
-      <section className="concept">
-        <div className="concept-image" />
-        <div className="concept-texte">
-          <p className="surtitre">Le concept</p>
-          <h2>Créé à la commande</h2>
-          <p>
-            Chaque pièce est réalisée à la main, uniquement quand vous la
-            commandez. Moins de stock, moins de gaspillage, et une gamme
-            intemporelle aux couleurs douces.
-          </p>
+      <section className="accueil-hero">
+        <div className="accueil-hero-texte">
+          <p className="surtitre">Collection automne · velours côtelé</p>
+          <h1>Des petits habits tout doux, cousus main.</h1>
+          <p>Bloomers bouffants, pantalons à revers et blouses à collerette, pour les 3 mois – 3 ans.</p>
           <div className="actions">
-            <Link href="/qui-suis-je" className="bouton">Qui suis-je</Link>
-            <Link href="/essayage" className="bouton bouton-clair">Essayer une tenue</Link>
+            <Link href="/boutique" className="bouton bouton-plein">Découvrir la collection</Link>
+            <Link href="/essayage" className="bouton bouton-clair">Composer une tenue</Link>
           </div>
+        </div>
+        <div className="accueil-hero-images">
+          <img className="hero-img-1" src="/ambiance/ambiance-bloomer-taupe.jpg" alt="Bloomer taupe et ses collants" />
+          <img className="hero-img-2" src="/produits/pantalon-terracotta-2.jpg" alt="Pantalon velours terracotta" />
+        </div>
+      </section>
+
+      <section className="bandeau-valeurs">
+        <span>✂︎ Cousu main</span>
+        <span>◌ Fabriqué à la commande</span>
+        <span>♡ Velours 100 % coton</span>
+        <span>↺ Revers qui grandissent avec l&apos;enfant</span>
+      </section>
+
+      <section className="section">
+        <div className="section-entete">
+          <h2>Les univers</h2>
+          <Link href="/boutique" className="lien-souligne">Tout voir →</Link>
+        </div>
+        <div className="univers">
+          {UNIVERS.map((u) => (
+            <Link key={u.titre} href={u.lien} className="univers-carte">
+              <img src={u.image} alt="" loading="lazy" />
+              <span>{u.titre}</span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="section-entete">
+          <h2>Nouveautés de l&apos;atelier</h2>
+          <Link href="/boutique?tri=nouveautes" className="lien-souligne">Voir les nouveautés →</Link>
+        </div>
+        <div className="grille">
+          {nouveautes.map((p) => <CarteProduit key={p.slug} p={p} />)}
+        </div>
+      </section>
+
+      <section className="histoire">
+        <img src="/ambiance/ambiance-pantalon-caramel.jpg" alt="Pantalon caramel et petites baskets" loading="lazy" />
+        <div className="histoire-texte">
+          <p className="surtitre">L&apos;atelier</p>
+          <h2>Des couleurs d&apos;automne, des matières qui durent</h2>
+          <p>
+            Olive, moutarde, brique, caramel… Je choisis des velours côtelés aux couleurs chaudes, faciles
+            à mélanger entre eux. Chaque pièce est coupée et cousue à la main, en petite quantité, pour
+            habiller les tout-petits sans rien gaspiller.
+          </p>
+          <Link href="/qui-suis-je" className="bouton bouton-clair">Découvrir l&apos;atelier</Link>
+        </div>
+      </section>
+
+      <section className="essayage-teaser">
+        <div>
+          <p className="surtitre">Nouveau</p>
+          <h2>Mixe les couleurs avant de choisir</h2>
+          <p>Associe un haut et un bas sur notre petit mannequin pour voir ce que donne la tenue.</p>
+          <Link href="/essayage" className="bouton bouton-plein">Essayer maintenant</Link>
         </div>
       </section>
 
       <section className="newsletter">
-        <h2>Restons en contact</h2>
-        <p>Soyez prévenu en premier des prochaines ventes et nouveautés.</p>
+        <h2>La lettre de l&apos;atelier</h2>
+        <p>Les nouvelles couleurs, les ventes privées et les coulisses, une fois par mois.</p>
         <NewsletterForm />
       </section>
     </>
