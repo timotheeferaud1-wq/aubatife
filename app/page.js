@@ -7,7 +7,7 @@ import { chargerProduits } from "@/lib/catalogue";
 export const revalidate = 60;
 
 const UNIVERS = [
-  { titre: "Bloomers & collants", lien: "/boutique?famille=pantalons&type=bloomers", image: "/produits/bloomer-moutarde-solo.jpg" },
+  { titre: "Bloomers", lien: "/boutique?famille=pantalons&type=bloomers", image: "/produits/bloomer-moutarde-solo.jpg" },
   { titre: "Pantalons velours", lien: "/boutique?famille=pantalons&type=pantalons-velours", image: "/produits/pantalons-trio.jpg" },
   { titre: "Hauts & accessoires", lien: "/boutique?famille=hauts", image: "/ambiance/tenue-blouse-fuchsia.jpg" },
 ];
@@ -67,7 +67,7 @@ export default async function Home() {
       </section>
 
       <section className="histoire anim">
-        <img src="/ambiance/ambiance-pantalon-caramel.jpg" alt="Pantalon caramel et petites baskets" loading="lazy" />
+        <img src="/ambiance/bloomers-collection.jpg" alt="Les bloomers en velours de l'atelier" loading="lazy" />
         <div className="histoire-texte">
           <p className="surtitre">L&apos;atelier</p>
           <h2>Des couleurs d&apos;automne, des matières qui durent</h2>
