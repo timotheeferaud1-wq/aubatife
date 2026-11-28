@@ -23,7 +23,7 @@ export default async function Boutique({ searchParams }) {
 
   return (
     <main className="page">
-      <header className="boutique-entete">
+      <header className="boutique-entete entree">
         <p className="surtitre">La boutique</p>
         <h1>{categorie === "tout" ? "Toute la collection" : cat?.label}</h1>
         <p className="sous-titre">Chaque pièce est cousue à la main, à la commande, dans des velours et cotons choisis pour leur douceur.</p>

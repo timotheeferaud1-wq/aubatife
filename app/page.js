@@ -42,13 +42,13 @@ export default async function Home() {
       </section>
 
       <section className="section">
-        <div className="section-entete">
+        <div className="section-entete anim">
           <h2>Les univers</h2>
           <Link href="/boutique" className="lien-souligne">Tout voir →</Link>
         </div>
         <div className="univers">
           {UNIVERS.map((u) => (
-            <Link key={u.titre} href={u.lien} className="univers-carte">
+            <Link key={u.titre} href={u.lien} className="univers-carte anim">
               <img src={u.image} alt="" loading="lazy" />
               <span>{u.titre}</span>
             </Link>
@@ -57,7 +57,7 @@ export default async function Home() {
       </section>
 
       <section className="section">
-        <div className="section-entete">
+        <div className="section-entete anim">
           <h2>Nouveautés de l&apos;atelier</h2>
           <Link href="/boutique?tri=nouveautes" className="lien-souligne">Voir les nouveautés →</Link>
         </div>
@@ -66,7 +66,7 @@ export default async function Home() {
         </div>
       </section>
 
-      <section className="histoire">
+      <section className="histoire anim">
         <img src="/ambiance/ambiance-pantalon-caramel.jpg" alt="Pantalon caramel et petites baskets" loading="lazy" />
         <div className="histoire-texte">
           <p className="surtitre">L&apos;atelier</p>
@@ -80,7 +80,7 @@ export default async function Home() {
         </div>
       </section>
 
-      <section className="essayage-teaser">
+      <section className="essayage-teaser anim">
         <div>
           <p className="surtitre">Nouveau</p>
           <h2>Mixe les couleurs avant de choisir</h2>
@@ -89,7 +89,7 @@ export default async function Home() {
         </div>
       </section>
 
-      <section className="newsletter">
+      <section className="newsletter anim">
         <h2>La lettre de l&apos;atelier</h2>
         <p>Les nouvelles couleurs, les ventes privées et les coulisses, une fois par mois.</p>
         <NewsletterForm />

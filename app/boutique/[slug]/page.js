@@ -34,7 +34,7 @@ export default async function FicheProduit({ params }) {
         <Link href="/boutique">Boutique</Link> / <Link href={`/boutique?categorie=${p.categorie}`}>{cat.label}</Link> / <span>{p.nomComplet}</span>
       </nav>
 
-      <div className="fiche">
+      <div className="fiche entree">
         <Galerie images={p.images} nom={p.nomComplet} />
 
         <div className="fiche-texte">
@@ -91,7 +91,7 @@ export default async function FicheProduit({ params }) {
         </div>
       </div>
 
-      <section className="completer">
+      <section className="completer anim">
         <div className="completer-entete">
           <h2>Pour compléter la tenue</h2>
           <Link href="/essayage" className="lien-souligne">Composer sur le mannequin →</Link>

@@ -5,7 +5,7 @@ export const metadata = { title: "Qui suis-je" };
 export default function QuiSuisJe() {
   return (
     <main className="page">
-      <section className="qsj">
+      <section className="qsj entree">
         <div className="qsj-photo"><img src="/ambiance/bloomers-collection.jpg" alt="Les bloomers de l'atelier" /></div>
         <div className="qsj-texte">
           <p className="surtitre">Qui suis-je</p>
@@ -28,7 +28,7 @@ export default function QuiSuisJe() {
         </div>
       </section>
 
-      <section className="valeurs">
+      <section className="valeurs anim">
         <div>
           <h2>Fait main</h2>
           <p>Chaque pièce est coupée et cousue à la main, une par une.</p>
@@ -43,7 +43,7 @@ export default function QuiSuisJe() {
         </div>
       </section>
 
-      <section className="centre bloc-cta">
+      <section className="centre bloc-cta anim">
         <h2>Une question, une envie particulière ?</h2>
         <p>Je réponds à tous les messages avec plaisir.</p>
         <Link href="/contact" className="bouton">Me contacter</Link>

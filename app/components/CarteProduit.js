@@ -4,7 +4,7 @@ import { prix } from "@/lib/produits";
 // couleurs : les autres coloris du même modèle (pastilles sous la photo)
 export default function CarteProduit({ p, couleurs = [] }) {
   return (
-    <Link href={`/boutique/${p.slug}`} className="carte">
+    <Link href={`/boutique/${p.slug}`} className="carte anim">
       <div className="carte-image">
         <img src={p.images[0]} alt={p.nomComplet} loading="lazy" />
         {p.images[1] && <img className="carte-image-survol" src={p.images[1]} alt="" loading="lazy" />}
