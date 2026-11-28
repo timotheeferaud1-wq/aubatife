@@ -1,24 +1,32 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { PRODUITS, produit, prix, memeModele, pourCompleter, GUIDE_TAILLES, CATEGORIES } from "@/lib/produits";
+import { prix, memeModele, pourCompleter, GUIDE_TAILLES, CATEGORIES } from "@/lib/produits";
+import { chargerProduits } from "@/lib/catalogue";
+
+export const revalidate = 60;
+
+async function trouver(params) {
+  const produits = await chargerProduits();
+  return { produits, p: produits.find((x) => x.slug === params.slug) };
+}
 import Galerie from "./Galerie";
 import AjoutPanier from "../../components/AjoutPanier";
 import CarteProduit from "../../components/CarteProduit";
 
-export function generateStaticParams() {
-  return PRODUITS.map((p) => ({ slug: p.slug }));
+export async function generateStaticParams() {
+  return (await chargerProduits()).map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }) {
-  const p = produit((await params).slug);
+  const { p } = await trouver(await params);
   return p ? { title: p.nomComplet, description: p.accroche } : { title: "Produit" };
 }
 
 export default async function FicheProduit({ params }) {
-  const p = produit((await params).slug);
+  const { produits, p } = await trouver(await params);
   if (!p) notFound();
-  const variantes = memeModele(p);
-  const cat = CATEGORIES.find((c) => c.id === p.categorie);
+  const variantes = memeModele(produits, p);
+  const cat = CATEGORIES.find((c) => c.id === p.categorie) || CATEGORIES[0];
 
   return (
     <main className="page">
@@ -89,7 +97,7 @@ export default async function FicheProduit({ params }) {
           <Link href="/essayage" className="lien-souligne">Composer sur le mannequin →</Link>
         </div>
         <div className="grille">
-          {pourCompleter(p, 4).map((x) => <CarteProduit key={x.slug} p={x} />)}
+          {pourCompleter(produits, p).map((x) => <CarteProduit key={x.slug} p={x} couleurs={memeModele(produits, x)} />)}
         </div>
       </section>
     </main>

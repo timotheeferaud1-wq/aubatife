@@ -1,7 +1,10 @@
 import Link from "next/link";
 import CarteProduit from "./components/CarteProduit";
 import NewsletterForm from "./components/NewsletterForm";
-import { PRODUITS } from "@/lib/produits";
+import { memeModele } from "@/lib/produits";
+import { chargerProduits } from "@/lib/catalogue";
+
+export const revalidate = 60;
 
 const UNIVERS = [
   { titre: "Bloomers & collants", lien: "/boutique?categorie=bloomers", image: "/ambiance/bloomers-collection.jpg" },
@@ -9,8 +12,9 @@ const UNIVERS = [
   { titre: "Hauts & accessoires", lien: "/boutique?categorie=hauts", image: "/ambiance/tenue-blouse-fuchsia.jpg" },
 ];
 
-export default function Home() {
-  const nouveautes = PRODUITS.filter((p) => p.nouveau).slice(0, 4);
+export default async function Home() {
+  const produits = await chargerProduits();
+  const nouveautes = produits.filter((p) => p.nouveau).slice(0, 4);
 
   return (
     <>
@@ -58,7 +62,7 @@ export default function Home() {
           <Link href="/boutique?tri=nouveautes" className="lien-souligne">Voir les nouveautés →</Link>
         </div>
         <div className="grille">
-          {nouveautes.map((p) => <CarteProduit key={p.slug} p={p} />)}
+          {nouveautes.map((p) => <CarteProduit key={p.slug} p={p} couleurs={memeModele(produits, p)} />)}
         </div>
       </section>
 

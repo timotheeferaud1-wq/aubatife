@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { prix, memeModele } from "@/lib/produits";
+import { prix } from "@/lib/produits";
 
-export default function CarteProduit({ p }) {
-  const couleurs = memeModele(p);
+// couleurs : les autres coloris du même modèle (pastilles sous la photo)
+export default function CarteProduit({ p, couleurs = [] }) {
   return (
     <Link href={`/boutique/${p.slug}`} className="carte">
       <div className="carte-image">

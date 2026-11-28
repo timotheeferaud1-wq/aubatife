@@ -1,9 +1,11 @@
 import Link from "next/link";
 import CarteProduit from "../components/CarteProduit";
 import Tri from "./Tri";
-import { CATEGORIES, COULEURS_DISPO, filtrer } from "@/lib/produits";
+import { CATEGORIES, couleursDispo, filtrer, memeModele } from "@/lib/produits";
+import { chargerProduits } from "@/lib/catalogue";
 
 export const metadata = { title: "Boutique" };
+export const revalidate = 60;
 
 const lienAvec = (params, changement) => {
   const q = new URLSearchParams({ ...params, ...changement });
@@ -15,7 +17,8 @@ const lienAvec = (params, changement) => {
 export default async function Boutique({ searchParams }) {
   const params = await searchParams;
   const { categorie = "tout", couleur = "", tri = "vedette" } = params;
-  const liste = filtrer({ categorie, couleur, tri });
+  const produits = await chargerProduits();
+  const liste = filtrer(produits, { categorie, couleur, tri });
   const cat = CATEGORIES.find((c) => c.id === categorie);
 
   return (
@@ -37,7 +40,7 @@ export default async function Boutique({ searchParams }) {
       <div className="barre-outils">
         <div className="filtre-couleurs">
           <span className="note">Couleur</span>
-          {COULEURS_DISPO.map((c) => (
+          {couleursDispo(produits).map((c) => (
             <Link key={c.id} href={lienAvec(params, { couleur: couleur === c.id ? "" : c.id })}
               className={`pastille ${couleur === c.id ? "actif" : ""}`} title={c.label} aria-label={c.label}
               style={{ background: c.hex }} />
@@ -57,7 +60,7 @@ export default async function Boutique({ searchParams }) {
         </div>
       ) : (
         <div className="grille grille-boutique">
-          {liste.map((p) => <CarteProduit key={p.slug} p={p} />)}
+          {liste.map((p) => <CarteProduit key={p.slug} p={p} couleurs={memeModele(produits, p)} />)}
         </div>
       )}
     </main>
