@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { nombreArticles } from "@/lib/panier";
+import Logo from "./Logo";
 
 const PRINCIPAUX = [
   { href: "/", label: "Accueil" },
@@ -11,12 +12,7 @@ const PRINCIPAUX = [
   { href: "/essayage", label: "Essayage" },
   { href: "/qui-suis-je", label: "Qui suis-je" },
 ];
-const SECONDAIRES = [
-  { href: "/boutique?categorie=bloomers", label: "Bloomers & collants" },
-  { href: "/boutique?categorie=pantalons", label: "Pantalons" },
-  { href: "/boutique?categorie=hauts", label: "Hauts" },
-  { href: "/boutique?categorie=accessoires", label: "Accessoires" },
-];
+
 
 const Icone = ({ d, titre }) => (
   <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden={!titre}>
@@ -28,7 +24,9 @@ const LOUPE = <><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2" /></>
 const SAC = <><path d="M5 8h14l-1.2 12H6.2z" /><path d="M9 8V6.5a3 3 0 0 1 6 0V8" /></>;
 const PROFIL = <><circle cx="12" cy="8.5" r="3.5" /><path d="M5 20c1.2-3.5 4-5 7-5s5.8 1.5 7 5" /></>;
 
-export default function Entete() {
+export default function Entete({ categories = [] }) {
+  const familles = categories.filter((c) => !c.parent);
+  const typesDe = (id) => categories.filter((c) => c.parent === id);
   const chemin = usePathname();
   const [ouvert, setOuvert] = useState(false);
   const [articles, setArticles] = useState(0);
@@ -83,7 +81,7 @@ export default function Entete() {
           ))}
         </nav>
 
-        <Link href="/" className="logo">Aubatifé</Link>
+        <Link href="/" className="logo" aria-label="Aubatifé, accueil"><Logo /></Link>
 
         <nav className="nav-droite">
           <Link href="/recherche" className="icone-bouton" aria-label="Rechercher"><Icone d={LOUPE} /></Link>
@@ -95,7 +93,7 @@ export default function Entete() {
       <div className={`voile ${ouvert ? "visible" : ""}`} onClick={() => setOuvert(false)} aria-hidden="true" />
       <aside className={`tiroir ${ouvert ? "ouvert" : ""}`} aria-hidden={!ouvert}>
         <div className="tiroir-haut">
-          <span className="logo">Aubatifé</span>
+          <Logo taille="petit" />
           <button className="tiroir-fermer" onClick={() => setOuvert(false)} aria-label="Fermer le menu">×</button>
         </div>
         <nav className="tiroir-principal">
@@ -107,8 +105,15 @@ export default function Entete() {
         </nav>
         <p className="surtitre tiroir-titre">La collection</p>
         <nav className="tiroir-secondaire">
-          {SECONDAIRES.map((l, i) => (
-            <Link key={l.href} href={l.href} style={{ "--i": i + PRINCIPAUX.length }} tabIndex={ouvert ? 0 : -1}>{l.label}</Link>
+          {familles.map((f, i) => (
+            <div key={f.id} className="tiroir-famille" style={{ "--i": i + PRINCIPAUX.length }}>
+              <Link href={`/boutique?famille=${f.id}`} tabIndex={ouvert ? 0 : -1} className="tiroir-famille-nom">{f.nom}</Link>
+              <div className="tiroir-types">
+                {typesDe(f.id).map((t) => (
+                  <Link key={t.id} href={`/boutique?famille=${f.id}&type=${t.id}`} tabIndex={ouvert ? 0 : -1}>{t.nom}</Link>
+                ))}
+              </div>
+            </div>
           ))}
         </nav>
         <div className="tiroir-bas">

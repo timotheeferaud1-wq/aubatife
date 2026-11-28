@@ -7,9 +7,9 @@ import { chargerProduits } from "@/lib/catalogue";
 export const revalidate = 60;
 
 const UNIVERS = [
-  { titre: "Bloomers & collants", lien: "/boutique?categorie=bloomers", image: "/ambiance/bloomers-collection.jpg" },
-  { titre: "Pantalons", lien: "/boutique?categorie=pantalons", image: "/ambiance/pantalons-collection.jpg" },
-  { titre: "Hauts & accessoires", lien: "/boutique?categorie=hauts", image: "/ambiance/tenue-blouse-fuchsia.jpg" },
+  { titre: "Bloomers & collants", lien: "/boutique?famille=pantalons&type=bloomers", image: "/produits/bloomer-moutarde-solo.jpg" },
+  { titre: "Pantalons velours", lien: "/boutique?famille=pantalons&type=pantalons-velours", image: "/produits/pantalons-trio.jpg" },
+  { titre: "Hauts & accessoires", lien: "/boutique?famille=hauts", image: "/ambiance/tenue-blouse-fuchsia.jpg" },
 ];
 
 export default async function Home() {

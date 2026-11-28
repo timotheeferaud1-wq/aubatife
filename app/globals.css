@@ -295,3 +295,32 @@ h1, h2, h3, .logo { font-family: "Fraunces", Georgia, serif; font-weight: 500; l
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ---------- Logo (aiguille + surpiqûre) ---------- */
+.logo-marque { position: relative; display: inline-block; font-family: "Fraunces", Georgia, serif; font-style: italic; font-weight: 500; font-size: 2rem; line-height: 1; padding-bottom: 0.22em; letter-spacing: -0.01em; color: var(--encre); }
+.logo-marque::after { content: ""; position: absolute; left: 6%; right: 6%; bottom: 0; height: 1.5px; background: repeating-linear-gradient(90deg, var(--accent) 0 6px, transparent 6px 11px); transform-origin: left; transition: transform .6s cubic-bezier(.2,.7,.2,1); }
+.logo-e { position: relative; display: inline-block; }
+.logo-e i { position: absolute; left: 0.32em; top: -0.12em; width: 0.07em; min-width: 1.6px; height: 0.36em; background: var(--accent); border-radius: 2px; transform: rotate(42deg); transform-origin: bottom center; transition: transform .4s cubic-bezier(.3,1.5,.5,1); }
+.logo-e i::before { content: ""; position: absolute; top: -0.13em; left: 50%; width: 0.1em; height: 0.15em; min-width: 3px; min-height: 4px; border: 1.3px solid var(--accent); border-radius: 50%; transform: translateX(-50%); }
+a:hover .logo-e i { transform: rotate(28deg); }
+a:hover .logo-marque::after { animation: couture 1.2s linear infinite; }
+@keyframes couture { to { background-position: 11px 0; } }
+.logo-marque.petit { font-size: 1.6rem; }
+.logo-marque.grand { font-size: 3rem; }
+.logo { font-size: inherit !important; font-style: normal !important; }
+.tiroir-famille { padding: 0.5rem 0; border-bottom: 1px solid var(--sable); opacity: 0; transform: translateX(-14px); transition: opacity .4s, transform .5s cubic-bezier(.2,.8,.2,1); }
+.tiroir.ouvert .tiroir-famille { opacity: 1; transform: none; transition-delay: calc(0.08s + var(--i) * 0.045s); }
+.tiroir-famille-nom { display: block; font-family: "Fraunces", serif; font-size: 1.25rem; color: var(--encre) !important; padding: 0.2rem 0 !important; opacity: 1 !important; transform: none !important; }
+.tiroir-types { display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; }
+.tiroir-types a { font-size: 0.95rem; color: var(--gris); padding: 0.15rem 0 !important; opacity: 1 !important; transform: none !important; }
+
+/* ---------- Familles et types ---------- */
+.filtres .compte, .sous-filtres .compte { font-size: 0.75rem; opacity: 0.6; margin-left: 0.2rem; }
+.sous-filtres { display: flex; gap: 1.4rem; flex-wrap: wrap; margin: -0.4rem 0 1.4rem; padding-left: 0.2rem; font-size: 0.92rem; animation: monte .45s cubic-bezier(.2,.7,.2,1) both; }
+.sous-filtres a { color: var(--gris); padding: 0.25rem 0; border-bottom: 1.5px solid transparent; transition: color .2s, border-color .2s; }
+.sous-filtres a:hover { color: var(--encre); }
+.sous-filtres a.actif { color: var(--accent); border-bottom-color: var(--accent); }
+@media (max-width: 900px) {
+  .sous-filtres { flex-wrap: nowrap; overflow-x: auto; margin: -0.4rem -1.2rem 1.2rem; padding: 0 1.2rem; scrollbar-width: none; }
+  .sous-filtres a { white-space: nowrap; flex-shrink: 0; }
+}

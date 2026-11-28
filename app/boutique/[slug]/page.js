@@ -1,20 +1,20 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { prix, memeModele, pourCompleter, GUIDE_TAILLES, CATEGORIES } from "@/lib/produits";
-import { chargerProduits } from "@/lib/catalogue";
+import { prix, memeModele, pourCompleter, GUIDE_TAILLES, categorie } from "@/lib/produits";
+import { chargerCatalogue } from "@/lib/catalogue";
 
 export const revalidate = 60;
 
 async function trouver(params) {
-  const produits = await chargerProduits();
-  return { produits, p: produits.find((x) => x.slug === params.slug) };
+  const { produits, categories } = await chargerCatalogue();
+  return { produits, categories, p: produits.find((x) => x.slug === params.slug) };
 }
 import Galerie from "./Galerie";
 import AjoutPanier from "../../components/AjoutPanier";
 import CarteProduit from "../../components/CarteProduit";
 
 export async function generateStaticParams() {
-  return (await chargerProduits()).map((p) => ({ slug: p.slug }));
+  return (await chargerCatalogue()).produits.map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }) {
@@ -23,15 +23,19 @@ export async function generateMetadata({ params }) {
 }
 
 export default async function FicheProduit({ params }) {
-  const { produits, p } = await trouver(await params);
+  const { produits, categories, p } = await trouver(await params);
   if (!p) notFound();
   const variantes = memeModele(produits, p);
-  const cat = CATEGORIES.find((c) => c.id === p.categorie) || CATEGORIES[0];
+  const fam = categorie(categories, p.famille);
+  const typ = categorie(categories, p.categorie);
 
   return (
     <main className="page">
       <nav className="fil">
-        <Link href="/boutique">Boutique</Link> / <Link href={`/boutique?categorie=${p.categorie}`}>{cat.label}</Link> / <span>{p.nomComplet}</span>
+        <Link href="/boutique">Boutique</Link>
+        {fam && <> / <Link href={`/boutique?famille=${fam.id}`}>{fam.nom}</Link></>}
+        {typ && typ.id !== fam?.id && <> / <Link href={`/boutique?famille=${fam?.id}&type=${typ.id}`}>{typ.nom}</Link></>}
+        {" / "}<span>{p.nomComplet}</span>
       </nav>
 
       <div className="fiche entree">

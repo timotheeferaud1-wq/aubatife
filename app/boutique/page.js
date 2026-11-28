@@ -1,8 +1,8 @@
 import Link from "next/link";
 import CarteProduit from "../components/CarteProduit";
 import Tri from "./Tri";
-import { CATEGORIES, couleursDispo, filtrer, memeModele } from "@/lib/produits";
-import { chargerProduits } from "@/lib/catalogue";
+import { couleursDispo, filtrer, memeModele, familles, typesDe, categorie } from "@/lib/produits";
+import { chargerCatalogue } from "@/lib/catalogue";
 
 export const metadata = { title: "Boutique" };
 export const revalidate = 60;
@@ -16,26 +16,44 @@ const lienAvec = (params, changement) => {
 
 export default async function Boutique({ searchParams }) {
   const params = await searchParams;
-  const { categorie = "tout", couleur = "", tri = "vedette" } = params;
-  const produits = await chargerProduits();
-  const liste = filtrer(produits, { categorie, couleur, tri });
-  const cat = CATEGORIES.find((c) => c.id === categorie);
+  const { famille = "tout", type = "", couleur = "", tri = "vedette" } = params;
+  const { produits, categories } = await chargerCatalogue();
+
+  const fam = categorie(categories, famille);
+  const typ = categorie(categories, type);
+  const types = fam ? typesDe(categories, fam.id) : [];
+  const liste = filtrer(produits, { famille, type, couleur, tri });
+  const compte = (filtre) => filtrer(produits, filtre).length;
 
   return (
     <main className="page">
       <header className="boutique-entete entree">
-        <p className="surtitre">La boutique</p>
-        <h1>{categorie === "tout" ? "Toute la collection" : cat?.label}</h1>
-        <p className="sous-titre">Chaque pièce est cousue à la main, à la commande, dans des velours et cotons choisis pour leur douceur.</p>
+        <p className="surtitre">{fam ? `La boutique · ${fam.nom}` : "La boutique"}</p>
+        <h1>{typ ? typ.nom : fam ? fam.nom : "Toute la collection"}</h1>
+        <p className="sous-titre">
+          {typ?.description || fam?.description || "Chaque pièce est cousue à la main, à la commande, dans des velours et cotons choisis pour leur douceur."}
+        </p>
       </header>
 
-      <nav className="filtres">
-        {CATEGORIES.map((c) => (
-          <Link key={c.id} href={lienAvec(params, { categorie: c.id })} className={categorie === c.id ? "actif" : ""}>
-            {c.label}
+      <nav className="filtres" aria-label="Familles">
+        <Link href={lienAvec(params, { famille: "", type: "" })} className={!fam ? "actif" : ""}>Tout voir</Link>
+        {familles(categories).map((f) => (
+          <Link key={f.id} href={lienAvec(params, { famille: f.id, type: "" })} className={fam?.id === f.id ? "actif" : ""}>
+            {f.nom} <span className="compte">{compte({ famille: f.id })}</span>
           </Link>
         ))}
       </nav>
+
+      {types.length > 0 && (
+        <nav className="sous-filtres" aria-label={`Types de ${fam.nom.toLowerCase()}`}>
+          <Link href={lienAvec(params, { type: "" })} className={!typ ? "actif" : ""}>Tous les {fam.nom.toLowerCase()}</Link>
+          {types.map((t) => (
+            <Link key={t.id} href={lienAvec(params, { type: t.id })} className={typ?.id === t.id ? "actif" : ""}>
+              {t.nom} <span className="compte">{compte({ famille: fam.id, type: t.id })}</span>
+            </Link>
+          ))}
+        </nav>
+      )}
 
       <div className="barre-outils">
         <div className="filtre-couleurs">
