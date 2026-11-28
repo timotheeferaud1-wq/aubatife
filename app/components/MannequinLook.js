@@ -2,9 +2,57 @@
 
 import { nuance } from "@/lib/looks";
 
-const PEAU = "#f1dcc8";
-const PEAU_OMBRE = "#e4c7ad";
 const BASIQUE = "#f7f2ea";
+
+export const PEAUX = { claire: "#f6e1cf", doree: "#eac6a6", mate: "#c99572", foncee: "#8d5a3b" };
+export const CHEVEUX = { blond: "#d9b16b", chatain: "#8a5a3b", brun: "#4a3123", roux: "#b5602f", noir: "#241c18" };
+export const COIFFURES = { court: "Court", boucles: "Bouclé", carre: "Carré", couettes: "Couettes", chignon: "Chignon" };
+export const APPARENCE_DEFAUT = { genre: "garcon", peau: "claire", cheveux: "chatain", coiffure: "court" };
+
+// Chaque coiffure a une partie derrière la tête et une partie devant.
+function Cheveux({ coiffure, couleur }) {
+  const fonce = nuance(couleur, -0.15);
+  switch (coiffure) {
+    case "boucles":
+      return { derriere: null, devant: (
+        <g fill={couleur}>
+          <path d="M106 82 Q108 46 150 44 Q192 46 194 82 Q182 64 150 62 Q118 64 106 82 Z" />
+          {[[114, 70, 12], [124, 54, 14], [142, 45, 15], [161, 45, 15], [178, 54, 14], [188, 70, 12]].map(([x, y, r]) => (
+            <circle key={x} cx={x} cy={y} r={r} stroke={fonce} strokeWidth="1.2" />
+          ))}
+        </g>
+      ) };
+    case "carre":
+      return {
+        derriere: <path d="M100 92 Q100 36 150 36 Q200 36 200 92 L200 130 Q188 136 176 128 L124 128 Q112 136 100 130 Z" fill={fonce} />,
+        devant: <path d="M106 84 Q110 42 150 40 Q190 42 194 84 Q186 68 168 66 L150 72 L132 66 Q114 68 106 84 Z" fill={couleur} />,
+      };
+    case "couettes":
+      return {
+        derriere: (
+          <g fill={couleur}>
+            <ellipse cx="94" cy="100" rx="13" ry="18" transform="rotate(-18 94 100)" />
+            <ellipse cx="206" cy="100" rx="13" ry="18" transform="rotate(18 206 100)" />
+          </g>
+        ),
+        devant: (
+          <g>
+            <path d="M106 84 Q108 40 150 40 Q192 40 194 84 Q184 62 150 60 Q116 62 106 84 Z" fill={couleur} />
+            <circle cx="104" cy="82" r="5" fill="#b5503a" /><circle cx="196" cy="82" r="5" fill="#b5503a" />
+          </g>
+        ),
+      };
+    case "chignon":
+      return {
+        derriere: <circle cx="150" cy="38" r="17" fill={couleur} stroke={fonce} strokeWidth="1.2" />,
+        devant: <path d="M106 84 Q110 42 150 42 Q190 42 194 84 Q178 62 150 62 Q122 62 106 84 Z" fill={couleur} />,
+      };
+    default:
+      return { derriere: null, devant: (
+        <path d="M106 80 Q110 38 150 38 Q192 38 195 82 Q186 62 162 58 Q170 70 160 72 Q148 56 128 62 Q112 68 106 80 Z" fill={couleur} />
+      ) };
+  }
+}
 
 // Motif côtelé posé par-dessus chaque vêtement en velours
 const Cotes = ({ id, couleur }) => (
@@ -80,7 +128,10 @@ export const POINTS = {
   accessoire: { x: 164, y: 176 },
 };
 
-export default function MannequinLook({ look, actif, onPoint }) {
+export default function MannequinLook({ look, actif, onPoint, apparence = APPARENCE_DEFAUT }) {
+  const PEAU = PEAUX[apparence.peau] || PEAUX.claire;
+  const PEAU_OMBRE = nuance(PEAU, -0.08);
+  const cheveux = Cheveux({ coiffure: apparence.coiffure, couleur: CHEVEUX[apparence.cheveux] || CHEVEUX.chatain });
   const { haut, bas, accessoire } = look;
   const pointBas = bas?.categorie === "bloomers" ? POINTS.bas.bloomers : POINTS.bas.autre;
   const points = [
@@ -124,12 +175,13 @@ export default function MannequinLook({ look, actif, onPoint }) {
         {/* Cou et tête */}
         <rect x="140" y="128" width="20" height="18" rx="7" fill={PEAU_OMBRE} />
         <Accessoire p={accessoire} />
+        {cheveux.derriere}
         <circle cx="150" cy="88" r="46" fill={PEAU} />
-        <path d="M106 80 Q110 38 150 38 Q192 38 195 82 Q186 62 162 58 Q170 70 160 72 Q148 56 128 62 Q112 68 106 80 Z" fill="#8a5a3b" />
+        {cheveux.devant}
         <circle cx="134" cy="94" r="3.6" fill="#2e2621" />
         <circle cx="166" cy="94" r="3.6" fill="#2e2621" />
-        <circle cx="124" cy="108" r="7" fill="#f2b8a6" opacity="0.6" />
-        <circle cx="176" cy="108" r="7" fill="#f2b8a6" opacity="0.6" />
+        <circle cx="124" cy="108" r="7" fill="#f2a08c" opacity="0.45" />
+        <circle cx="176" cy="108" r="7" fill="#f2a08c" opacity="0.45" />
         <path d="M141 110 Q150 118 159 110" fill="none" stroke="#2e2621" strokeWidth="2.4" strokeLinecap="round" />
       </svg>
 

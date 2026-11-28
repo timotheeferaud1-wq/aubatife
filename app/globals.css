@@ -438,3 +438,12 @@ a:hover .logo-marque::after { animation: couture 1.2s linear infinite; }
 @media (max-width: 900px) {
   .lookbook-grille { grid-template-columns: 1fr; gap: 2.5rem; }
 }
+
+/* ---------- Personnalisation du mannequin ---------- */
+.perso { background: #fff; border: 1.5px solid var(--sable); border-radius: 18px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: 0.7rem; }
+.perso-ligne { display: grid; grid-template-columns: 72px 1fr; align-items: center; gap: 0.6rem; }
+.perso-pastilles { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.perso-pastilles button { width: 30px; height: 30px; border-radius: 50%; border: none; cursor: pointer; box-shadow: 0 0 0 1px rgba(0,0,0,.12); transition: transform .15s; }
+.perso-pastilles button:active { transform: scale(0.9); }
+.perso-pastilles button.actif { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--encre); }
+.perso .studio-choix button { padding: 0.35rem 0.8rem; font-size: 0.82rem; }

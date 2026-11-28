@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import MannequinLook from "../components/MannequinLook";
+import MannequinLook, { PEAUX, CHEVEUX, COIFFURES, APPARENCE_DEFAUT } from "../components/MannequinLook";
 import { SLOTS, proposerLook } from "@/lib/looks";
 import { prix, TAILLES } from "@/lib/produits";
 import { ajouterAuPanier } from "@/lib/panier";
@@ -13,6 +13,18 @@ export default function LookClient({ produits, lookInitial }) {
   const [taille, setTaille] = useState("12 mois");
   const [message, setMessage] = useState("");
   const [tour, setTour] = useState(0); // relance l'animation à chaque nouveau look
+  const [apparence, setApparence] = useState(APPARENCE_DEFAUT);
+
+  // Le mannequin personnalisé est retenu dans le navigateur du visiteur
+  useEffect(() => {
+    try { const a = JSON.parse(localStorage.getItem("aubatife-mannequin")); if (a) setApparence({ ...APPARENCE_DEFAUT, ...a }); } catch {}
+  }, []);
+  function changerApparence(champ, valeur) {
+    const suivante = { ...apparence, [champ]: valeur };
+    if (champ === "genre") suivante.coiffure = valeur === "fille" ? "couettes" : "court";
+    setApparence(suivante);
+    try { localStorage.setItem("aubatife-mannequin", JSON.stringify(suivante)); } catch {}
+  }
 
   const de = (famille) => produits.filter((p) => p.famille === famille);
   const pieces = SLOTS.map((s) => look[s.id]).filter(Boolean);
@@ -57,7 +69,7 @@ export default function LookClient({ produits, lookInitial }) {
       <div className="looks-grille">
         <div className="looks-scene">
           <div key={tour} className="looks-mannequin">
-            <MannequinLook look={look} actif={actif} onPoint={setActif} />
+            <MannequinLook look={look} actif={actif} onPoint={setActif} apparence={apparence} />
           </div>
 
           {pieceActive && (
@@ -77,6 +89,42 @@ export default function LookClient({ produits, lookInitial }) {
         </div>
 
         <div className="looks-panneau">
+          <div className="perso">
+            <p className="libelle"><strong>Ton petit mannequin</strong></p>
+            <div className="perso-ligne">
+              <span className="note">Enfant</span>
+              <div className="studio-choix">
+                {[["garcon", "Garçon"], ["fille", "Fille"]].map(([id, l]) => (
+                  <button key={id} type="button" className={apparence.genre === id ? "actif" : ""} onClick={() => changerApparence("genre", id)}>{l}</button>
+                ))}
+              </div>
+            </div>
+            <div className="perso-ligne">
+              <span className="note">Peau</span>
+              <div className="perso-pastilles">
+                {Object.entries(PEAUX).map(([id, hex]) => (
+                  <button key={id} type="button" aria-label={`Peau ${id}`} className={apparence.peau === id ? "actif" : ""} style={{ background: hex }} onClick={() => changerApparence("peau", id)} />
+                ))}
+              </div>
+            </div>
+            <div className="perso-ligne">
+              <span className="note">Cheveux</span>
+              <div className="perso-pastilles">
+                {Object.entries(CHEVEUX).map(([id, hex]) => (
+                  <button key={id} type="button" aria-label={`Cheveux ${id}`} className={apparence.cheveux === id ? "actif" : ""} style={{ background: hex }} onClick={() => changerApparence("cheveux", id)} />
+                ))}
+              </div>
+            </div>
+            <div className="perso-ligne">
+              <span className="note">Coiffure</span>
+              <div className="studio-choix">
+                {Object.entries(COIFFURES).map(([id, l]) => (
+                  <button key={id} type="button" className={apparence.coiffure === id ? "actif" : ""} onClick={() => changerApparence("coiffure", id)}>{l}</button>
+                ))}
+              </div>
+            </div>
+          </div>
+
           {SLOTS.map((s) => {
             const p = look[s.id];
             if (!de(s.famille).length) return null;
