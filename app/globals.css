@@ -475,3 +475,28 @@ a:hover .logo-marque::after { animation: couture 1.2s linear infinite; }
   .ep-vignettes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 .studio-astuce { background: #fff; border-radius: 12px; padding: 0.8rem 1rem; font-size: 0.88rem; border-left: 3px solid var(--accent); }
+
+/* ---------- Atelier photos ---------- */
+.atelier-bilan { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; background: var(--doux); border-radius: 14px; padding: 0.9rem 1.1rem; margin-bottom: 1.2rem; }
+.atelier-bilan strong { font-family: "Fraunces", serif; font-size: 1.5rem; color: var(--accent); }
+.atelier-liste { display: flex; flex-direction: column; gap: 0.8rem; }
+.atelier-produit { background: #fff; border: 1.5px solid var(--sable); border-radius: 16px; overflow: hidden; }
+.atelier-produit.incomplet { border-left: 4px solid var(--accent); }
+.atelier-tete { width: 100%; display: grid; grid-template-columns: 56px 1fr 24px; gap: 0.9rem; align-items: center; padding: 0.7rem; border: none; background: none; cursor: pointer; text-align: left; font: inherit; color: var(--encre); }
+.atelier-tete img { width: 56px; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 8px; }
+.atelier-tete strong { display: block; font-family: "Fraunces", serif; font-weight: 500; font-size: 1.05rem; }
+.atelier-chevron { font-size: 1.3rem; color: var(--gris); }
+.atelier-corps { padding: 0 1rem 1rem; display: flex; flex-direction: column; gap: 0.8rem; }
+.atelier-actuelles { display: flex; gap: 0.5rem; overflow-x: auto; padding-bottom: 0.3rem; }
+.atelier-actuelles figure { position: relative; flex: 0 0 76px; }
+.atelier-actuelles img { width: 76px; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 8px; }
+.atelier-actuelles figcaption { font-size: 0.7rem; color: var(--gris); }
+.atelier-actuelles button { position: absolute; top: 3px; right: 3px; width: 22px; height: 22px; border-radius: 50%; border: none; background: rgba(255,255,255,.92); cursor: pointer; line-height: 1; }
+.atelier-tache { border-top: 1px dashed var(--sable); padding-top: 0.7rem; display: flex; flex-direction: column; gap: 0.5rem; }
+.atelier-tache.faite .atelier-tache-titre { color: #3b6d11; }
+.atelier-tache-titre { font-weight: 500; font-size: 0.95rem; }
+.atelier-tache pre { white-space: pre-wrap; font-size: 0.75rem; background: var(--fond); border-radius: 10px; padding: 0.7rem; margin-top: 0.4rem; color: var(--encre); }
+.atelier-tache summary { cursor: pointer; font-size: 0.85rem; color: var(--gris); }
+.atelier-actions { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; font-size: 0.85rem; }
+.atelier-depot { cursor: pointer; }
+.atelier-autre { font-size: 0.88rem; color: var(--accent); cursor: pointer; }
