@@ -84,7 +84,7 @@ h1, h2, h3, .logo { font-family: "Fraunces", Georgia, serif; font-weight: 500; l
 /* ---------- Cartes produit ---------- */
 .grille { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem 1.5rem; }
 .carte { display: block; }
-.carte-image { position: relative; aspect-ratio: 1; overflow: hidden; border-radius: var(--rayon); background: var(--doux); }
+.carte-image { position: relative; aspect-ratio: 4 / 5; overflow: hidden; border-radius: var(--rayon); background: var(--doux); }
 .carte-image img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s, opacity .4s; }
 .carte-image-survol { position: absolute; inset: 0; opacity: 0; }
 .carte:hover .carte-image-survol { opacity: 1; }
@@ -163,7 +163,7 @@ h1, h2, h3, .logo { font-family: "Fraunces", Georgia, serif; font-weight: 500; l
 .fil a:hover { color: var(--encre); text-decoration: underline; }
 .fiche { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 3.5rem; align-items: start; }
 .galerie { position: sticky; top: 6.5rem; display: flex; flex-direction: column; gap: 0.8rem; }
-.galerie-principale { aspect-ratio: 1; border-radius: 20px; overflow: hidden; background: var(--doux); }
+.galerie-principale { aspect-ratio: 4 / 5; border-radius: 20px; overflow: hidden; background: var(--doux); }
 .galerie-principale img { width: 100%; height: 100%; object-fit: cover; }
 .galerie-vignettes { display: flex; gap: 0.6rem; }
 .galerie-vignettes button { width: 78px; aspect-ratio: 1; padding: 0; border: 2px solid transparent; border-radius: 10px; overflow: hidden; cursor: pointer; background: var(--doux); }
