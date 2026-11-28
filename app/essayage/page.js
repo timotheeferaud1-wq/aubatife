@@ -149,7 +149,6 @@ export default function Essayage() {
 
   return (
     <main className="ess">
-      <a href="/" className="ess-logo">Aubatifé</a>
       <h1>Essayage virtuel</h1>
       <p className="ess-sous">Choisis un haut et un bas : le mannequin les porte instantanément.</p>
 

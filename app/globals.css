@@ -69,6 +69,7 @@ h1, h2, .logo {
   color: #fff;
   border: 1px solid var(--encre);
   padding: 0.9rem 2.2rem;
+  font-family: inherit;
   font-size: 0.9rem;
   letter-spacing: 0.06em;
   cursor: pointer;
@@ -92,10 +93,79 @@ h1, h2, .logo {
   grid-template-columns: repeat(4, 1fr);
   gap: 1.5rem;
 }
-.carte-image { aspect-ratio: 1; transition: transform 0.4s; }
-.carte { overflow: hidden; }
+.carte-image { aspect-ratio: 1; transition: transform 0.4s; display: flex; align-items: center; justify-content: center; }
+.carte-image img { width: 60%; height: 60%; object-fit: contain; }
+.carte { overflow: hidden; display: block; }
 .carte:hover .carte-image { transform: scale(1.03); }
 .carte-titre { display: block; margin-top: 0.8rem; font-size: 1rem; }
+.carte-prix { display: block; color: var(--gris); font-size: 0.9rem; }
+
+/* Navigation */
+.entete nav a.actif { text-decoration: underline; text-underline-offset: 4px; }
+.bouton-clair { background: transparent; color: var(--encre); }
+.bouton-clair:hover { background: var(--encre); color: #fff; }
+.bouton:disabled { opacity: 0.6; cursor: wait; }
+.actions { display: flex; gap: 0.8rem; flex-wrap: wrap; }
+.centre { text-align: center; }
+.lien-souligne { text-decoration: underline; text-underline-offset: 3px; }
+.bouton-texte { background: none; border: none; font: inherit; cursor: pointer; margin-top: 1.2rem; color: inherit; }
+.collection .centre { margin-top: 2rem; }
+.message-etat { margin-top: 1rem; color: var(--gris); }
+.note { font-size: 0.85rem; color: var(--gris); }
+.ess-erreur { color: #a32d2d; font-size: 0.9rem; }
+
+/* Pages intérieures */
+.page { max-width: 1200px; margin: 0 auto; padding: 3rem 3rem 5rem; }
+.page-etroite { max-width: 680px; }
+.page h1 { font-size: clamp(2.2rem, 4vw, 3rem); margin-bottom: 1rem; }
+.sous-titre { color: var(--gris); margin-bottom: 2rem; }
+.vide { padding: 3rem 0; color: var(--gris); display: flex; flex-direction: column; gap: 1.2rem; align-items: flex-start; }
+
+.filtres { display: flex; gap: 1.5rem; flex-wrap: wrap; margin-bottom: 2rem; font-size: 0.95rem; border-bottom: 1px solid #eee; padding-bottom: 1rem; }
+.filtres a { color: var(--gris); }
+.filtres a.actif, .filtres a:hover { color: var(--encre); text-decoration: underline; text-underline-offset: 4px; }
+
+.fiche { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: start; }
+.fiche-image { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; }
+.fiche-image img { width: 65%; height: 65%; object-fit: contain; }
+.fiche-texte { display: flex; flex-direction: column; gap: 1rem; }
+.fiche-prix { font-size: 1.3rem; }
+.retour { color: var(--gris); font-size: 0.9rem; }
+.tailles { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.tailles button { padding: 0.5rem 0.9rem; border: 1px solid #ccc; background: #fff; font: inherit; cursor: pointer; color: var(--encre); }
+.tailles button.actif { border-color: var(--encre); background: var(--encre); color: #fff; }
+.ajout-panier { display: flex; flex-direction: column; gap: 1rem; }
+
+.qsj { display: grid; grid-template-columns: 1fr 1.2fr; gap: 3rem; align-items: center; }
+.qsj-photo { aspect-ratio: 4 / 5; background: #ddd3c4; }
+.qsj-texte { display: flex; flex-direction: column; gap: 1rem; font-size: 1.05rem; color: #3a3a3a; }
+.qsj-texte h1 { color: var(--encre); }
+.valeurs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; margin: 5rem 0; padding: 3rem; background: var(--doux); }
+.valeurs h2 { font-size: 1.6rem; margin-bottom: 0.5rem; }
+.valeurs p { color: #3a3a3a; }
+.bloc-cta h2 { font-size: 2rem; }
+.bloc-cta p { color: var(--gris); margin: 0.5rem 0 1.5rem; }
+
+.formulaire { display: flex; flex-direction: column; gap: 1rem; }
+.formulaire label { display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.9rem; }
+.formulaire input, .formulaire select, .formulaire textarea, .champ-recherche {
+  padding: 0.8rem; border: 1px solid #ccc; font: inherit; background: #fff; color: var(--encre);
+}
+.formulaire .bouton { align-self: flex-start; }
+.champ-recherche { width: 100%; font-size: 1.1rem; margin-bottom: 1rem; border-color: var(--encre); }
+
+.panier { list-style: none; border-top: 1px solid #eee; margin-bottom: 1.5rem; }
+.panier li { display: grid; grid-template-columns: 70px 1fr auto auto; gap: 1rem; align-items: center; padding: 1rem 0; border-bottom: 1px solid #eee; }
+.panier-image { width: 70px; aspect-ratio: 1; display: flex; align-items: center; justify-content: center; }
+.panier-image img { width: 70%; height: 70%; object-fit: contain; }
+.panier-info { display: flex; flex-direction: column; }
+.quantite { display: flex; align-items: center; gap: 0.6rem; }
+.quantite button { width: 28px; height: 28px; border: 1px solid #ccc; background: #fff; cursor: pointer; font: inherit; }
+.panier-total { display: flex; justify-content: space-between; font-size: 1.2rem; margin-bottom: 1rem; }
+
+.texte-long section { margin-top: 1.8rem; }
+.texte-long h2 { font-size: 1.5rem; margin-bottom: 0.4rem; }
+.texte-long p { color: #3a3a3a; }
 
 .concept {
   display: grid;
@@ -139,4 +209,10 @@ h1, h2, .logo {
   .concept { grid-template-columns: 1fr; }
   .concept-image { min-height: 260px; }
   .concept-texte { padding: 2.5rem 1.5rem; }
+  .entete nav { gap: 1rem; flex-wrap: wrap; font-size: 0.85rem; }
+  .page { padding: 2rem 1.2rem 4rem; }
+  .fiche, .qsj { grid-template-columns: 1fr; gap: 2rem; }
+  .valeurs { grid-template-columns: 1fr; padding: 2rem 1.5rem; margin: 3rem 0; }
+  .panier li { grid-template-columns: 56px 1fr auto; }
+  .panier li > span:last-child { grid-column: 2 / -1; text-align: right; }
 }

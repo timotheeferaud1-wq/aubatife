@@ -1,14 +1,20 @@
 import "./globals.css";
+import Entete from "./components/Entete";
+import PiedDePage from "./components/PiedDePage";
 
 export const metadata = {
-  title: "Aubatifé",
-  description: "Aubatifé",
+  title: { default: "Aubatifé", template: "%s · Aubatifé" },
+  description: "Créations faites main, en petites séries.",
 };
 
 export default function RootLayout({ children }) {
   return (
     <html lang="fr">
-      <body>{children}</body>
+      <body>
+        <Entete />
+        {children}
+        <PiedDePage />
+      </body>
     </html>
   );
 }

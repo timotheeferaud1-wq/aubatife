@@ -1,0 +1,53 @@
+import Link from "next/link";
+
+export const metadata = { title: "Qui suis-je" };
+
+export default function QuiSuisJe() {
+  return (
+    <main className="page">
+      <section className="qsj">
+        <div className="qsj-photo" aria-label="Photo de la créatrice ou du créateur" />
+        <div className="qsj-texte">
+          <p className="surtitre">Qui suis-je</p>
+          <h1>Derrière Aubatifé</h1>
+          <p>
+            Bonjour et bienvenue ! Derrière Aubatifé, il y a une passion : créer
+            de mes mains des vêtements doux, simples et faits pour durer.
+          </p>
+          <p>
+            Tout a commencé avec une machine à coudre, quelques coupons de tissu
+            et l&apos;envie d&apos;habiller les tout-petits autrement : avec des matières
+            choisies avec soin, des couleurs tendres et des coupes qui laissent
+            bouger.
+          </p>
+          <p>
+            Aujourd&apos;hui, chaque pièce est imaginée, coupée et cousue dans mon
+            atelier, en petites séries ou à la commande. Pas de stock qui dort,
+            pas de gaspillage : juste le temps qu&apos;il faut pour bien faire.
+          </p>
+        </div>
+      </section>
+
+      <section className="valeurs">
+        <div>
+          <h2>Fait main</h2>
+          <p>Chaque pièce est coupée et cousue à la main, une par une.</p>
+        </div>
+        <div>
+          <h2>Matières choisies</h2>
+          <p>Coton bio, lin, double gaze : des tissus doux pour les peaux délicates.</p>
+        </div>
+        <div>
+          <h2>À la commande</h2>
+          <p>Je fabrique quand vous commandez : moins de stock, moins de gaspillage.</p>
+        </div>
+      </section>
+
+      <section className="centre bloc-cta">
+        <h2>Une question, une envie particulière ?</h2>
+        <p>Je réponds à tous les messages avec plaisir.</p>
+        <Link href="/contact" className="bouton">Me contacter</Link>
+      </section>
+    </main>
+  );
+}
