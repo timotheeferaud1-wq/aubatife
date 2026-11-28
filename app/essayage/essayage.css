@@ -1,0 +1,38 @@
+.ess { max-width: 1100px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+.ess-logo { font-family: "Cormorant Garamond", Georgia, serif; font-size: 1.8rem; font-weight: 600; }
+.ess h1 { font-size: 2.4rem; margin-top: 1.5rem; }
+.ess h2 { font-family: "Cormorant Garamond", Georgia, serif; font-size: 1.5rem; margin-bottom: 0.8rem; }
+.ess-sous { color: var(--gris); margin-bottom: 2rem; }
+
+.ess-colonnes { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: start; }
+.ess-liste { margin-bottom: 2rem; }
+.ess-vide { color: var(--gris); font-size: 0.9rem; }
+.ess-grille { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.8rem; }
+.ess-piece { background: none; border: 2px solid transparent; padding: 0; cursor: pointer; text-align: left; font: inherit; }
+.ess-piece img { width: 100%; aspect-ratio: 1; object-fit: cover; background: var(--doux); display: block; }
+.ess-piece span { display: block; font-size: 0.85rem; padding: 0.4rem 0.2rem; }
+.ess-piece.actif { border-color: var(--encre); }
+
+.ess-ajout { display: flex; flex-direction: column; gap: 0.6rem; padding: 1.5rem; background: var(--doux); }
+.ess-ajout input, .ess-ajout select { padding: 0.7rem; border: 1px solid #ccc; font: inherit; background: #fff; }
+
+.ess-rendu { position: sticky; top: 1.5rem; display: flex; flex-direction: column; gap: 1rem; }
+.ess-apercu { background: var(--doux); padding: 1.5rem; display: flex; flex-direction: column; align-items: center; gap: 0.3rem; }
+.ess-case { width: 55%; aspect-ratio: 1; display: flex; align-items: center; justify-content: center; color: var(--gris); border: 1px dashed #cbbfae; }
+.ess-case:has(img) { border: none; }
+.ess-case img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
+
+.ess-ages { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.ess-ages button { flex: 1; padding: 0.6rem; border: 1px solid var(--encre); background: #fff; font: inherit; cursor: pointer; }
+.ess-ages button.actif { background: var(--encre); color: #fff; }
+
+.ess-erreur { color: #a32d2d; font-size: 0.9rem; }
+.ess-resultat img { width: 100%; display: block; }
+.ess-info { font-size: 0.85rem; color: var(--gris); margin-top: 0.5rem; }
+.ess-lien { background: none; border: none; text-decoration: underline; cursor: pointer; font: inherit; padding: 0; margin-top: 0.3rem; }
+.bouton:disabled { opacity: 0.6; cursor: wait; }
+
+@media (max-width: 800px) {
+  .ess-colonnes { grid-template-columns: 1fr; }
+  .ess-rendu { position: static; order: -1; }
+}
