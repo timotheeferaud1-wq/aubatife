@@ -111,10 +111,13 @@ h1, h2, h3, .logo { font-family: "Fraunces", Georgia, serif; font-weight: 500; l
 .section-entete { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 1.8rem; gap: 1rem; }
 .section-entete h2 { font-size: 2.1rem; }
 .univers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; }
-.univers-carte { position: relative; aspect-ratio: 4 / 5; border-radius: var(--rayon); overflow: hidden; }
-.univers-carte img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s; }
-.univers-carte:hover img { transform: scale(1.04); }
-.univers-carte span { position: absolute; left: 1rem; bottom: 1rem; background: var(--fond); padding: 0.55rem 1.1rem; border-radius: 999px; font-family: "Fraunces", serif; font-size: 1.05rem; }
+.univers-carte { display: flex; flex-direction: column; gap: 0.7rem; }
+.univers-photo { display: block; aspect-ratio: 4 / 5; border-radius: var(--rayon); overflow: hidden; background: var(--doux); }
+.univers-photo img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s; }
+.univers-carte:hover .univers-photo img { transform: scale(1.04); }
+.univers-titre { font-family: "Fraunces", serif; font-size: 1.2rem; display: flex; justify-content: space-between; align-items: baseline; }
+.univers-titre span { color: var(--accent); transition: transform .3s; }
+.univers-carte:hover .univers-titre span { transform: translateX(4px); }
 
 .histoire { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; max-width: 1300px; margin: 5rem auto 0; padding: 0 3rem; }
 .histoire img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 24px; }
@@ -244,9 +247,10 @@ h1, h2, h3, .logo { font-family: "Fraunces", Georgia, serif; font-weight: 500; l
   .bandeau-valeurs { gap: 0.6rem 1.4rem; font-size: 0.82rem; }
   .section { padding: 3rem 1.2rem 0; }
   .section-entete h2 { font-size: 1.7rem; }
-  .univers { grid-template-columns: 1fr; gap: 1rem; }
-  .univers-carte { aspect-ratio: 4 / 3; }
-  .univers-carte span { left: 50%; right: auto; bottom: 0.9rem; transform: translateX(-50%); font-size: 0.92rem; padding: 0.4rem 1rem; white-space: nowrap; text-align: center; }
+  .univers { display: flex; grid-template-columns: none; overflow-x: auto; scroll-snap-type: x mandatory; gap: 0.9rem; margin: 0 -1.2rem; padding: 0 1.2rem 0.4rem; scrollbar-width: none; }
+  .univers::-webkit-scrollbar { display: none; }
+  .univers-carte { flex: 0 0 72%; scroll-snap-align: start; }
+  .univers-titre { font-size: 1.05rem; }
   .histoire { grid-template-columns: 1fr; gap: 2rem; padding: 0 1.2rem; margin-top: 3.5rem; }
   .essayage-teaser { margin: 3.5rem 1.2rem 0; padding: 3rem 1.5rem; }
   .page { padding: 1.5rem 1.2rem 4rem; }
@@ -367,3 +371,53 @@ a:hover .logo-marque::after { animation: couture 1.2s linear infinite; }
   .studio-bloc { padding: 1.1rem; }
 }
 .studio-modes { display: flex; flex-wrap: wrap; gap: 0.8rem; align-items: center; }
+
+/* ---------- Composer un look ---------- */
+.looks-grille { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 3rem; align-items: start; }
+.looks-scene { position: relative; background: var(--doux); border-radius: 28px; padding: 2rem 1.5rem 1.5rem; display: flex; flex-direction: column; align-items: center; gap: 1.2rem; overflow: hidden; }
+.looks-scene::before { content: ""; position: absolute; left: 50%; bottom: 4.6rem; width: 62%; height: 26px; transform: translateX(-50%); background: radial-gradient(ellipse at center, rgba(46,38,33,.14), transparent 70%); }
+.looks-mannequin { width: 100%; max-width: 330px; animation: monte .6s cubic-bezier(.2,.7,.2,1) both; }
+.mannequin-look { position: relative; width: 100%; aspect-ratio: 300 / 500; }
+.mannequin-look svg { width: 100%; height: 100%; display: block; }
+.point-look { position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px; border: none; background: none; cursor: pointer; padding: 0; }
+.point-look span { position: absolute; inset: 8px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px var(--accent), 0 4px 10px rgba(0,0,0,.2); transition: transform .25s; }
+.point-look::before { content: ""; position: absolute; inset: 4px; border-radius: 50%; border: 2px solid #fff; animation: pulse 2s ease-out infinite; }
+.point-look:hover span, .point-look.actif span { transform: scale(1.25); background: var(--accent); box-shadow: 0 0 0 3px #fff, 0 4px 10px rgba(0,0,0,.25); }
+@keyframes pulse { from { transform: scale(0.7); opacity: 1; } to { transform: scale(1.7); opacity: 0; } }
+.bulle-produit { position: absolute; left: 1rem; right: 1rem; bottom: 5.2rem; z-index: 3; display: grid; grid-template-columns: 84px 1fr; gap: 0.9rem; align-items: center; background: #fff; border-radius: 18px; padding: 0.8rem; box-shadow: 0 18px 40px -18px rgba(46,38,33,.45); animation: monte .35s cubic-bezier(.2,.7,.2,1) both; }
+.bulle-produit img { width: 84px; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 12px; }
+.bulle-produit .note { font-size: 0.8rem; line-height: 1.35; margin: 0.15rem 0; }
+.bulle-nom { font-family: "Fraunces", serif; font-size: 1.1rem; padding-right: 1.6rem; }
+.bulle-prix { font-weight: 500; margin-bottom: 0.2rem; }
+.bulle-fermer { position: absolute; top: 0.4rem; right: 0.5rem; border: none; background: none; font-size: 1.4rem; cursor: pointer; color: var(--gris); line-height: 1; }
+.looks-hasard { position: relative; z-index: 2; }
+.looks-panneau { display: flex; flex-direction: column; gap: 0.8rem; }
+.slot { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 0.4rem; background: #fff; border: 1.5px solid var(--sable); border-radius: 18px; padding: 0.5rem; transition: border-color .2s; }
+.slot.actif { border-color: var(--accent); }
+.slot-fleche { width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--sable); background: var(--fond); font-size: 1.4rem; line-height: 1; cursor: pointer; color: var(--encre); transition: background .2s, transform .15s; }
+.slot-fleche:hover { background: var(--doux); }
+.slot-fleche:active { transform: scale(0.9); }
+.slot-centre { display: flex; align-items: center; gap: 0.8rem; border: none; background: none; text-align: left; cursor: pointer; font: inherit; color: var(--encre); min-width: 0; }
+.slot-centre img, .slot-vide { width: 54px; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 10px; flex-shrink: 0; }
+.slot-vide { display: flex; align-items: center; justify-content: center; background: var(--doux); color: var(--gris); }
+.slot-centre > span { display: flex; flex-direction: column; min-width: 0; }
+.slot-label { font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); }
+.slot-nom { font-family: "Fraunces", serif; font-size: 1.05rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.looks-achat { margin-top: 0.6rem; padding: 1.2rem; background: var(--doux); border-radius: 18px; display: flex; flex-direction: column; gap: 0.8rem; }
+.looks-total { display: flex; justify-content: space-between; font-size: 1.1rem; }
+.looks-achat select { padding: 0.7rem 0.9rem; border: 1.5px solid var(--sable); border-radius: 12px; font: inherit; background: #fff; color: var(--encre); }
+
+.bouton-look-flottant { position: fixed; right: 1.2rem; bottom: 1.2rem; z-index: 25; background: var(--encre); color: #fff; padding: 0.8rem 1.2rem; border-radius: 999px; font-size: 0.9rem; box-shadow: 0 12px 30px -12px rgba(46,38,33,.6); animation: monte .6s 1.2s cubic-bezier(.2,.7,.2,1) both; transition: transform .2s, background .2s; }
+.bouton-look-flottant:hover { background: var(--accent); transform: translateY(-2px); }
+.fiche-look { display: flex; flex-direction: column; gap: 0.1rem; border: 1.5px dashed var(--accent); border-radius: 14px; padding: 0.8rem 1rem; transition: background .2s; }
+.fiche-look span { font-size: 0.88rem; color: var(--accent); }
+.fiche-look:hover { background: #fff; }
+
+@media (max-width: 900px) {
+  .looks-grille { grid-template-columns: 1fr; gap: 1.2rem; }
+  .looks-scene { padding: 1.2rem 1rem 1rem; border-radius: 22px; }
+  .looks-mannequin { max-width: 260px; }
+  .bulle-produit { left: 0.6rem; right: 0.6rem; bottom: 4.6rem; }
+  .bouton-look-flottant { right: 0.9rem; bottom: 0.9rem; padding: 0.7rem 1rem; font-size: 0.85rem; }
+  .pied { padding-bottom: 5rem; }
+}

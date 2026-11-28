@@ -2,6 +2,7 @@ import "./globals.css";
 import Entete from "./components/Entete";
 import PiedDePage from "./components/PiedDePage";
 import Animations from "./components/Animations";
+import BoutonLook from "./components/BoutonLook";
 import { chargerCatalogue } from "@/lib/catalogue";
 
 export const revalidate = 60;
@@ -21,6 +22,7 @@ export default async function RootLayout({ children }) {
         <Entete categories={categories} />
         <div className="contenu">{children}</div>
         <PiedDePage />
+        <BoutonLook />
         <Animations />
       </body>
     </html>

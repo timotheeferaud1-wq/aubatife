@@ -25,7 +25,7 @@ export default async function Home() {
           <p>Bloomers bouffants, pantalons à revers et blouses à collerette, pour les 3 mois – 3 ans.</p>
           <div className="actions">
             <Link href="/boutique" className="bouton bouton-plein">Découvrir la collection</Link>
-            <Link href="/essayage" className="bouton bouton-clair">Composer une tenue</Link>
+            <Link href="/looks" className="bouton bouton-clair">Composer un look</Link>
           </div>
         </div>
         <div className="accueil-hero-images">
@@ -49,8 +49,8 @@ export default async function Home() {
         <div className="univers">
           {UNIVERS.map((u) => (
             <Link key={u.titre} href={u.lien} className="univers-carte anim">
-              <img src={u.image} alt="" loading="lazy" />
-              <span>{u.titre}</span>
+              <span className="univers-photo"><img src={u.image} alt="" loading="lazy" /></span>
+              <span className="univers-titre">{u.titre} <span aria-hidden="true">→</span></span>
             </Link>
           ))}
         </div>
@@ -82,10 +82,10 @@ export default async function Home() {
 
       <section className="essayage-teaser anim">
         <div>
-          <p className="surtitre">Nouveau</p>
-          <h2>Mixe les couleurs avant de choisir</h2>
-          <p>Associe un haut et un bas sur notre petit mannequin pour voir ce que donne la tenue.</p>
-          <Link href="/essayage" className="bouton bouton-plein">Essayer maintenant</Link>
+          <p className="surtitre">Vous hésitez ?</p>
+          <h2>On compose le look pour vous</h2>
+          <p>Habillez notre petit mannequin, changez les couleurs, ou laissez-nous proposer une association qui va bien ensemble.</p>
+          <Link href="/looks" className="bouton bouton-plein">✨ Composer un look</Link>
         </div>
       </section>
 

@@ -1,0 +1,20 @@
+import LookClient from "./LookClient";
+import { chargerCatalogue } from "@/lib/catalogue";
+
+export const metadata = { title: "Composer un look" };
+export const revalidate = 60;
+
+export default async function Looks({ searchParams }) {
+  const { avec } = await searchParams;
+  const { produits } = await chargerCatalogue();
+  const de = (f) => produits.filter((p) => p.famille === f);
+  const impose = produits.find((p) => p.slug === avec);
+
+  // Look de départ (le même côté serveur et navigateur) : la pièce demandée + des pièces qui vont avec
+  const look = {
+    bas: impose?.famille === "pantalons" ? impose : de("pantalons").find((p) => p.couleur === "taupe") || de("pantalons")[0] || null,
+    haut: impose?.famille === "hauts" ? impose : de("hauts")[0] || null,
+    accessoire: impose?.famille === "accessoires" ? impose : null,
+  };
+  return <LookClient produits={produits} lookInitial={look} />;
+}

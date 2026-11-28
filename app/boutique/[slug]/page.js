@@ -61,6 +61,8 @@ export default async function FicheProduit({ params }) {
 
           <AjoutPanier slug={p.slug} tailles={p.tailles} />
 
+          <Link href={`/looks?avec=${p.slug}`} className="fiche-look">✨ Avec quoi l&apos;associer ? <span>Voir des looks sur le mannequin →</span></Link>
+
           <p className="fiche-delai">✂︎ Cousu à la main à la commande : expédition sous 2 à 3 semaines.</p>
 
           <div className="accordeons">
@@ -98,7 +100,7 @@ export default async function FicheProduit({ params }) {
       <section className="completer anim">
         <div className="completer-entete">
           <h2>Pour compléter la tenue</h2>
-          <Link href="/essayage" className="lien-souligne">Composer sur le mannequin →</Link>
+          <Link href={`/looks?avec=${p.slug}`} className="lien-souligne">Voir sur le mannequin →</Link>
         </div>
         <div className="grille">
           {pourCompleter(produits, p).map((x) => <CarteProduit key={x.slug} p={x} couleurs={memeModele(produits, x)} />)}
