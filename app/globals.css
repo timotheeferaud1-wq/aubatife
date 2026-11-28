@@ -447,3 +447,31 @@ a:hover .logo-marque::after { animation: couture 1.2s linear infinite; }
 .perso-pastilles button:active { transform: scale(0.9); }
 .perso-pastilles button.actif { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--encre); }
 .perso .studio-choix button { padding: 0.35rem 0.8rem; font-size: 0.82rem; }
+
+/* ---------- Essayage sur photo ---------- */
+.looks-onglets { display: inline-flex; background: var(--doux); border-radius: 999px; padding: 0.3rem; gap: 0.2rem; margin-bottom: 1.5rem; max-width: 100%; overflow-x: auto; }
+.looks-onglets button { border: none; background: none; padding: 0.6rem 1.1rem; border-radius: 999px; font: inherit; font-size: 0.9rem; cursor: pointer; color: var(--gris); white-space: nowrap; transition: background .2s, color .2s; }
+.looks-onglets button.actif { background: #fff; color: var(--encre); box-shadow: 0 2px 8px rgba(46,38,33,.08); }
+.ep-profils { display: flex; gap: 0.8rem; margin-bottom: 1.2rem; overflow-x: auto; }
+.ep-profils button { display: flex; align-items: center; gap: 0.5rem; border: 1.5px solid var(--sable); background: #fff; border-radius: 999px; padding: 0.3rem 0.9rem 0.3rem 0.3rem; cursor: pointer; font: inherit; font-size: 0.9rem; color: var(--encre); white-space: nowrap; }
+.ep-profils button.actif { border-color: var(--encre); }
+.ep-profils img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; object-position: top; }
+.ep-grille { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2.5rem; align-items: start; }
+.ep-photo { position: relative; border-radius: 24px; overflow: hidden; aspect-ratio: 825 / 1024; background: var(--doux); }
+.ep-calque { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ep-haut { animation: apparait .45s ease both; }
+@keyframes apparait { from { opacity: 0; } to { opacity: 1; } }
+.ep-photo .bulle-produit { bottom: 1rem; }
+.ep-choix { display: flex; flex-direction: column; gap: 1.1rem; }
+.ep-liste { display: flex; flex-direction: column; gap: 0.5rem; }
+.ep-vignettes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.6rem; }
+.ep-vignettes button { padding: 0; border: 2px solid transparent; border-radius: 12px; background: none; cursor: pointer; text-align: left; font: inherit; color: var(--encre); transition: border-color .2s; }
+.ep-vignettes button img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 10px; }
+.ep-vignettes button span { display: block; font-size: 0.74rem; padding: 0.25rem 0.2rem; line-height: 1.25; }
+.ep-vignettes button.actif { border-color: var(--accent); }
+.ep-origine { display: flex !important; align-items: center; justify-content: center; text-align: center; aspect-ratio: 4 / 5; background: var(--doux); border-radius: 10px; color: var(--gris); }
+@media (max-width: 900px) {
+  .ep-grille { grid-template-columns: 1fr; gap: 1.2rem; }
+  .ep-vignettes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.studio-astuce { background: #fff; border-radius: 12px; padding: 0.8rem 1rem; font-size: 0.88rem; border-left: 3px solid var(--accent); }

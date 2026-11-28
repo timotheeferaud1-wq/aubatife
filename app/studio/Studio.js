@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { construirePrompt, construirePromptPlat, ENFANTS, AGES, POSES, DECORS, FORMATS, FONDS, FORMATS_PLAT } from "@/lib/prompt-studio";
+import { construirePrompt, construirePromptPlat, construirePromptProfil, ENFANTS, AGES, POSES, DECORS, FORMATS, FONDS, FORMATS_PLAT } from "@/lib/prompt-studio";
 
 const MAX_PIECES = 3;
 const hasard = (liste) => liste[Math.floor(Math.random() * liste.length)];
@@ -16,11 +16,11 @@ const Choix = ({ options, valeur, onChange }) => (
   </div>
 );
 
-export default function Studio({ produits, categories }) {
+export default function Studio({ produits, categories, profils = [] }) {
   const [c, setC] = useState({
     enfant: "fille", age: "18m", pose: "face", cheveux: "", memeEnfant: false,
     pieces: [], libres: [], chaussures: "", decor: "studio", format: "4:5",
-    mode: "mannequin", fond: "creme", formatPlat: "3:2", avecChaussures: true, inspiration: "",
+    mode: "mannequin", profil: profils[0]?.id || "", fond: "creme", formatPlat: "3:2", avecChaussures: true, inspiration: "",
   });
   const [libre, setLibre] = useState({ type: "", couleur: "", details: "" });
   const [langue, setLangue] = useState("fr");
@@ -35,6 +35,7 @@ export default function Studio({ produits, categories }) {
   function basculer(slug) {
     setAlerte("");
     if (c.pieces.includes(slug)) return maj("pieces", c.pieces.filter((s) => s !== slug));
+    if (c.mode === "profil") return maj("pieces", [slug]);
     if (total >= MAX_PIECES) return setAlerte(`${MAX_PIECES} pièces maximum pour un rendu fidèle.`);
     maj("pieces", [...c.pieces, slug]);
   }
@@ -61,7 +62,11 @@ export default function Studio({ produits, categories }) {
   }
 
   const plat = c.mode === "plat";
-  const resultat = useMemo(() => (plat ? construirePromptPlat(c, produits) : construirePrompt(c, produits)), [c, produits, plat]);
+  const modeProfil = c.mode === "profil";
+  const resultat = useMemo(
+    () => (modeProfil ? construirePromptProfil(c, produits, profils) : plat ? construirePromptPlat(c, produits) : construirePrompt(c, produits)),
+    [c, produits, plat, modeProfil, profils]
+  );
   const toObj = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, { label: v }]));
   const texte = langue === "fr" ? resultat.fr : resultat.en;
 
@@ -77,14 +82,21 @@ export default function Studio({ produits, categories }) {
         <h1>Studio photo</h1>
         <p className="sous-titre">Compose une tenue sur un petit mannequin, puis copie le prompt dans Gemini avec les photos indiquées. Aucun coût d&apos;API : tout se passe dans ton appli Gemini.</p>
         <div className="studio-modes">
-          <Choix options={{ mannequin: { label: "👶 Sur un enfant" }, plat: { label: "🧺 À plat (lookbook)" } }} valeur={c.mode} onChange={(v) => maj("mode", v)} />
+          <Choix options={{ mannequin: { label: "👶 Sur un enfant" }, plat: { label: "🧺 À plat (lookbook)" }, ...(profils.length ? { profil: { label: "📷 Habiller un profil" } } : {}) }} valeur={c.mode} onChange={(v) => { maj("mode", v); if (v === "profil") maj("pieces", c.pieces.slice(0, 1)); }} />
           <button className="bouton bouton-clair" onClick={ideeAuHasard}>🎲 Idée au hasard</button>
         </div>
       </header>
 
       <div className="studio-grille">
         <div className="studio-reglages">
-          {!plat && <section className="studio-bloc">
+          {modeProfil && (
+            <section className="studio-bloc">
+              <h2>1. Le profil</h2>
+              <Choix options={Object.fromEntries(profils.map((p) => [p.id, { label: `${p.nom}${p.age ? ` · ${p.age}` : ""}` }]))} valeur={c.profil} onChange={(v) => maj("profil", v)} />
+              <p className="note">Choisis ensuite UNE pièce : tu obtiens le prompt pour habiller ce même enfant avec elle, sans rien changer d&apos;autre.</p>
+            </section>
+          )}
+          {!plat && !modeProfil && <section className="studio-bloc">
             <h2>1. Le mannequin</h2>
             <Choix options={{ fille: { label: "Petite fille" }, garcon: { label: "Petit garçon" } }} valeur={c.enfant} onChange={(v) => maj("enfant", v)} />
             <Choix options={{ "9m": { label: "9 mois" }, "18m": { label: "18 mois" }, "2a": { label: "2 ans" }, "3a": { label: "3 ans" } }} valeur={c.age} onChange={(v) => maj("age", v)} />
@@ -99,7 +111,7 @@ export default function Studio({ produits, categories }) {
           </section>}
 
           <section className="studio-bloc">
-            <h2>{plat ? "1. Les pièces" : "2. La tenue"} <span className="note">({total}/{MAX_PIECES})</span></h2>
+            <h2>{plat ? "1. Les pièces" : modeProfil ? "2. La pièce à essayer" : "2. La tenue"} <span className="note">({total}/{MAX_PIECES})</span></h2>
             {familles.map((f) => {
               const liste = produits.filter((p) => p.famille === f.id);
               if (!liste.length) return null;
@@ -157,7 +169,7 @@ export default function Studio({ produits, categories }) {
             {alerte && <p className="ess-erreur">{alerte}</p>}
           </section>
 
-          <section className="studio-bloc">
+          {!modeProfil && <section className="studio-bloc">
             <h2>{plat ? "2. Le fond" : "3. La photo"}</h2>
             {plat ? (
               <>
@@ -170,7 +182,7 @@ export default function Studio({ produits, categories }) {
                 <Choix options={FORMATS} valeur={c.format} onChange={(v) => maj("format", v)} />
               </>
             )}
-          </section>
+          </section>}
         </div>
 
         <aside className="studio-resultat">
@@ -188,6 +200,12 @@ export default function Studio({ produits, categories }) {
             <div className="studio-joindre">
               <p className="libelle">Photos à joindre dans Gemini, dans cet ordre :</p>
               <div className="studio-joindre-liste">
+                {resultat.imageBase && (
+                  <a href={resultat.imageBase} target="_blank" rel="noreferrer">
+                    <img src={resultat.imageBase} alt="" />
+                    <span>Image 1 · profil</span>
+                  </a>
+                )}
                 {resultat.imagesJointes.map(({ numero, produit }) => (
                   <a key={produit.slug} href={produit.images[0]} target="_blank" rel="noreferrer">
                     <img src={produit.images[0]} alt="" />
@@ -202,6 +220,9 @@ export default function Studio({ produits, categories }) {
             </div>
           )}
 
+          {modeProfil && (
+            <p className="studio-astuce">Quand le résultat est fidèle, enregistre l&apos;image et envoie-la-moi avec le nom de la pièce : je l&apos;ajoute au profil et elle devient essayable sur le site.</p>
+          )}
           <ol className="studio-etapes">
             <li>Ouvre Gemini et choisis le modèle d&apos;images (Nano Banana).</li>
             <li>Joins les photos dans l&apos;ordre indiqué, colle le prompt, envoie.</li>

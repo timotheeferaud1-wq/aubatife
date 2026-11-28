@@ -2,12 +2,14 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import EssayagePhoto from "../components/EssayagePhoto";
 import MannequinLook, { PEAUX, CHEVEUX, COIFFURES, APPARENCE_DEFAUT } from "../components/MannequinLook";
 import { SLOTS, proposerLook } from "@/lib/looks";
 import { prix, TAILLES } from "@/lib/produits";
 import { ajouterAuPanier } from "@/lib/panier";
 
-export default function LookClient({ produits, lookInitial }) {
+export default function LookClient({ produits, lookInitial, profils = [] }) {
+  const [mode, setMode] = useState(profils.length ? "photo" : "illustre");
   const [look, setLook] = useState(lookInitial);
   const [actif, setActif] = useState(null);
   const [taille, setTaille] = useState("12 mois");
@@ -66,6 +68,14 @@ export default function LookClient({ produits, lookInitial }) {
         <Link href="/lookbook" className="lien-souligne">Voir les looks en photo →</Link>
       </header>
 
+      {profils.length > 0 && (
+        <div className="looks-onglets" role="tablist">
+          <button role="tab" aria-selected={mode === "photo"} className={mode === "photo" ? "actif" : ""} onClick={() => setMode("photo")}>📷 Sur un enfant en photo</button>
+          <button role="tab" aria-selected={mode === "illustre"} className={mode === "illustre" ? "actif" : ""} onClick={() => setMode("illustre")}>🎨 Mannequin illustré</button>
+        </div>
+      )}
+
+      {mode === "photo" ? <EssayagePhoto profils={profils} produits={produits} /> : (
       <div className="looks-grille">
         <div className="looks-scene">
           <div key={tour} className="looks-mannequin">
@@ -156,6 +166,7 @@ export default function LookClient({ produits, lookInitial }) {
           </div>
         </div>
       </div>
+      )}
     </main>
   );
 }
