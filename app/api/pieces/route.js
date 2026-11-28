@@ -11,6 +11,26 @@ export async function GET() {
   return NextResponse.json(data);
 }
 
+export async function PATCH(req) {
+  const { id, reglage } = await req.json();
+  const borne = (v, min, max, def) => (Number.isFinite(Number(v)) ? Math.min(max, Math.max(min, Number(v))) : def);
+  if (!id || !reglage) return NextResponse.json({ erreur: "Réglage incomplet." }, { status: 400 });
+
+  const propre = {
+    echelle: borne(reglage.echelle, 0.5, 1.6, 1),
+    x: borne(reglage.x, -40, 40, 0),
+    y: borne(reglage.y, -40, 40, 0),
+  };
+  const { data, error } = await supabaseAdmin()
+    .from("pieces")
+    .update({ reglage: propre })
+    .eq("id", id)
+    .select()
+    .single();
+  if (error) return NextResponse.json({ erreur: error.message }, { status: 500 });
+  return NextResponse.json(data);
+}
+
 export async function POST(req) {
   const form = await req.formData();
   const nom = String(form.get("nom") || "").trim();

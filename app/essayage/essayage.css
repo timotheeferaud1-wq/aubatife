@@ -16,11 +16,23 @@
 .ess-ajout { display: flex; flex-direction: column; gap: 0.6rem; padding: 1.5rem; background: var(--doux); }
 .ess-ajout input, .ess-ajout select { padding: 0.7rem; border: 1px solid #ccc; font: inherit; background: #fff; }
 
-.ess-rendu { position: sticky; top: 1.5rem; display: flex; flex-direction: column; gap: 1rem; }
-.ess-apercu { background: var(--doux); padding: 1.5rem; display: flex; flex-direction: column; align-items: center; gap: 0.3rem; }
-.ess-case { width: 55%; aspect-ratio: 1; display: flex; align-items: center; justify-content: center; color: var(--gris); border: 1px dashed #cbbfae; }
-.ess-case:has(img) { border: none; }
-.ess-case img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
+.ess-rendu { display: flex; flex-direction: column; gap: 1rem; }
+.ess-scene { background: var(--doux); padding: 1.5rem; display: flex; justify-content: center; }
+.mannequin { position: relative; width: 100%; max-width: 340px; }
+.mannequin svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mannequin svg:last-of-type { z-index: 3; }
+.mannequin-piece { position: absolute; z-index: 2; object-fit: contain; object-position: top center; transform-origin: top center; }
+.mannequin-piece + .mannequin-piece { z-index: 2; }
+
+.ess-reglages { display: flex; flex-direction: column; gap: 0.4rem; padding: 1rem; border: 1px solid #eee; font-size: 0.9rem; }
+.ess-curseur { display: grid; grid-template-columns: 120px 1fr; align-items: center; gap: 0.5rem; color: var(--gris); }
+.ess-reglages-actions { display: flex; justify-content: space-between; }
+.ess-ia { border-top: 1px solid #eee; padding-top: 1rem; }
+.ess-ia summary { cursor: pointer; margin-bottom: 1rem; }
+.ess-astuce { font-size: 0.85rem; color: var(--gris); }
+.ess-case-a-cocher { display: flex; gap: 0.5rem; align-items: center; font-size: 0.9rem; }
+.ess-apercu-ajout { max-height: 160px; object-fit: contain; align-self: center;
+  background: repeating-conic-gradient(#eee 0 25%, #fff 0 50%) 0 0 / 16px 16px; }
 
 .ess-ages { display: flex; gap: 0.5rem; flex-wrap: wrap; }
 .ess-ages button { flex: 1; padding: 0.6rem; border: 1px solid var(--encre); background: #fff; font: inherit; cursor: pointer; }
@@ -34,5 +46,4 @@
 
 @media (max-width: 800px) {
   .ess-colonnes { grid-template-columns: 1fr; }
-  .ess-rendu { position: static; order: -1; }
 }
