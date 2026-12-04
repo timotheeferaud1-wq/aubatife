@@ -1,7 +1,7 @@
 export const metadata = { title: "Conditions générales de vente" };
 
 const ARTICLES = [
-  ["Objet", "Les présentes conditions régissent les ventes réalisées sur le site Aubatifé. Toute commande implique leur acceptation."],
+  ["Objet", "Les présentes conditions régissent les ventes réalisées sur le site Ohbatifé. Toute commande implique leur acceptation."],
   ["Produits", "Les pièces sont fabriquées à la main, souvent à la commande. De légères variations de couleur ou de finition peuvent exister et font le charme de chaque création."],
   ["Prix", "Les prix sont indiqués en euros, toutes taxes comprises. Les frais de livraison sont précisés avant la validation de la commande."],
   ["Commande et paiement", "La commande est confirmée après réception du paiement. Un e-mail récapitulatif est envoyé à l'acheteur."],

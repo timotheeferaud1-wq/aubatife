@@ -8,11 +8,11 @@ import { chargerCatalogue } from "@/lib/catalogue";
 export const revalidate = 60;
 
 export const metadata = {
-  title: { default: "Aubatifé", template: "%s · Aubatifé" },
+  title: { default: "Ohbatifé", template: "%s · Ohbatifé" },
   description: "Vêtements pour enfants en velours côtelé, cousus main à la commande.",
 };
 
-export const viewport = { width: "device-width", initialScale: 1, themeColor: "#c8b8a8" };
+export const viewport = { width: "device-width", initialScale: 1, themeColor: "#ffffff" };
 
 export default async function RootLayout({ children }) {
   const { categories } = await chargerCatalogue();

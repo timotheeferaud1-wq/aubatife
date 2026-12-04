@@ -9,9 +9,9 @@ export default function QuiSuisJe() {
         <div className="qsj-photo"><img src="/ambiance/bloomers-collection.jpg" alt="Les bloomers de l'atelier" /></div>
         <div className="qsj-texte">
           <p className="surtitre">Qui suis-je</p>
-          <h1>Derrière Aubatifé</h1>
+          <h1>Derrière Ohbatifé</h1>
           <p>
-            Bonjour et bienvenue ! Derrière Aubatifé, il y a une passion : créer
+            Bonjour et bienvenue ! Derrière Ohbatifé, il y a une passion : créer
             de mes mains des vêtements doux, simples et faits pour durer.
           </p>
           <p>

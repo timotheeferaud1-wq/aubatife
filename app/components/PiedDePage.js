@@ -13,7 +13,7 @@ export default function PiedDePage() {
         <Link href="/admin">Tableau de bord</Link>
         <a href="https://www.instagram.com/" target="_blank" rel="noreferrer">Instagram</a>
       </nav>
-      <p>© 2026, Aubatifé</p>
+      <p>© 2026, Ohbatifé</p>
     </footer>
   );
 }

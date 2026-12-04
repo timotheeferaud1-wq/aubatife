@@ -82,7 +82,7 @@ export default function Entete({ categories = [] }) {
           ))}
         </nav>
 
-        <Link href="/" className="logo" aria-label="Aubatifé, accueil"><Logo /></Link>
+        <Link href="/" className="logo" aria-label="Ohbatifé, accueil"><Logo /></Link>
 
         <nav className="nav-droite">
           <Link href="/recherche" className="icone-bouton" aria-label="Rechercher"><Icone d={LOUPE} /></Link>
