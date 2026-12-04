@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import Logo from "../components/Logo";
 
 const ROLES = { packshot: "Photo produit", porte: "Porté", detail: "Détail", ambiance: "Ambiance" };
 const ORDRE_ROLES = Object.keys(ROLES);
@@ -197,76 +198,6 @@ function FicheProduit({ p, categories, api, onMaj, onCopie }) {
   );
 }
 
-function Produits({ api }) {
-  const [donnees, setDonnees] = useState(null);
-  const [erreur, setErreur] = useState("");
-  const [ouvert, setOuvert] = useState(null);
-  const [recherche, setRecherche] = useState("");
-  const [filtre, setFiltre] = useState("tout");
-
-  const charger = useCallback(() => api("/api/admin/produits").then(setDonnees).catch((e) => setErreur(e.message)), [api]);
-  useEffect(() => { charger(); }, [charger]);
-
-  const majProduit = (slug, valeurs, communs) => setDonnees((d) => {
-    const modele = d.produits.find((x) => x.slug === slug)?.modele;
-    return {
-      ...d,
-      produits: d.produits.map((x) => x.slug === slug ? { ...x, ...valeurs } : communs && x.modele === modele ? { ...x, ...Object.fromEntries(Object.entries(communs).filter(([k]) => ["nom", "prix", "accroche", "description", "matiere", "categorie_id", "tailles", "sur_commande"].includes(k))) } : x),
-    };
-  });
-
-  const liste = useMemo(() => {
-    if (!donnees) return [];
-    const q = recherche.trim().toLowerCase();
-    return donnees.produits.filter((p) =>
-      (!q || `${p.nom} ${p.couleur_label} ${p.slug}`.toLowerCase().includes(q)) &&
-      (filtre === "tout" || (filtre === "masques" && !p.actif) || (filtre === "stock" && Object.values(p.stock || {}).some((n) => n > 0))));
-  }, [donnees, recherche, filtre]);
-
-  if (erreur) return <p className="ess-erreur">{erreur}</p>;
-  if (!donnees) return <p className="note">Chargement…</p>;
-
-  const totalStock = donnees.produits.reduce((s, p) => s + Object.values(p.stock || {}).reduce((a, b) => a + b, 0), 0);
-  return (
-    <>
-      <div className="atelier-bilan">
-        <span><strong>{donnees.produits.length}</strong> produits · <strong>{donnees.produits.filter((p) => !p.actif).length}</strong> masqués · <strong>{totalStock}</strong> pièces en stock</span>
-        <div className="studio-choix">
-          {[["tout", "Tous"], ["stock", "En stock"], ["masques", "Masqués"]].map(([id, l]) => (
-            <button key={id} className={filtre === id ? "actif" : ""} onClick={() => setFiltre(id)}>{l}</button>
-          ))}
-        </div>
-      </div>
-      <input className="admin-recherche" placeholder="Rechercher un produit…" value={recherche} onChange={(e) => setRecherche(e.target.value)} />
-      <div className="atelier-liste">
-        {liste.map((p) => {
-          const img = [...(p.produit_images || [])].sort((a, b) => ORDRE_ROLES.indexOf(a.role) - ORDRE_ROLES.indexOf(b.role) || a.ordre - b.ordre)[0]?.url;
-          const enStock = Object.values(p.stock || {}).reduce((a, b) => a + b, 0);
-          return (
-            <article key={p.slug} className={`atelier-produit ${p.actif ? "complet" : "incomplet"}`}>
-              <button className="atelier-tete" onClick={() => setOuvert(ouvert === p.slug ? null : p.slug)} aria-expanded={ouvert === p.slug}>
-                {img ? <img src={img} alt="" /> : <span className="admin-vignette" style={{ background: p.couleur_hex }} />}
-                <span>
-                  <strong>{p.nom} · {p.couleur_label}</strong>
-                  <span className="note">{euros(p.prix)} · {enStock ? `${enStock} en stock` : "stock non renseigné"}{!p.actif && " · masqué"}</span>
-                </span>
-                <span className="atelier-chevron">{ouvert === p.slug ? "−" : "+"}</span>
-              </button>
-              {ouvert === p.slug && (
-                <div className="atelier-corps">
-                  <FicheProduit p={p} categories={donnees.categories} api={api} onMaj={majProduit}
-                    onCopie={async (slug) => { await charger(); setOuvert(slug); }} />
-                </div>
-              )}
-            </article>
-          );
-        })}
-        {!liste.length && <p className="vide">Aucun produit ne correspond.</p>}
-      </div>
-    </>
-  );
-}
-
 /* ---------------- Looks ---------------- */
 
 function EditeurLook({ look, produits, api, onMaj }) {
@@ -398,39 +329,548 @@ function Looks({ api }) {
   );
 }
 
-/* ---------------- Page ---------------- */
+/* ---------------- Outils communs ---------------- */
 
-export default function Admin() {
-  const [code, setCode] = useState("");
-  const [saisie, setSaisie] = useState("");
-  const [onglet, setOnglet] = useState("produits");
-  const [refus, setRefus] = useState("");
+const STATUTS = { nouvelle: "Nouvelle", payee: "Payée", expediee: "Expédiée", livree: "Livrée", annulee: "Annulée" };
+const PERIODES = [["7", "7 jours"], ["30", "30 jours"], ["365", "12 mois"], ["tout", "Depuis le début"]];
+const dateCourte = (d) => new Date(d).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" });
+const dateHeure = (d) => new Date(d).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+const premiereImage = (p) => [...(p.produit_images || [])].sort((a, b) => ORDRE_ROLES.indexOf(a.role) - ORDRE_ROLES.indexOf(b.role) || a.ordre - b.ordre)[0]?.url;
+const stockTotal = (p) => Object.values(p.stock || {}).reduce((a, b) => a + b, 0);
+const stockSuivi = (p) => Object.keys(p.stock || {}).length > 0;
+const enRupture = (p) => stockSuivi(p) && stockTotal(p) === 0 && !p.sur_commande;
+const nbArticles = (c) => (c.lignes || []).reduce((s, l) => s + l.quantite, 0);
 
-  useEffect(() => { try { setCode(localStorage.getItem(CLE_CODE) || ""); } catch {} }, []);
-  const deconnecter = useCallback((msg = "") => { setCode(""); setRefus(msg); try { localStorage.removeItem(CLE_CODE); } catch {} }, []);
-  const api = useApi(code, deconnecter);
+function ventesParProduit(commandes) {
+  const v = {};
+  for (const c of commandes) {
+    if (c.statut === "annulee") continue;
+    for (const l of c.lignes || []) {
+      const x = (v[l.slug] ||= { quantite: 0, ca: 0 });
+      x.quantite += l.quantite;
+      x.ca += l.quantite * l.prix_unitaire;
+    }
+  }
+  return v;
+}
+
+function Vignette({ p }) {
+  const img = premiereImage(p);
+  return img ? <img className="bo-vignette" src={img} alt="" loading="lazy" /> : <span className="bo-vignette" style={{ background: p.couleur_hex || "#eee" }} />;
+}
+
+function Badge({ ton = "neutre", children }) {
+  return <span className={`bo-badge bo-badge-${ton}`}>{children}</span>;
+}
+
+const TON_STATUT = { nouvelle: "alerte", payee: "info", expediee: "info", livree: "ok", annulee: "neutre" };
+
+function EtatStock({ p }) {
+  if (!stockSuivi(p)) return <span className="bo-gris">Sur commande</span>;
+  const n = stockTotal(p);
+  if (n === 0) return p.sur_commande ? <span className="bo-gris">0 · sur commande</span> : <Badge ton="danger">Rupture</Badge>;
+  return <span>{n} en stock{n <= 2 && <span className="bo-gris"> · bas</span>}</span>;
+}
+
+function Interrupteur({ actif, onChange, libelle }) {
+  return (
+    <button type="button" role="switch" aria-checked={actif} aria-label={libelle}
+      className={`bo-switch ${actif ? "on" : ""}`} onClick={(e) => { e.stopPropagation(); onChange(!actif); }}>
+      <span />
+    </button>
+  );
+}
+
+function Onglets({ valeur, onChange, options }) {
+  return (
+    <div className="bo-onglets">
+      {options.map(([id, libelle, n]) => (
+        <button key={id} className={valeur === id ? "actif" : ""} onClick={() => onChange(id)}>
+          {libelle}{n !== undefined && <span className="bo-compte">{n}</span>}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function EnteteTri({ id, tri, setTri, children, droite }) {
+  const actif = tri.col === id;
+  return (
+    <th className={droite ? "droite" : ""}>
+      <button className={`bo-tri ${actif ? "actif" : ""}`} onClick={() => setTri({ col: id, sens: actif && tri.sens === "desc" ? "asc" : "desc" })}>
+        {children}<span aria-hidden="true">{actif ? (tri.sens === "desc" ? "↓" : "↑") : "↕"}</span>
+      </button>
+    </th>
+  );
+}
+
+/* ---------------- Vue d'ensemble ---------------- */
+
+function VueEnsemble({ produits, commandes, messages, aller, ouvrirProduit }) {
+  const [periode, setPeriode] = useState("30");
+  const depuis = periode === "tout" ? 0 : Date.now() - Number(periode) * 864e5;
+  const valides = commandes.filter((c) => c.statut !== "annulee" && new Date(c.created_at).getTime() >= depuis);
+  const ca = valides.reduce((s, c) => s + Number(c.total), 0);
+  const articles = valides.reduce((s, c) => s + nbArticles(c), 0);
+  const ventes = ventesParProduit(valides);
+  const meilleures = produits
+    .map((p) => ({ p, ...(ventes[p.slug] || { quantite: 0, ca: 0 }) }))
+    .filter((x) => x.quantite > 0)
+    .sort((a, b) => b.ca - a.ca)
+    .slice(0, 5);
+
+  const aTraiter = [
+    { n: commandes.filter((c) => c.statut === "nouvelle").length, libelle: ["commande à traiter", "commandes à traiter"], aller: "commandes" },
+    { n: commandes.filter((c) => c.statut === "payee").length, libelle: ["commande à expédier", "commandes à expédier"], aller: "commandes" },
+    { n: messages.filter((m) => !m.traite).length, libelle: ["message non lu", "messages non lus"], aller: "messages" },
+    { n: produits.filter(enRupture).length, libelle: ["produit en rupture", "produits en rupture"], aller: "produits" },
+  ];
 
   return (
-    <main className="page admin">
-      <p className="surtitre">Outil interne</p>
-      <h1>Tableau de bord</h1>
-      {!code ? (
-        <form className="formulaire page-etroite" onSubmit={(e) => { e.preventDefault(); setCode(saisie); setRefus(""); try { localStorage.setItem(CLE_CODE, saisie); } catch {} }}>
-          <label>Code<input type="password" value={saisie} onChange={(e) => setSaisie(e.target.value)} placeholder="Le code défini dans Vercel (ADMIN_CODE)" /></label>
-          {refus && <p className="ess-erreur">{refus}</p>}
-          <button className="bouton">Entrer</button>
-        </form>
-      ) : (
-        <>
-          <div className="admin-onglets studio-choix">
-            <button className={onglet === "produits" ? "actif" : ""} onClick={() => setOnglet("produits")}>Produits, prix et stock</button>
-            <button className={onglet === "looks" ? "actif" : ""} onClick={() => setOnglet("looks")}>Looks cliquables</button>
-            <Link href="/atelier" className="lien-souligne note">Atelier photos →</Link>
-          </div>
-          {onglet === "produits" ? <Produits api={api} /> : <Looks api={api} />}
-          <button className="bouton-texte note" onClick={() => deconnecter()}>Se déconnecter</button>
-        </>
-      )}
-    </main>
+    <>
+      <div className="bo-titre">
+        <h1>Vue d&apos;ensemble</h1>
+        <select className="bo-select" value={periode} onChange={(e) => setPeriode(e.target.value)}>
+          {PERIODES.map(([id, l]) => <option key={id} value={id}>{l}</option>)}
+        </select>
+      </div>
+
+      <div className="bo-kpis">
+        <div className="bo-carte bo-kpi"><span>Chiffre d&apos;affaires</span><strong>{euros(ca)}</strong></div>
+        <div className="bo-carte bo-kpi"><span>Commandes</span><strong>{valides.length}</strong></div>
+        <div className="bo-carte bo-kpi"><span>Panier moyen</span><strong>{valides.length ? euros(ca / valides.length) : "—"}</strong></div>
+        <div className="bo-carte bo-kpi"><span>Articles vendus</span><strong>{articles}</strong></div>
+      </div>
+
+      <div className="bo-carte bo-a-traiter">
+        {aTraiter.map((x) => (
+          <button key={x.libelle[1]} className={x.n ? "" : "calme"} onClick={() => aller(x.aller)}>
+            <strong>{x.n}</strong> {x.libelle[x.n > 1 ? 1 : 0]} <span aria-hidden="true">→</span>
+          </button>
+        ))}
+      </div>
+
+      <div className="bo-deux">
+        <section className="bo-carte">
+          <h2>Meilleures ventes</h2>
+          {meilleures.length ? (
+            <table className="bo-table">
+              <thead><tr><th>Produit</th><th className="droite">Vendus</th><th className="droite">Ventes</th></tr></thead>
+              <tbody>
+                {meilleures.map(({ p, quantite, ca }) => (
+                  <tr key={p.slug} className="cliquable" onClick={() => ouvrirProduit(p.slug)}>
+                    <td><div className="bo-produit"><Vignette p={p} /><span><strong>{p.nom}</strong><span className="bo-gris">{p.couleur_label}</span></span></div></td>
+                    <td className="droite">{quantite}</td>
+                    <td className="droite">{euros(ca)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : <p className="bo-vide">Aucune vente sur cette période.</p>}
+        </section>
+
+        <section className="bo-carte">
+          <h2>Dernières commandes</h2>
+          {commandes.length ? (
+            <table className="bo-table">
+              <thead><tr><th>N°</th><th>Client</th><th>Statut</th><th className="droite">Total</th></tr></thead>
+              <tbody>
+                {commandes.slice(0, 6).map((c) => (
+                  <tr key={c.id} className="cliquable" onClick={() => aller("commandes")}>
+                    <td><strong>#{c.numero}</strong><span className="bo-gris bo-bloc">{dateCourte(c.created_at)}</span></td>
+                    <td>{c.nom}</td>
+                    <td><Badge ton={TON_STATUT[c.statut]}>{STATUTS[c.statut]}</Badge></td>
+                    <td className="droite">{euros(c.total)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : <p className="bo-vide">Pas encore de commande. Elles apparaîtront ici dès la première.</p>}
+        </section>
+      </div>
+
+      <div className="bo-kpis bo-kpis-petits">
+        <div className="bo-carte bo-kpi"><span>Produits en ligne</span><strong>{produits.filter((p) => p.actif).length}</strong></div>
+        <div className="bo-carte bo-kpi"><span>Produits masqués</span><strong>{produits.filter((p) => !p.actif).length}</strong></div>
+        <div className="bo-carte bo-kpi"><span>Pièces en stock</span><strong>{produits.reduce((s, p) => s + stockTotal(p), 0)}</strong></div>
+        <div className="bo-carte bo-kpi"><span>Commandes au total</span><strong>{commandes.length}</strong></div>
+      </div>
+    </>
   );
+}
+
+/* ---------------- Produits ---------------- */
+
+function TableProduits({ produits, categories, commandes, api, majProduit, ouvrir }) {
+  const [recherche, setRecherche] = useState("");
+  const [filtre, setFiltre] = useState("tout");
+  const [tri, setTri] = useState({ col: "ordre", sens: "asc" });
+  const [erreur, setErreur] = useState("");
+  const ventes = useMemo(() => ventesParProduit(commandes), [commandes]);
+  const nomCategorie = (id) => categories.find((c) => c.id === id)?.nom || "—";
+
+  const filtres = {
+    tout: () => true,
+    visibles: (p) => p.actif,
+    masques: (p) => !p.actif,
+    rupture: enRupture,
+  };
+
+  const liste = useMemo(() => {
+    const q = recherche.trim().toLowerCase();
+    const cle = {
+      ordre: (p) => p.ordre, nom: (p) => `${p.nom} ${p.couleur_label}`.toLowerCase(), statut: (p) => (p.actif ? 1 : 0),
+      stock: (p) => (stockSuivi(p) ? stockTotal(p) : -1), categorie: (p) => nomCategorie(p.categorie_id), prix: (p) => Number(p.prix),
+      vendus: (p) => ventes[p.slug]?.quantite || 0, ca: (p) => ventes[p.slug]?.ca || 0,
+    }[tri.col];
+    return produits
+      .filter((p) => filtres[filtre](p) && (!q || `${p.nom} ${p.couleur_label} ${p.slug}`.toLowerCase().includes(q)))
+      .sort((a, b) => { const x = cle(a), y = cle(b); return (x < y ? -1 : x > y ? 1 : 0) * (tri.sens === "asc" ? 1 : -1); });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [produits, recherche, filtre, tri, ventes]);
+
+  async function basculer(p, actif) {
+    setErreur("");
+    majProduit(p.slug, { actif });
+    try { await api("/api/admin/produits", { methode: "PATCH", corps: { slug: p.slug, champs: { actif } } }); }
+    catch (e) { majProduit(p.slug, { actif: !actif }); setErreur(e.message); }
+  }
+
+  return (
+    <>
+      <div className="bo-titre"><h1>Produits</h1></div>
+      <div className="bo-carte bo-sans-marge">
+        <div className="bo-barre">
+          <Onglets valeur={filtre} onChange={setFiltre} options={[
+            ["tout", "Tous", produits.length], ["visibles", "En ligne", produits.filter((p) => p.actif).length],
+            ["masques", "Masqués", produits.filter((p) => !p.actif).length], ["rupture", "Rupture", produits.filter(enRupture).length],
+          ]} />
+          <input className="bo-recherche" placeholder="Rechercher un produit…" value={recherche} onChange={(e) => setRecherche(e.target.value)} />
+        </div>
+        {erreur && <p className="ess-erreur bo-pad">{erreur}</p>}
+        <div className="bo-defile">
+          <table className="bo-table">
+            <thead>
+              <tr>
+                <EnteteTri id="nom" tri={tri} setTri={setTri}>Produit</EnteteTri>
+                <EnteteTri id="statut" tri={tri} setTri={setTri}>Visible</EnteteTri>
+                <EnteteTri id="stock" tri={tri} setTri={setTri}>Stock</EnteteTri>
+                <EnteteTri id="categorie" tri={tri} setTri={setTri}>Catégorie</EnteteTri>
+                <EnteteTri id="prix" tri={tri} setTri={setTri} droite>Prix</EnteteTri>
+                <EnteteTri id="vendus" tri={tri} setTri={setTri} droite>Vendus</EnteteTri>
+                <EnteteTri id="ca" tri={tri} setTri={setTri} droite>Ventes</EnteteTri>
+              </tr>
+            </thead>
+            <tbody>
+              {liste.map((p) => (
+                <tr key={p.slug} className="cliquable" onClick={() => ouvrir(p.slug)}>
+                  <td>
+                    <div className="bo-produit">
+                      <Vignette p={p} />
+                      <span>
+                        <strong>{p.nom}</strong>
+                        <span className="bo-gris"><i className="bo-pastille" style={{ background: p.couleur_hex }} />{p.couleur_label}{p.nouveau && <Badge ton="info">Nouveau</Badge>}</span>
+                      </span>
+                    </div>
+                  </td>
+                  <td>
+                    <div className="bo-visible">
+                      <Interrupteur actif={p.actif} libelle={`Afficher ${p.nom} ${p.couleur_label} sur le site`} onChange={(v) => basculer(p, v)} />
+                      <span className={p.actif ? "" : "bo-gris"}>{p.actif ? "Oui" : "Non"}</span>
+                    </div>
+                  </td>
+                  <td><EtatStock p={p} /></td>
+                  <td>{nomCategorie(p.categorie_id)}</td>
+                  <td className="droite">{euros(p.prix)}</td>
+                  <td className="droite">{ventes[p.slug]?.quantite || 0}</td>
+                  <td className="droite">{euros(ventes[p.slug]?.ca || 0)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {!liste.length && <p className="bo-vide">Aucun produit ne correspond.</p>}
+        </div>
+      </div>
+    </>
+  );
+}
+
+function Tiroir({ titre, sousTitre, onFermer, children }) {
+  useEffect(() => {
+    const k = (e) => e.key === "Escape" && onFermer();
+    window.addEventListener("keydown", k);
+    return () => window.removeEventListener("keydown", k);
+  }, [onFermer]);
+  return (
+    <div className="bo-tiroir-fond" onClick={onFermer}>
+      <aside className="bo-tiroir" onClick={(e) => e.stopPropagation()} role="dialog" aria-label={titre}>
+        <header>
+          <div><h2>{titre}</h2>{sousTitre && <p className="bo-gris">{sousTitre}</p>}</div>
+          <button className="bo-fermer" onClick={onFermer} aria-label="Fermer">×</button>
+        </header>
+        <div className="bo-tiroir-corps">{children}</div>
+      </aside>
+    </div>
+  );
+}
+
+/* ---------------- Commandes ---------------- */
+
+function Commandes({ commandes, api, majCommande }) {
+  const [filtre, setFiltre] = useState("tout");
+  const [recherche, setRecherche] = useState("");
+  const [ouverte, setOuverte] = useState(null);
+  const [erreur, setErreur] = useState("");
+
+  const liste = commandes.filter((c) => {
+    const q = recherche.trim().toLowerCase();
+    return (filtre === "tout" || c.statut === filtre) && (!q || `${c.numero} ${c.nom} ${c.email}`.toLowerCase().includes(q));
+  });
+  const c = commandes.find((x) => x.id === ouverte);
+
+  async function changerStatut(cmd, statut) {
+    setErreur("");
+    const avant = cmd.statut;
+    majCommande(cmd.id, { statut });
+    try { await api("/api/admin/commandes", { methode: "PATCH", corps: { id: cmd.id, statut } }); }
+    catch (e) { majCommande(cmd.id, { statut: avant }); setErreur(e.message); }
+  }
+
+  return (
+    <>
+      <div className="bo-titre"><h1>Commandes</h1></div>
+      <div className="bo-carte bo-sans-marge">
+        <div className="bo-barre">
+          <Onglets valeur={filtre} onChange={setFiltre} options={[
+            ["tout", "Toutes", commandes.length],
+            ...Object.entries(STATUTS).map(([id, l]) => [id, l, commandes.filter((x) => x.statut === id).length]),
+          ]} />
+          <input className="bo-recherche" placeholder="N°, nom ou e-mail…" value={recherche} onChange={(e) => setRecherche(e.target.value)} />
+        </div>
+        {erreur && <p className="ess-erreur bo-pad">{erreur}</p>}
+        <div className="bo-defile">
+          <table className="bo-table">
+            <thead><tr><th>Commande</th><th>Date</th><th>Client</th><th>Articles</th><th>Statut</th><th className="droite">Total</th></tr></thead>
+            <tbody>
+              {liste.map((x) => (
+                <tr key={x.id} className="cliquable" onClick={() => setOuverte(x.id)}>
+                  <td><strong>#{x.numero}</strong></td>
+                  <td>{dateHeure(x.created_at)}</td>
+                  <td>{x.nom}<span className="bo-gris bo-bloc">{x.email}</span></td>
+                  <td>{nbArticles(x)}</td>
+                  <td><Badge ton={TON_STATUT[x.statut]}>{STATUTS[x.statut]}</Badge></td>
+                  <td className="droite">{euros(x.total)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {!liste.length && <p className="bo-vide">{commandes.length ? "Aucune commande ne correspond." : "Pas encore de commande. Elles apparaîtront ici dès la première."}</p>}
+        </div>
+      </div>
+
+      {c && (
+        <Tiroir titre={`Commande #${c.numero}`} sousTitre={dateHeure(c.created_at)} onFermer={() => setOuverte(null)}>
+          <label className="bo-champ">Statut
+            <select value={c.statut} onChange={(e) => changerStatut(c, e.target.value)}>
+              {Object.entries(STATUTS).map(([id, l]) => <option key={id} value={id}>{l}</option>)}
+            </select>
+          </label>
+          <section className="bo-section">
+            <h3>Articles</h3>
+            <table className="bo-table">
+              <thead><tr><th>Produit</th><th>Taille</th><th className="droite">Qté</th><th className="droite">Prix</th><th className="droite">Total</th></tr></thead>
+              <tbody>
+                {(c.lignes || []).map((l, i) => (
+                  <tr key={i}>
+                    <td><Link href={`/boutique/${l.slug}`} target="_blank" className="lien-souligne">{l.nom}</Link></td>
+                    <td>{l.taille}</td>
+                    <td className="droite">{l.quantite}</td>
+                    <td className="droite">{euros(l.prix_unitaire)}</td>
+                    <td className="droite">{euros(l.prix_unitaire * l.quantite)}</td>
+                  </tr>
+                ))}
+              </tbody>
+              <tfoot><tr><td colSpan={4}><strong>Total</strong></td><td className="droite"><strong>{euros(c.total)}</strong></td></tr></tfoot>
+            </table>
+          </section>
+          <section className="bo-section">
+            <h3>Client</h3>
+            <p><strong>{c.nom}</strong></p>
+            <p><a href={`mailto:${c.email}`} className="lien-souligne">{c.email}</a></p>
+            {c.telephone && <p><a href={`tel:${c.telephone}`}>{c.telephone}</a></p>}
+          </section>
+          <section className="bo-section">
+            <h3>Adresse de livraison</h3>
+            <p className="bo-preformate">{c.adresse}</p>
+          </section>
+          {c.message && <section className="bo-section"><h3>Message du client</h3><p className="bo-preformate">{c.message}</p></section>}
+        </Tiroir>
+      )}
+    </>
+  );
+}
+
+/* ---------------- Messages ---------------- */
+
+function Messages({ messages, api, majMessage }) {
+  const [filtre, setFiltre] = useState("nonlus");
+  const [ouvert, setOuvert] = useState(null);
+  const liste = messages.filter((m) => filtre === "tout" || !m.traite);
+  const m = messages.find((x) => x.id === ouvert);
+
+  async function marquer(msg, traite) {
+    majMessage(msg.id, { traite });
+    try { await api("/api/admin/messages", { methode: "PATCH", corps: { id: msg.id, traite } }); }
+    catch { majMessage(msg.id, { traite: !traite }); }
+  }
+
+  return (
+    <>
+      <div className="bo-titre"><h1>Messages</h1></div>
+      <div className="bo-carte bo-sans-marge">
+        <div className="bo-barre">
+          <Onglets valeur={filtre} onChange={setFiltre} options={[["nonlus", "À traiter", messages.filter((x) => !x.traite).length], ["tout", "Tous", messages.length]]} />
+        </div>
+        <div className="bo-defile">
+          <table className="bo-table">
+            <thead><tr><th>Date</th><th>De</th><th>Sujet</th><th>Traité</th></tr></thead>
+            <tbody>
+              {liste.map((x) => (
+                <tr key={x.id} className={`cliquable ${x.traite ? "" : "bo-gras"}`} onClick={() => setOuvert(x.id)}>
+                  <td>{dateHeure(x.created_at)}</td>
+                  <td>{x.nom}<span className="bo-gris bo-bloc">{x.email}</span></td>
+                  <td>{x.sujet || "—"}</td>
+                  <td><Interrupteur actif={x.traite} libelle="Marquer comme traité" onChange={(v) => marquer(x, v)} /></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {!liste.length && <p className="bo-vide">{messages.length ? "Tout est traité." : "Aucun message reçu pour l'instant."}</p>}
+        </div>
+      </div>
+      {m && (
+        <Tiroir titre={m.sujet || "Message"} sousTitre={`${m.nom} · ${dateHeure(m.created_at)}`} onFermer={() => setOuvert(null)}>
+          <p className="bo-preformate">{m.message}</p>
+          <div className="admin-ligne">
+            <a className="bouton bouton-plein bouton-petit" href={`mailto:${m.email}?subject=${encodeURIComponent("Re : " + (m.sujet || "votre message"))}`}>Répondre par e-mail</a>
+            <button className="bouton bouton-clair bouton-petit" onClick={() => marquer(m, !m.traite)}>{m.traite ? "Marquer non traité" : "Marquer traité"}</button>
+          </div>
+        </Tiroir>
+      )}
+    </>
+  );
+}
+
+/* ---------------- Page ---------------- */
+
+const MENU = [
+  ["accueil", "Vue d'ensemble", "◧"],
+  ["commandes", "Commandes", "▤"],
+  ["produits", "Produits", "◈"],
+  ["messages", "Messages", "✉"],
+  ["looks", "Looks", "◎"],
+];
+
+function Back({ api, deconnecter }) {
+  const [section, setSection] = useState("accueil");
+  const [donnees, setDonnees] = useState(null);
+  const [erreur, setErreur] = useState("");
+  const [produitOuvert, setProduitOuvert] = useState(null);
+  const [menuMobile, setMenuMobile] = useState(false);
+
+  const charger = useCallback(async () => {
+    try {
+      const [p, c, m] = await Promise.all([
+        api("/api/admin/produits"),
+        api("/api/admin/commandes").catch(() => ({ commandes: [] })),
+        api("/api/admin/messages").catch(() => ({ messages: [] })),
+      ]);
+      setDonnees({ produits: p.produits, categories: p.categories, commandes: c.commandes, messages: m.messages });
+    } catch (e) { setErreur(e.message); }
+  }, [api]);
+  useEffect(() => { charger(); }, [charger]);
+
+  const majListe = (cle, id, champ) => (valeurs) => setDonnees((d) => ({ ...d, [cle]: d[cle].map((x) => (x[champ] === id ? { ...x, ...valeurs } : x)) }));
+  const majProduit = (slug, valeurs, communs) => setDonnees((d) => {
+    const modele = d.produits.find((x) => x.slug === slug)?.modele;
+    const partages = communs ? Object.fromEntries(Object.entries(communs).filter(([k]) => ["nom", "prix", "accroche", "description", "matiere", "categorie_id", "tailles", "sur_commande"].includes(k))) : null;
+    return { ...d, produits: d.produits.map((x) => (x.slug === slug ? { ...x, ...valeurs } : partages && x.modele === modele ? { ...x, ...partages } : x)) };
+  });
+  const aller = (s) => { setSection(s); setMenuMobile(false); window.scrollTo(0, 0); };
+  const ouvrirProduit = (slug) => { setSection("produits"); setProduitOuvert(slug); };
+
+  const p = donnees?.produits.find((x) => x.slug === produitOuvert);
+  const badges = donnees ? {
+    commandes: donnees.commandes.filter((c) => c.statut === "nouvelle").length,
+    messages: donnees.messages.filter((m) => !m.traite).length,
+  } : {};
+
+  return (
+    <div className="bo admin">
+      <aside className={`bo-menu ${menuMobile ? "ouvert" : ""}`}>
+        <div className="bo-marque">
+          <Link href="/" target="_blank"><Logo taille="petit" /></Link>
+          <button className="bo-burger" onClick={() => setMenuMobile(!menuMobile)} aria-label="Menu">☰</button>
+        </div>
+        <nav>
+          {MENU.map(([id, libelle, icone]) => (
+            <button key={id} className={section === id ? "actif" : ""} onClick={() => aller(id)}>
+              <span className="bo-icone" aria-hidden="true">{icone}</span>{libelle}
+              {badges[id] > 0 && <span className="bo-compte bo-compte-plein">{badges[id]}</span>}
+            </button>
+          ))}
+        </nav>
+        <div className="bo-menu-bas">
+          <Link href="/atelier">Atelier photos</Link>
+          <Link href="/" target="_blank">Voir la boutique ↗</Link>
+          <button onClick={() => deconnecter()}>Se déconnecter</button>
+        </div>
+      </aside>
+
+      <main className="bo-contenu">
+        {erreur ? <p className="ess-erreur">{erreur}</p> : !donnees ? <p className="bo-gris">Chargement…</p> : (
+          <>
+            {section === "accueil" && <VueEnsemble {...donnees} aller={aller} ouvrirProduit={ouvrirProduit} />}
+            {section === "produits" && <TableProduits {...donnees} api={api} majProduit={majProduit} ouvrir={setProduitOuvert} />}
+            {section === "commandes" && <Commandes commandes={donnees.commandes} api={api} majCommande={(id, v) => majListe("commandes", id, "id")(v)} />}
+            {section === "messages" && <Messages messages={donnees.messages} api={api} majMessage={(id, v) => majListe("messages", id, "id")(v)} />}
+            {section === "looks" && <><div className="bo-titre"><h1>Looks</h1></div><Looks api={api} /></>}
+          </>
+        )}
+      </main>
+
+      {p && (
+        <Tiroir titre={`${p.nom} · ${p.couleur_label}`} sousTitre={p.actif ? "En ligne sur la boutique" : "Masqué de la boutique"} onFermer={() => setProduitOuvert(null)}>
+          <FicheProduit key={p.slug} p={p} categories={donnees.categories} api={api} onMaj={majProduit}
+            onCopie={async (slug) => { await charger(); setProduitOuvert(slug); }} />
+        </Tiroir>
+      )}
+    </div>
+  );
+}
+
+export default function Admin() {
+  const [code, setCode] = useState(null);
+  const [saisie, setSaisie] = useState("");
+  const [refus, setRefus] = useState("");
+
+  useEffect(() => { try { setCode(localStorage.getItem(CLE_CODE) || ""); } catch { setCode(""); } }, []);
+  const deconnecter = useCallback((msg = "") => { setCode(""); setRefus(msg); try { localStorage.removeItem(CLE_CODE); } catch {} }, []);
+  const api = useApi(code || "", deconnecter);
+
+  if (code === null) return <div className="bo-connexion" />;
+  if (!code) {
+    return (
+      <div className="bo-connexion admin">
+        <form className="bo-carte" onSubmit={(e) => { e.preventDefault(); setCode(saisie); setRefus(""); try { localStorage.setItem(CLE_CODE, saisie); } catch {} }}>
+          <Logo />
+          <h1>Espace boutique</h1>
+          <label className="bo-champ">Code d&apos;accès<input type="password" autoFocus value={saisie} onChange={(e) => setSaisie(e.target.value)} /></label>
+          {refus && <p className="ess-erreur">{refus}</p>}
+          <button className="bouton bouton-plein">Entrer</button>
+        </form>
+      </div>
+    );
+  }
+  return <Back api={api} deconnecter={deconnecter} />;
 }
