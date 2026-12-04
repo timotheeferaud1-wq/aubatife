@@ -61,11 +61,13 @@ export default async function FicheProduit({ params }) {
             </div>
           )}
 
-          <AjoutPanier slug={p.slug} tailles={p.tailles} />
+          <AjoutPanier slug={p.slug} tailles={p.tailles} stock={p.stock} surCommande={p.surCommande} />
 
           <Link href={`/looks?avec=${p.slug}`} className="fiche-look">✨ Avec quoi l&apos;associer ? <span>Voir des looks sur le mannequin →</span></Link>
 
-          <p className="fiche-delai">✂︎ Cousu à la main à la commande : expédition sous 2 à 3 semaines.</p>
+          <p className="fiche-delai">{Object.values(p.stock || {}).some((n) => n > 0)
+            ? "✂︎ Pièces en stock expédiées sous 48 h. Les autres tailles sont cousues à la commande (2 à 3 semaines)."
+            : "✂︎ Cousu à la main à la commande : expédition sous 2 à 3 semaines."}</p>
 
           <div className="accordeons">
             <details open>
