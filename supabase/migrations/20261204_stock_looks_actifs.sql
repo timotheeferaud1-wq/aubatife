@@ -14,3 +14,7 @@ returns void language sql security definer set search_path = public as $$
    where slug = p_slug and stock ? p_taille;
 $$;
 revoke all on function public.decrementer_stock(text, text, int) from public, anon, authenticated;
+
+-- Lecture publique du catalogue (les politiques RLS filtrent produits et looks actifs)
+grant usage on schema public to anon, authenticated;
+grant select on public.categories, public.produits, public.produit_images, public.looks, public.look_points, public.profils, public.profil_poses to anon, authenticated;
