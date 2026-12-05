@@ -11,7 +11,7 @@ const copie = path.join(os.tmpdir(), "gabarit-ohbatife.mjs");
 fs.copyFileSync(path.join(racine, "lib/email.js"), copie);
 const { gabarit, titre, manuscrit, paragraphe, etiquette, bouton, encadre } = await import(pathToFileURL(copie).href);
 
-const C = { encre: "#3a2d25", gris: "#5e4c40", sable: "#a89889", accent: "#a3305b", fond: "#d6d2ad" };
+const C = { encre: "#3a2d25", gris: "#5e4c40", sable: "#a89889", accent: "#a3305b", fond: "#e7ddd0" };
 const TITRE = "'Courier Prime','Courier New',Courier,monospace";
 const TEXTE = "'DM Sans',Helvetica,Arial,sans-serif";
 
