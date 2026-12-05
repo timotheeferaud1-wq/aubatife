@@ -95,7 +95,7 @@ export default async function FicheProduit({ params }) {
             )}
             <details>
               <summary>Fabrication et livraison</summary>
-              <p>Chaque pièce est coupée et cousue à la main une fois ta commande passée. Comptez 2 à 3 semaines de fabrication, puis 2 à 4 jours de livraison en France.</p>
+              <p>Chaque pièce est coupée et cousue à la main une fois ta commande passée. Comptez 2 à 3 semaines de fabrication, puis 2 à 4 jours de livraison en France. Les frais de port sont inclus dans le prix.</p>
             </details>
           </div>
         </div>

@@ -37,6 +37,7 @@ export default async function Home() {
 
       <section className="bandeau-valeurs">
         <span>Cousu main</span>
+        <span>Frais de port inclus</span>
         <span>Fabriqué à la commande</span>
         <span>Velours 100 % coton</span>
         <span>Revers qui grandissent avec l&apos;enfant</span>

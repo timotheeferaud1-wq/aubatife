@@ -235,6 +235,7 @@ h1, h2, h3, .logo { font-family: var(--titre); font-weight: 500; letter-spacing:
 .panier-image img { width: 100%; height: 100%; object-fit: cover; }
 .panier-info { display: flex; flex-direction: column; }
 .panier .quantite { padding: 0 0.3rem; gap: 0.4rem; }
+.panier-port { text-align: right; font-size: 0.85rem; color: var(--gris); margin-top: 0.3rem; }
 .panier-total { display: flex; justify-content: space-between; font-size: 1.2rem; margin-bottom: 1rem; }
 
 .texte-long section { margin-top: 1.8rem; }

@@ -87,6 +87,7 @@ export default function PanierClient({ produits }) {
             <span>Total</span>
             <strong>{prix(total)}</strong>
           </div>
+          <p className="panier-port">Frais de port inclus</p>
 
           <form className="formulaire commande" onSubmit={commander}>
             <h2>Tes coordonnées</h2>
