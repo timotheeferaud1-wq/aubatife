@@ -814,3 +814,93 @@ h1, h2, h3, .accueil-hero-texte h1, .page h1, .qsj-texte h1 { color: var(--rose-
 .merci-demande .merci-carte strong { font-family: var(--titre); }
 .merci-demande .merci-etoile { color: var(--or); font-size: 1.4rem; }
 .merci-demande .merci-carte { color: var(--encre); --gris: #5e4c40; }
+
+/* Panier : champs côte à côte */
+.champs-duo { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.champs-cp { grid-template-columns: 9rem 1fr; }
+.formulaire-sous-titre { font-size: 1.05rem; margin-top: 0.4rem; }
+@media (max-width: 560px) { .champs-duo, .champs-cp { grid-template-columns: 1fr; } }
+.merci-demande .merci-compte { display: flex; flex-direction: column; align-items: center; gap: 0.9rem; }
+
+/* ---------- Espace client ---------- */
+.compte .formulaire { max-width: 30rem; }
+.champ-code { font-family: var(--titre); font-size: 1.6rem !important; letter-spacing: 0.5em; text-align: center; max-width: 14rem; }
+.compte-onglets { display: flex; gap: 0.4rem; flex-wrap: wrap; margin: 1.4rem 0 1.6rem; }
+.compte-onglets button { font: inherit; padding: 0.5rem 1rem; border-radius: 999px; border: 1.5px solid currentColor; background: transparent; color: inherit; cursor: pointer; opacity: 0.75; }
+.compte-onglets button.actif { opacity: 1; background: var(--rose-texte, var(--creme)); color: var(--encre); border-color: transparent; }
+.compte-commandes { list-style: none; display: flex; flex-direction: column; gap: 1rem; }
+.compte-carte { background: var(--creme); color: var(--encre); border-radius: var(--rayon); padding: 1.1rem 1.3rem; display: flex; flex-direction: column; gap: 0.35rem; --gris: #5e4c40; }
+.compte-carte-haut { display: flex; justify-content: space-between; align-items: center; gap: 1rem; font-family: var(--titre); }
+.compte-statut { font-size: 0.78rem; padding: 0.2rem 0.65rem; border-radius: 999px; background: #efe3cf; font-family: "DM Sans", sans-serif; }
+.compte-statut.statut-payee { background: #e3ecd5; }
+.compte-statut.statut-expediee { background: #dbe6f3; }
+.compte-statut.statut-livree { background: #d9eadf; }
+.compte-statut.statut-annulee { background: #eedada; }
+.compte-lignes { list-style: none; font-size: 0.9rem; color: #5e4c40; }
+.compte-total { font-family: var(--titre); font-weight: 700; color: var(--accent); align-self: flex-end; }
+.compte-reglages { display: flex; flex-direction: column; gap: 2.4rem; }
+.compte-reglages h2 { font-size: 1.2rem; }
+.compte-danger { border-top: 1px solid rgba(242, 201, 211, 0.3); padding-top: 1.6rem; display: flex; flex-direction: column; gap: 0.8rem; align-items: flex-start; }
+.bouton-danger { background: #9b2c2c; border-color: #9b2c2c; color: #fff; }
+.bouton-danger:disabled { opacity: 0.45; cursor: not-allowed; }
+.bouton-texte { background: none; border: none; padding: 0; font: inherit; color: inherit; cursor: pointer; }
+.compte .bouton-texte, .formulaire .bouton-texte, .note .bouton-texte { margin: 0; align-self: flex-start; }
+
+/* ---------- Tableau de bord : Kanban des commandes ---------- */
+.bo-kanban { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(225px, 1fr); gap: 0.9rem; overflow-x: auto; padding-bottom: 1rem; align-items: start; }
+.bo-kanban-col { background: #ece8e2; border-radius: 14px; padding: 0.8rem; min-height: 60vh; display: flex; flex-direction: column; gap: 0.7rem; transition: background .15s, box-shadow .15s; }
+.bo-kanban-col.en-glisse { outline: 1.5px dashed #cfc7bb; outline-offset: -4px; }
+.bo-kanban-col.survol { background: #e2ddd3; box-shadow: inset 0 0 0 2px #a3305b; }
+.bo-kanban-col header h2 { font-size: 0.95rem; display: flex; align-items: center; gap: 0.4rem; font-family: "DM Sans", sans-serif; font-weight: 600; }
+.bo-kanban-col header p { font-size: 0.76rem; }
+.bo-kanban-col.col-nouvelle header h2::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: #d08a1e; }
+.bo-kanban-col.col-payee header h2::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: #a3305b; }
+.bo-kanban-col.col-expediee header h2::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: #3f6fb5; }
+.bo-kanban-col.col-livree header h2::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: #3d8a5a; }
+.bo-kanban-col.col-annulee header h2::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: #9a9188; }
+.bo-kanban-somme { font-size: 0.8rem; font-weight: 600; color: #5e4c40; }
+.bo-kanban-cartes { display: flex; flex-direction: column; gap: 0.55rem; flex: 1; }
+.bo-kanban-carte { background: #fff; border-radius: 10px; padding: 0.7rem 0.8rem; box-shadow: 0 1px 2px rgba(31, 27, 24, 0.08); cursor: grab; display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.85rem; border-left: 3px solid transparent; transition: transform .15s, box-shadow .15s; }
+.bo-kanban-carte:hover { box-shadow: 0 6px 18px -8px rgba(31, 27, 24, 0.35); transform: translateY(-1px); }
+.bo-kanban-carte:active { cursor: grabbing; }
+.bo-kanban-carte.nouvelle { border-left-color: #d08a1e; }
+.bo-kanban-carte.payee { border-left-color: #a3305b; }
+.bo-kanban-carte.expediee { border-left-color: #3f6fb5; }
+.bo-kanban-carte.annulee, .bo-kanban-carte.livree { opacity: 0.75; }
+.bo-kanban-carte-haut { display: flex; justify-content: space-between; gap: 0.5rem; }
+.bo-kanban-carte ul { list-style: none; font-size: 0.8rem; }
+.bo-kanban-carte-bas { display: flex; align-items: center; justify-content: space-between; gap: 0.4rem; flex-wrap: wrap; margin-top: 0.2rem; }
+.bo-kanban-carte-bas strong { margin-left: auto; }
+.bo-kanban-vide { font-size: 0.78rem; color: #9a9188; text-align: center; padding: 1.2rem 0.5rem; border: 1.5px dashed #d8d2c9; border-radius: 10px; }
+.bo-info { background: #eef4e8; color: #2f5d3a; border-radius: 10px; padding: 0.6rem 0.9rem; margin-bottom: 0.9rem; cursor: pointer; font-size: 0.9rem; }
+
+/* Fenêtre de confirmation (garde-fous) */
+.bo-modale-fond { position: fixed; inset: 0; background: rgba(31, 27, 24, 0.45); z-index: 80; display: flex; align-items: center; justify-content: center; padding: 1rem; }
+.bo-modale { background: #fff; color: #1f1b18; border-radius: 16px; width: min(520px, 100%); max-height: 90vh; overflow-y: auto; box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.5); }
+.bo-modale header { display: flex; justify-content: space-between; align-items: center; padding: 1.1rem 1.3rem 0.4rem; }
+.bo-modale header h2 { font-size: 1.1rem; }
+.bo-modale-corps { padding: 0.4rem 1.3rem 1.3rem; display: flex; flex-direction: column; gap: 0.9rem; }
+.bo-coche { display: flex; gap: 0.6rem; align-items: flex-start; font-size: 0.9rem; cursor: pointer; }
+.bo-coche input { margin-top: 0.25rem; accent-color: #a3305b; width: 16px; height: 16px; }
+.bo-grille-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+@media (max-width: 520px) { .bo-grille-2 { grid-template-columns: 1fr; } }
+.bo-aide { font-size: 0.8rem; color: #7a6f66; }
+
+/* Fiches commande et client */
+.bo-fiche-entete { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; flex-wrap: wrap; }
+.bo-champ-ligne { flex-direction: row !important; align-items: center; gap: 0.5rem; font-size: 0.82rem; }
+.bo-lien-client { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; width: 100%; padding: 0.6rem 0.8rem; border-radius: 10px; border: 1px solid #e6e1da; background: #faf8f5; font: inherit; cursor: pointer; text-align: left; color: inherit; }
+.bo-lien-client:hover { border-color: #a3305b; }
+.bo-lien-client span { font-size: 0.8rem; color: #a3305b; }
+.bo-note { width: 100%; font: inherit; font-size: 0.88rem; padding: 0.6rem 0.7rem; border-radius: 10px; border: 1px solid #e6e1da; background: #fffdf8; resize: vertical; }
+.bo-citation { background: #faf6ee; border-left: 3px solid #d9c9a8; padding: 0.5rem 0.7rem; border-radius: 6px; }
+.bo-historique { list-style: none; display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.85rem; }
+.bo-historique li { display: flex; justify-content: space-between; padding-left: 1.1rem; position: relative; color: #9a9188; }
+.bo-historique li::before { content: ""; position: absolute; left: 0; top: 0.45em; width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid #c9c1b6; }
+.bo-historique li.fait { color: inherit; }
+.bo-historique li.fait::before { background: #3d8a5a; border-color: #3d8a5a; }
+.bo-modale .bo-champ, .bo-grille-2 .bo-champ { max-width: none; }
+.bo .bo-coche, .bo-modale .bo-coche { flex-direction: row !important; }
+/* Thème kaki : dans le tableau de bord (fond clair), les boutons contour restent bruns */
+.bo .bouton-clair, .bo-modale .bouton-clair { color: #1f1b18; border-color: #1f1b18; }
+.bo .bouton-clair:hover, .bo-modale .bouton-clair:hover { background: #1f1b18; color: #fff; }

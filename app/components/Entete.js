@@ -87,7 +87,7 @@ export default function Entete({ categories = [] }) {
 
         <nav className="nav-droite">
           <Link href="/recherche" className="icone-bouton" aria-label="Rechercher"><Icone d={LOUPE} /></Link>
-          <Link href="/connexion" className="icone-bouton cache-mobile" aria-label="Mon compte"><Icone d={PROFIL} /></Link>
+          <Link href="/compte" className="icone-bouton cache-mobile" aria-label="Mon compte"><Icone d={PROFIL} /></Link>
           {panier}
         </nav>
       </header>
@@ -124,7 +124,7 @@ export default function Entete({ categories = [] }) {
           ))}
         </nav>
         <div className="tiroir-bas">
-          <Link href="/connexion" tabIndex={ouvert ? 0 : -1}>Mon compte</Link>
+          <Link href="/compte" tabIndex={ouvert ? 0 : -1}>Mon compte</Link>
           <Link href="/contact" tabIndex={ouvert ? 0 : -1}>Contact</Link>
           <Link href="/panier" tabIndex={ouvert ? 0 : -1}>Panier {articles > 0 && `(${articles})`}</Link>
         </div>

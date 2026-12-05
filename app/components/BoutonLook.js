@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 // Bouton flottant présent partout : propose de composer un look si on hésite.
-const MASQUE = ["/looks", "/studio", "/atelier", "/panier", "/connexion"];
+const MASQUE = ["/looks", "/studio", "/atelier", "/panier", "/connexion", "/compte"];
 
 export default function BoutonLook() {
   const chemin = usePathname();
