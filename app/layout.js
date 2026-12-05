@@ -1,4 +1,5 @@
 import "./globals.css";
+import { Analytics } from "@vercel/analytics/next";
 import Entete from "./components/Entete";
 import PiedDePage from "./components/PiedDePage";
 import Animations from "./components/Animations";
@@ -24,6 +25,7 @@ export default async function RootLayout({ children }) {
         <PiedDePage />
         <BoutonLook />
         <Animations />
+        <Analytics />
       </body>
     </html>
   );
