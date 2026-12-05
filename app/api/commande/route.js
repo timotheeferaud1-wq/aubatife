@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase-admin";
-import { envoyerEmail, mailRecapClient, mailAlerteAtelier, euros, EMAIL_ATELIER } from "@/lib/email";
+import { envoyerModele, paramsDemande, MODELES, EMAIL_ATELIER } from "@/lib/email";
 
 const texte = (v, max) => String(v ?? "").trim().slice(0, max);
 
@@ -54,24 +54,13 @@ export async function POST(req) {
     const imgs = produits.find((p) => p.slug === slug)?.produit_images || [];
     return [...imgs].sort((a, b) => (a.role !== "packshot") - (b.role !== "packshot") || a.ordre - b.ordre)[0]?.url || null;
   };
-  const pourMail = { numero: data.numero, client, total, lignes: lignes.map((l) => ({ ...l, image: imageDe(l.slug) })) };
+  const params = paramsDemande({ numero: data.numero, client, total, lignes: lignes.map((l) => ({ ...l, image: imageDe(l.slug) })) });
 
-  // Mails : une alerte pour l'atelier, un récapitulatif pour la cliente.
+  // Mails Brevo : une alerte pour l'atelier (modèle 2), un récapitulatif pour la cliente (modèle 1).
   // Un mail qui échoue ne bloque jamais la demande : elle est déjà dans le tableau de bord.
   await Promise.allSettled([
-    envoyerEmail({
-      a: EMAIL_ATELIER(),
-      sujet: `Nouvelle demande de commande n° ${data.numero} · ${client.nom} · ${euros(total)}`,
-      repondreA: { email: client.email, name: client.nom },
-      html: mailAlerteAtelier(pourMail),
-    }),
-    envoyerEmail({
-      a: client.email,
-      nomA: client.nom,
-      sujet: `Récapitulatif de votre demande de commande n° ${data.numero}`,
-      repondreA: { email: EMAIL_ATELIER(), name: "Ohbatifé" },
-      html: mailRecapClient(pourMail),
-    }),
+    envoyerModele({ modele: MODELES.alerteAtelier(), a: EMAIL_ATELIER(), params, repondreA: { email: client.email, name: client.nom } }),
+    envoyerModele({ modele: MODELES.recapClient(), a: client.email, nomA: client.nom, params }),
   ]);
 
   return NextResponse.json({ numero: data.numero, total });

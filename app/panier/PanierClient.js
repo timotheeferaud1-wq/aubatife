@@ -31,7 +31,7 @@ export default function PanierClient({ produits }) {
       body: JSON.stringify({ ...client, lignes }),
     });
     const json = await res.json().catch(() => ({}));
-    if (!res.ok) return setEtat({ envoi: false, erreur: json.erreur || "La demande n'a pas pu être envoyée. Réessaie, ou écris-moi à contact@aubatife.fr.", numero: null });
+    if (!res.ok) return setEtat({ envoi: false, erreur: json.erreur || "La demande n'a pas pu être envoyée. Réessaie, ou écris-moi à contact@ohbatife.fr.", numero: null });
     ecrirePanier([]);
     setLignes([]);
     setEtat({ envoi: false, erreur: "", numero: json.numero });
