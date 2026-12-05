@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { nombreArticles } from "@/lib/panier";
+import Guirlande from "./Guirlande";
 import Logo from "./Logo";
 
 const PRINCIPAUX = [
@@ -82,7 +83,7 @@ export default function Entete({ categories = [] }) {
           ))}
         </nav>
 
-        <Link href="/" className="logo" aria-label="Ohbatifé, accueil"><Logo /></Link>
+        <span className="entete-centre" aria-hidden="true" />
 
         <nav className="nav-droite">
           <Link href="/recherche" className="icone-bouton" aria-label="Rechercher"><Icone d={LOUPE} /></Link>
@@ -90,6 +91,11 @@ export default function Entete({ categories = [] }) {
           {panier}
         </nav>
       </header>
+
+      <div className="banniere-logo">
+        <Guirlande />
+        <Link href="/" className="logo" aria-label="Ohbatifé, accueil"><Logo /></Link>
+      </div>
 
       <div className={`voile ${ouvert ? "visible" : ""}`} onClick={() => setOuvert(false)} aria-hidden="true" />
       <aside className={`tiroir ${ouvert ? "ouvert" : ""}`} aria-hidden={!ouvert}>
