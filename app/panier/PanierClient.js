@@ -41,12 +41,17 @@ export default function PanierClient({ produits }) {
 
   if (etat.numero) {
     return (
-      <main className="page page-etroite">
-        <h1>Merci pour ta demande !</h1>
-        <p className="sous-titre">
-          Demande de commande n° {etat.numero} bien reçue, un récapitulatif t&apos;attend dans ta boîte mail.
-          Je te recontacte très vite pour confirmer les détails et convenir ensemble du paiement, puis je lance la couture.
-        </p>
+      <main className="page page-etroite merci-demande">
+        <span className="merci-etoile" aria-hidden="true">✶</span>
+        <p className="merci-manuscrit">Merci !</p>
+        <h1>Nous reviendrons vers vous concernant votre demande de commande.</h1>
+        <div className="merci-carte">
+          <p>
+            Votre demande n° <strong>{etat.numero}</strong> est bien envoyée. Un récapitulatif vient de partir dans
+            votre boîte mail (pensez à regarder les indésirables).
+          </p>
+          <p>Notre équipe vous répondra sous 48&nbsp;heures pour confirmer les détails et convenir ensemble du paiement.</p>
+        </div>
         <Link href="/boutique" className="bouton bouton-clair">Retour à la boutique</Link>
       </main>
     );

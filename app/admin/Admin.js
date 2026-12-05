@@ -331,7 +331,10 @@ function Looks({ api }) {
 
 /* ---------------- Outils communs ---------------- */
 
-const STATUTS = { nouvelle: "Nouvelle demande", payee: "Payée", expediee: "Expédiée", livree: "Livrée", annulee: "Annulée" };
+// Une demande arrive « en attente de validation ». Validée = paiement reçu et commande confirmée.
+const STATUTS = { nouvelle: "En attente de validation", payee: "Validée", expediee: "Validée · expédiée", livree: "Validée · livrée", annulee: "Refusée" };
+const VALIDEES = ["payee", "expediee", "livree"];
+const estValidee = (c) => VALIDEES.includes(c.statut);
 const PERIODES = [["7", "7 jours"], ["30", "30 jours"], ["365", "12 mois"], ["tout", "Depuis le début"]];
 const dateCourte = (d) => new Date(d).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" });
 const dateHeure = (d) => new Date(d).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
@@ -363,7 +366,7 @@ function Badge({ ton = "neutre", children }) {
   return <span className={`bo-badge bo-badge-${ton}`}>{children}</span>;
 }
 
-const TON_STATUT = { nouvelle: "alerte", payee: "info", expediee: "info", livree: "ok", annulee: "neutre" };
+const TON_STATUT = { nouvelle: "alerte", payee: "ok", expediee: "info", livree: "ok", annulee: "danger" };
 
 function EtatStock({ p }) {
   if (!stockSuivi(p)) return <span className="bo-gris">Sur commande</span>;
@@ -409,7 +412,7 @@ function EnteteTri({ id, tri, setTri, children, droite }) {
 function VueEnsemble({ produits, commandes, messages, aller, ouvrirProduit }) {
   const [periode, setPeriode] = useState("30");
   const depuis = periode === "tout" ? 0 : Date.now() - Number(periode) * 864e5;
-  const valides = commandes.filter((c) => c.statut !== "annulee" && new Date(c.created_at).getTime() >= depuis);
+  const valides = commandes.filter((c) => estValidee(c) && new Date(c.created_at).getTime() >= depuis);
   const ca = valides.reduce((s, c) => s + Number(c.total), 0);
   const articles = valides.reduce((s, c) => s + nbArticles(c), 0);
   const ventes = ventesParProduit(valides);
@@ -420,8 +423,8 @@ function VueEnsemble({ produits, commandes, messages, aller, ouvrirProduit }) {
     .slice(0, 5);
 
   const aTraiter = [
-    { n: commandes.filter((c) => c.statut === "nouvelle").length, libelle: ["commande à traiter", "commandes à traiter"], aller: "commandes" },
-    { n: commandes.filter((c) => c.statut === "payee").length, libelle: ["commande à expédier", "commandes à expédier"], aller: "commandes" },
+    { n: commandes.filter((c) => c.statut === "nouvelle").length, libelle: ["demande en attente de validation", "demandes en attente de validation"], aller: "commandes" },
+    { n: commandes.filter((c) => c.statut === "payee").length, libelle: ["commande validée à expédier", "commandes validées à expédier"], aller: "commandes" },
     { n: messages.filter((m) => !m.traite).length, libelle: ["message non lu", "messages non lus"], aller: "messages" },
     { n: produits.filter(enRupture).length, libelle: ["produit en rupture", "produits en rupture"], aller: "produits" },
   ];
@@ -437,7 +440,7 @@ function VueEnsemble({ produits, commandes, messages, aller, ouvrirProduit }) {
 
       <div className="bo-kpis">
         <div className="bo-carte bo-kpi"><span>Chiffre d&apos;affaires</span><strong>{euros(ca)}</strong></div>
-        <div className="bo-carte bo-kpi"><span>Commandes</span><strong>{valides.length}</strong></div>
+        <div className="bo-carte bo-kpi"><span>Commandes validées</span><strong>{valides.length}</strong></div>
         <div className="bo-carte bo-kpi"><span>Panier moyen</span><strong>{valides.length ? euros(ca / valides.length) : "—"}</strong></div>
         <div className="bo-carte bo-kpi"><span>Articles vendus</span><strong>{articles}</strong></div>
       </div>
@@ -617,14 +620,20 @@ function Tiroir({ titre, sousTitre, onFermer, children }) {
 /* ---------------- Commandes ---------------- */
 
 function Commandes({ commandes, api, majCommande }) {
-  const [filtre, setFiltre] = useState("tout");
+  const [filtre, setFiltre] = useState(() => (commandes.some((x) => x.statut === "nouvelle") ? "attente" : "tout"));
   const [recherche, setRecherche] = useState("");
   const [ouverte, setOuverte] = useState(null);
+  const FILTRES = {
+    tout: () => true,
+    attente: (x) => x.statut === "nouvelle",
+    validees: estValidee,
+    refusees: (x) => x.statut === "annulee",
+  };
   const [erreur, setErreur] = useState("");
 
   const liste = commandes.filter((c) => {
     const q = recherche.trim().toLowerCase();
-    return (filtre === "tout" || c.statut === filtre) && (!q || `${c.numero} ${c.nom} ${c.email}`.toLowerCase().includes(q));
+    return FILTRES[filtre](c) && (!q || `${c.numero} ${c.nom} ${c.email}`.toLowerCase().includes(q));
   });
   const c = commandes.find((x) => x.id === ouverte);
 
@@ -642,8 +651,10 @@ function Commandes({ commandes, api, majCommande }) {
       <div className="bo-carte bo-sans-marge">
         <div className="bo-barre">
           <Onglets valeur={filtre} onChange={setFiltre} options={[
+            ["attente", "En attente de validation", commandes.filter(FILTRES.attente).length],
+            ["validees", "Validées", commandes.filter(FILTRES.validees).length],
+            ["refusees", "Refusées", commandes.filter(FILTRES.refusees).length],
             ["tout", "Toutes", commandes.length],
-            ...Object.entries(STATUTS).map(([id, l]) => [id, l, commandes.filter((x) => x.statut === id).length]),
           ]} />
           <input className="bo-recherche" placeholder="N°, nom ou e-mail…" value={recherche} onChange={(e) => setRecherche(e.target.value)} />
         </div>
@@ -669,7 +680,17 @@ function Commandes({ commandes, api, majCommande }) {
       </div>
 
       {c && (
-        <Tiroir titre={`Commande #${c.numero}`} sousTitre={dateHeure(c.created_at)} onFermer={() => setOuverte(null)}>
+        <Tiroir titre={`${c.statut === "nouvelle" ? "Demande" : "Commande"} #${c.numero}`} sousTitre={dateHeure(c.created_at)} onFermer={() => setOuverte(null)}>
+          {c.statut === "nouvelle" && (
+            <section className="bo-section bo-decision">
+              <p>Demande en attente de validation. Une fois le paiement reçu et tout confirmé avec {c.nom.split(" ")[0]}, valide-la : elle devient une vraie commande.</p>
+              <div className="admin-ligne">
+                <button className="bouton bouton-plein bouton-petit" onClick={() => changerStatut(c, "payee")}>✓ Valider la commande</button>
+                <button className="bouton bouton-clair bouton-petit" onClick={() => changerStatut(c, "annulee")}>✕ Refuser</button>
+                <a className="bouton bouton-clair bouton-petit" href={`mailto:${c.email}?subject=${encodeURIComponent(`Votre demande de commande n° ${c.numero}`)}`}>Écrire à la cliente</a>
+              </div>
+            </section>
+          )}
           <label className="bo-champ">Statut
             <select value={c.statut} onChange={(e) => changerStatut(c, e.target.value)}>
               {Object.entries(STATUTS).map(([id, l]) => <option key={id} value={id}>{l}</option>)}
