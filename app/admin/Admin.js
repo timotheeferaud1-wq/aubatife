@@ -331,7 +331,7 @@ function Looks({ api }) {
 
 /* ---------------- Outils communs ---------------- */
 
-const STATUTS = { nouvelle: "Nouvelle", payee: "Payée", expediee: "Expédiée", livree: "Livrée", annulee: "Annulée" };
+const STATUTS = { nouvelle: "Nouvelle demande", payee: "Payée", expediee: "Expédiée", livree: "Livrée", annulee: "Annulée" };
 const PERIODES = [["7", "7 jours"], ["30", "30 jours"], ["365", "12 mois"], ["tout", "Depuis le début"]];
 const dateCourte = (d) => new Date(d).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" });
 const dateHeure = (d) => new Date(d).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });

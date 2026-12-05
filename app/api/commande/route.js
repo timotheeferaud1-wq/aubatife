@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase-admin";
+import { envoyerEmail, gabarit, tableLignes, echapper, euros, EMAIL_ATELIER } from "@/lib/email";
 
 const texte = (v, max) => String(v ?? "").trim().slice(0, max);
 
@@ -47,6 +48,32 @@ export async function POST(req) {
 
   // Le stock des tailles suivies diminue
   await Promise.all(lignes.map((l) => db.rpc("decrementer_stock", { p_slug: l.slug, p_taille: l.taille, p_quantite: l.quantite })));
+
+  // Mails : une alerte pour l'atelier, une confirmation pour la cliente.
+  // Un mail qui échoue ne bloque jamais la demande : elle est déjà dans le tableau de bord.
+  await Promise.allSettled([
+    envoyerEmail({
+      a: EMAIL_ATELIER(),
+      sujet: `Nouvelle demande de commande n° ${data.numero} · ${euros(total)}`,
+      repondreA: { email: client.email, name: client.nom },
+      html: gabarit(`<h2 style="margin-top:0">Nouvelle demande de commande n° ${data.numero}</h2>
+<p><strong>${echapper(client.nom)}</strong><br><a href="mailto:${echapper(client.email)}">${echapper(client.email)}</a>${client.telephone ? `<br>${echapper(client.telephone)}` : ""}</p>
+<p style="white-space:pre-line"><strong>Livraison :</strong><br>${echapper(client.adresse)}</p>
+${client.message ? `<p style="white-space:pre-line"><strong>Son mot :</strong><br>${echapper(client.message)}</p>` : ""}
+${tableLignes(lignes, total)}
+<p>Réponds simplement à ce mail pour écrire à ${echapper(client.nom)} et convenir du paiement. La demande est aussi dans le tableau de bord (/admin › Commandes).</p>`),
+    }),
+    envoyerEmail({
+      a: client.email,
+      nomA: client.nom,
+      sujet: `Ta demande de commande n° ${data.numero} est bien reçue`,
+      repondreA: { email: EMAIL_ATELIER() },
+      html: gabarit(`<h2 style="margin-top:0">Merci ${echapper(client.nom.split(" ")[0])} !</h2>
+<p>J'ai bien reçu ta demande de commande n° ${data.numero}. Je te recontacte très vite pour confirmer les détails et convenir ensemble du paiement, puis je lance la couture.</p>
+${tableLignes(lignes, total)}
+<p>Une question ? Réponds simplement à ce mail.</p>`),
+    }),
+  ]);
 
   return NextResponse.json({ numero: data.numero, total });
 }

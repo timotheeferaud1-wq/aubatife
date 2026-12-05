@@ -31,7 +31,7 @@ export default function PanierClient({ produits }) {
       body: JSON.stringify({ ...client, lignes }),
     });
     const json = await res.json().catch(() => ({}));
-    if (!res.ok) return setEtat({ envoi: false, erreur: json.erreur || "La commande n'a pas pu être envoyée.", numero: null });
+    if (!res.ok) return setEtat({ envoi: false, erreur: json.erreur || "La demande n'a pas pu être envoyée. Réessaie, ou écris-moi à contact@aubatife.fr.", numero: null });
     ecrirePanier([]);
     setLignes([]);
     setEtat({ envoi: false, erreur: "", numero: json.numero });
@@ -42,10 +42,10 @@ export default function PanierClient({ produits }) {
   if (etat.numero) {
     return (
       <main className="page page-etroite">
-        <h1>Merci pour ta commande !</h1>
+        <h1>Merci pour ta demande !</h1>
         <p className="sous-titre">
-          Commande n° {etat.numero} bien reçue. Je te recontacte par e-mail très vite pour confirmer les
-          détails et le paiement, puis je lance la couture.
+          Demande de commande n° {etat.numero} bien reçue, un récapitulatif t&apos;attend dans ta boîte mail.
+          Je te recontacte très vite pour confirmer les détails et convenir ensemble du paiement, puis je lance la couture.
         </p>
         <Link href="/boutique" className="bouton bouton-clair">Retour à la boutique</Link>
       </main>
@@ -91,14 +91,14 @@ export default function PanierClient({ produits }) {
 
           <form className="formulaire commande" onSubmit={commander}>
             <h2>Tes coordonnées</h2>
-            <p className="note">Le paiement en ligne arrive bientôt : pour l&apos;instant, j&apos;enregistre ta commande et je te recontacte pour le paiement.</p>
+            <p className="note">Rien n&apos;est débité maintenant : tu m&apos;envoies ta demande, je te recontacte par e-mail (ou par téléphone si tu le souhaites) pour confirmer et convenir ensemble du paiement.</p>
             <label>Nom et prénom<input value={client.nom} onChange={maj("nom")} placeholder="Camille Martin" /></label>
             <label>E-mail<input type="email" value={client.email} onChange={maj("email")} placeholder="camille@exemple.fr" /></label>
             <label>Téléphone (facultatif)<input value={client.telephone} onChange={maj("telephone")} placeholder="06 12 34 56 78" /></label>
             <label>Adresse de livraison<textarea rows={3} value={client.adresse} onChange={maj("adresse")} placeholder="12 rue des Lilas, 75011 Paris" /></label>
             <label>Un mot pour l&apos;atelier (facultatif)<textarea rows={2} value={client.message} onChange={maj("message")} placeholder="C'est pour un cadeau de naissance…" /></label>
             {etat.erreur && <p className="ess-erreur">{etat.erreur}</p>}
-            <button className="bouton bouton-plein" disabled={etat.envoi}>{etat.envoi ? "Envoi…" : `Valider la commande · ${prix(total)}`}</button>
+            <button className="bouton bouton-plein" disabled={etat.envoi}>{etat.envoi ? "Envoi…" : `Envoyer ma demande de commande · ${prix(total)}`}</button>
           </form>
         </>
       )}
