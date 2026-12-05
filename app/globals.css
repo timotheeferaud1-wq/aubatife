@@ -803,3 +803,14 @@ h1, h2, h3, .accueil-hero-texte h1, .page h1, .qsj-texte h1 { color: var(--rose-
 }
 @media (max-width: 380px) { .banniere-logo .logo-marque { font-size: 3.6rem; } }
 .tiroir .logo-marque { color: var(--rose-titre); }
+/* Tableau de bord : décision sur une demande de commande */
+.bo-decision { background: #fbf3e4; border: 1px solid #ecd9b4; border-radius: 10px; padding: 0.9rem 1rem; gap: 0.7rem; }
+.bo-decision p { font-size: 0.9rem; }
+
+/* Panier : remerciement après la demande */
+.merci-demande { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 1rem; padding-top: 2rem; }
+.merci-demande .merci-manuscrit { font-family: var(--manuscrit); font-size: 3rem; color: var(--accent); line-height: 1; }
+.merci-demande .merci-carte { background: var(--creme); border-radius: var(--rayon); padding: 1.4rem 1.6rem; max-width: 34rem; }
+.merci-demande .merci-carte strong { font-family: var(--titre); }
+.merci-demande .merci-etoile { color: var(--or); font-size: 1.4rem; }
+.merci-demande .merci-carte { color: var(--encre); --gris: #5e4c40; }
