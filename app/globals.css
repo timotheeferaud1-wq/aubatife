@@ -2,7 +2,9 @@
 
 :root {
   /* Charte Accueil boutique */
-  --fond: #ffffff;        /* blanc : fond général */
+  --fond: #d6d2ad;        /* kaki clair : fond général */
+  --fond-voile: rgba(214, 210, 173, 0.94); /* kaki clair translucide (en-tête) */
+  --etoiles: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB3aWR0aD0iMzgwIiBoZWlnaHQ9IjM4MCIgdmlld0JveD0iMCAwIDM4MCAzODAiPjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0iZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2Y3ZGM3YSIvPjxzdG9wIG9mZnNldD0iLjUiIHN0b3AtY29sb3I9IiNkOWE5MmYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNhOTdhMWMiLz48L2xpbmVhckdyYWRpZW50PjxnIGlkPSJzIj48cGF0aCBkPSJNMC0xMEwyLjQ3LTMuNEw5LjUxLTMuMDlMMy45OSAxLjNMNS44OCA4LjA5TDAgNC4yTC01Ljg4IDguMDlMLTMuOTkgMS4zTC05LjUxLTMuMDlMLTIuNDctMy40WiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLjcgMSkiIGZpbGw9IiM1YTUyMzAiIGZpbGwtb3BhY2l0eT0iLjE4IiBzdHJva2U9IiM1YTUyMzAiIHN0cm9rZS1vcGFjaXR5PSIuMTgiIHN0cm9rZS13aWR0aD0iMy40IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTAtMTBMMi40Ny0zLjRMOS41MS0zLjA5TDMuOTkgMS4zTDUuODggOC4wOUwwIDQuMkwtNS44OCA4LjA5TC0zLjk5IDEuM0wtOS41MS0zLjA5TC0yLjQ3LTMuNFoiIGZpbGw9IiNmZmZkZjQiIHN0cm9rZT0iI2ZmZmRmNCIgc3Ryb2tlLXdpZHRoPSIzLjQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNMC0xMEwyLjQ3LTMuNEw5LjUxLTMuMDlMMy45OSAxLjNMNS44OCA4LjA5TDAgNC4yTC01Ljg4IDguMDlMLTMuOTkgMS4zTC05LjUxLTMuMDlMLTIuNDctMy40WiIgZmlsbD0idXJsKCNnKSIvPjxwYXRoIGQ9Ik0tMS4yLTYuNUwuNC0zLjJMLTMtMi42WiIgZmlsbD0iI2ZmZiIgZmlsbC1vcGFjaXR5PSIuNTUiLz48L2c+PC9kZWZzPjx1c2UgaHJlZj0iI3MiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDQyIDUyKSByb3RhdGUoLTEyKSBzY2FsZSgxLjcpIi8+PHVzZSBocmVmPSIjcyIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTk2IDM0KSByb3RhdGUoMjApIHNjYWxlKDEuMCkiLz48dXNlIGhyZWY9IiNzIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzMDYgMTE4KSByb3RhdGUoOCkgc2NhbGUoMi4xKSIvPjx1c2UgaHJlZj0iI3MiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDExMiAxNzYpIHJvdGF0ZSgtMjUpIHNjYWxlKDEuMjUpIi8+PHVzZSBocmVmPSIjcyIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjQ2IDIzNikgcm90YXRlKDE1KSBzY2FsZSgxLjYpIi8+PHVzZSBocmVmPSIjcyIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNTggMzAwKSByb3RhdGUoLTYpIHNjYWxlKDIuMCkiLz48dXNlIGhyZWY9IiNzIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzMzQgMzIyKSByb3RhdGUoMzApIHNjYWxlKDAuOSkiLz48dXNlIGhyZWY9IiNzIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxNzYgMzQyKSByb3RhdGUoMCkgc2NhbGUoMC43NSkiLz48dXNlIGhyZWY9IiNzIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzNTIgMjIpIHJvdGF0ZSgtMTgpIHNjYWxlKDAuNykiLz48L3N2Zz4="); /* étoiles dorées façon stickers */
   --encre: #3a2d25;       /* brun chocolat : textes, bandeaux sombres */
   --creme: #eee5dc;       /* crème : cartes, légendes, champs */
   --doux: #eee5dc;
@@ -18,14 +20,14 @@
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: "DM Sans", system-ui, sans-serif; color: var(--encre); background: var(--fond); line-height: 1.6; }
+body { font-family: "DM Sans", system-ui, sans-serif; color: var(--encre); background: var(--fond) var(--etoiles) repeat; background-size: 380px 380px; line-height: 1.6; }
 a { color: inherit; text-decoration: none; }
 img { display: block; max-width: 100%; }
 h1, h2, h3, .logo { font-family: var(--titre); font-weight: 500; letter-spacing: -0.01em; line-height: 1.15; }
 
 /* ---------- Entête ---------- */
 .annonce { background: var(--accent); color: var(--creme); text-align: center; font-size: 0.8rem; letter-spacing: 0.05em; padding: 0.55rem 1rem; }
-.entete { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 1.1rem 3rem; background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid transparent; position: sticky; top: 0; z-index: 30; transition: border-color .3s, box-shadow .3s, padding .3s; }
+.entete { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 1.1rem 3rem; background: var(--fond-voile); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid transparent; position: sticky; top: 0; z-index: 30; transition: border-color .3s, box-shadow .3s, padding .3s; }
 .entete.defile { border-bottom-color: var(--sable); box-shadow: 0 6px 24px -18px rgba(58, 45, 37, 0.5); padding-top: 0.8rem; padding-bottom: 0.8rem; }
 .entete nav { display: flex; align-items: center; gap: 1.8rem; font-size: 0.92rem; }
 .nav-droite { justify-content: flex-end; gap: 0.6rem !important; }
