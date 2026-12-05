@@ -332,7 +332,7 @@ function Looks({ api }) {
 /* ---------------- Outils communs ---------------- */
 
 // Une demande arrive « en attente de validation ». Validée = paiement reçu et commande confirmée.
-const STATUTS = { nouvelle: "En attente de validation", payee: "Validée", expediee: "Validée · expédiée", livree: "Validée · livrée", annulee: "Refusée" };
+const STATUTS = { nouvelle: "À valider", payee: "En réalisation", expediee: "En livraison", livree: "Livrée", annulee: "Refusée" };
 const VALIDEES = ["payee", "expediee", "livree"];
 const estValidee = (c) => VALIDEES.includes(c.statut);
 const PERIODES = [["7", "7 jours"], ["30", "30 jours"], ["365", "12 mois"], ["tout", "Depuis le début"]];
@@ -409,7 +409,7 @@ function EnteteTri({ id, tri, setTri, children, droite }) {
 
 /* ---------------- Vue d'ensemble ---------------- */
 
-function VueEnsemble({ produits, commandes, messages, aller, ouvrirProduit }) {
+function VueEnsemble({ produits, commandes, messages, aller, ouvrirProduit, ouvrirCommande }) {
   const [periode, setPeriode] = useState("30");
   const depuis = periode === "tout" ? 0 : Date.now() - Number(periode) * 864e5;
   const valides = commandes.filter((c) => estValidee(c) && new Date(c.created_at).getTime() >= depuis);
@@ -423,8 +423,9 @@ function VueEnsemble({ produits, commandes, messages, aller, ouvrirProduit }) {
     .slice(0, 5);
 
   const aTraiter = [
-    { n: commandes.filter((c) => c.statut === "nouvelle").length, libelle: ["demande en attente de validation", "demandes en attente de validation"], aller: "commandes" },
-    { n: commandes.filter((c) => c.statut === "payee").length, libelle: ["commande validée à expédier", "commandes validées à expédier"], aller: "commandes" },
+    { n: commandes.filter((c) => c.statut === "nouvelle").length, libelle: ["demande à valider", "demandes à valider"], aller: "commandes" },
+    { n: commandes.filter((c) => c.statut === "payee").length, libelle: ["commande en réalisation", "commandes en réalisation"], aller: "commandes" },
+    { n: commandes.filter((c) => c.statut === "payee" && c.date_echeance && c.date_echeance < new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Paris" })).length, libelle: ["commande en retard", "commandes en retard"], aller: "commandes" },
     { n: messages.filter((m) => !m.traite).length, libelle: ["message non lu", "messages non lus"], aller: "messages" },
     { n: produits.filter(enRupture).length, libelle: ["produit en rupture", "produits en rupture"], aller: "produits" },
   ];
@@ -479,7 +480,7 @@ function VueEnsemble({ produits, commandes, messages, aller, ouvrirProduit }) {
               <thead><tr><th>N°</th><th>Client</th><th>Statut</th><th className="droite">Total</th></tr></thead>
               <tbody>
                 {commandes.slice(0, 6).map((c) => (
-                  <tr key={c.id} className="cliquable" onClick={() => aller("commandes")}>
+                  <tr key={c.id} className="cliquable" onClick={() => ouvrirCommande(c.id)}>
                     <td><strong>#{c.numero}</strong><span className="bo-gris bo-bloc">{dateCourte(c.created_at)}</span></td>
                     <td>{c.nom}</td>
                     <td><Badge ton={TON_STATUT[c.statut]}>{STATUTS[c.statut]}</Badge></td>
@@ -617,114 +618,500 @@ function Tiroir({ titre, sousTitre, onFermer, children }) {
   );
 }
 
-/* ---------------- Commandes ---------------- */
+/* ---------------- Commandes : Kanban ---------------- */
 
-function Commandes({ commandes, api, majCommande }) {
-  const [filtre, setFiltre] = useState(() => (commandes.some((x) => x.statut === "nouvelle") ? "attente" : "tout"));
-  const [recherche, setRecherche] = useState("");
-  const [ouverte, setOuverte] = useState(null);
-  const FILTRES = {
-    tout: () => true,
-    attente: (x) => x.statut === "nouvelle",
-    validees: estValidee,
-    refusees: (x) => x.statut === "annulee",
-  };
-  const [erreur, setErreur] = useState("");
+const COLONNES = [
+  ["nouvelle", "À valider", "Demandes reçues, à confirmer avec la cliente"],
+  ["payee", "En cours de réalisation", "Payées, à coudre avant l'échéance"],
+  ["expediee", "En cours de livraison", "Colis remis au transporteur"],
+  ["livree", "Livrées", ""],
+  ["annulee", "Refusées", ""],
+];
+const ORDRE_ETAPES = COLONNES.map(([id]) => id);
+const TRANSPORTEURS = [["colissimo", "Colissimo"], ["lettre_suivie", "La Poste (lettre suivie)"], ["mondial_relay", "Mondial Relay"], ["autre", "Autre"]];
+const LIENS_SUIVI = {
+  colissimo: (n) => `https://www.laposte.fr/outils/suivre-vos-envois?code=${encodeURIComponent(n)}`,
+  lettre_suivie: (n) => `https://www.laposte.fr/outils/suivre-vos-envois?code=${encodeURIComponent(n)}`,
+  mondial_relay: (n) => `https://www.mondialrelay.fr/suivi-de-colis/?NumeroExpedition=${encodeURIComponent(n)}`,
+};
+const aujourdhui = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Paris" });
+const plusJours = (iso, n) => { const d = new Date(`${iso}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const joursAvant = (iso) => Math.round((new Date(`${iso}T12:00:00Z`) - new Date(`${aujourdhui()}T12:00:00Z`)) / 864e5);
+const dateJour = (iso) => (iso ? new Date(`${iso}T12:00:00Z`).toLocaleDateString("fr-FR", { day: "numeric", month: "short" }) : "—");
+const villeDe = (c) => (c.code_postal ? `${c.code_postal} ${c.ville || ""}` : (c.adresse || "").split("\n").pop());
+const cleClient = (c) => String(c.email || "").toLowerCase();
 
-  const liste = commandes.filter((c) => {
-    const q = recherche.trim().toLowerCase();
-    return FILTRES[filtre](c) && (!q || `${c.numero} ${c.nom} ${c.email}`.toLowerCase().includes(q));
-  });
-  const c = commandes.find((x) => x.id === ouverte);
+function Echeance({ c }) {
+  if (c.statut !== "payee" || !c.date_echeance) return null;
+  const j = joursAvant(c.date_echeance);
+  const ton = j < 0 ? "danger" : j <= 2 ? "alerte" : "neutre";
+  const texte = j < 0 ? `En retard de ${-j} j` : j === 0 ? "À finir aujourd'hui" : `Échéance ${dateJour(c.date_echeance)} · J-${j}`;
+  return <Badge ton={ton}>{texte}</Badge>;
+}
 
-  async function changerStatut(cmd, statut) {
-    setErreur("");
-    const avant = cmd.statut;
-    majCommande(cmd.id, { statut });
-    try { await api("/api/admin/commandes", { methode: "PATCH", corps: { id: cmd.id, statut } }); }
-    catch (e) { majCommande(cmd.id, { statut: avant }); setErreur(e.message); }
+function Modale({ titre, onFermer, children }) {
+  useEffect(() => {
+    const k = (e) => e.key === "Escape" && onFermer();
+    window.addEventListener("keydown", k);
+    return () => window.removeEventListener("keydown", k);
+  }, [onFermer]);
+  return (
+    <div className="bo-modale-fond" onClick={onFermer}>
+      <div className="bo-modale" role="dialog" aria-label={titre} onClick={(e) => e.stopPropagation()}>
+        <header><h2>{titre}</h2><button className="bo-fermer" onClick={onFermer} aria-label="Fermer">×</button></header>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+// Toute la logique des garde-fous : chaque changement d'étape passe par cette fenêtre.
+function ModaleTransition({ cmd, vers, api, onFait, onAnnuler }) {
+  const [paye, setPaye] = useState(false);
+  const [echeance, setEcheance] = useState(cmd.date_echeance || plusJours(aujourdhui(), 7));
+  const [livraison, setLivraison] = useState(cmd.date_livraison_prevue || plusJours(aujourdhui(), 14));
+  const [suivi, setSuivi] = useState(cmd.numero_suivi || "");
+  const [transporteur, setTransporteur] = useState(cmd.transporteur || "colissimo");
+  const [envoyerMail, setEnvoyerMail] = useState(true);
+  const [etat, setEtat] = useState({ envoi: false, erreur: "" });
+  const de = STATUTS[cmd.statut], a = STATUTS[vers];
+  const recule = ORDRE_ETAPES.indexOf(vers) < ORDRE_ETAPES.indexOf(cmd.statut) && vers !== "annulee";
+
+  const peutValider =
+    vers === "payee" && cmd.statut === "nouvelle" ? paye && echeance && livraison
+    : vers === "expediee" ? suivi.trim().length >= 6
+    : true;
+
+  async function valider(e) {
+    e.preventDefault();
+    if (!peutValider) return;
+    setEtat({ envoi: true, erreur: "" });
+    const corps = { id: cmd.id, statut: vers };
+    if (vers === "payee") Object.assign(corps, { date_echeance: echeance, date_livraison_prevue: livraison });
+    if (vers === "expediee") Object.assign(corps, { numero_suivi: suivi.trim(), transporteur, envoyerMail, date_livraison_prevue: livraison });
+    try {
+      const r = await api("/api/admin/commandes", { methode: "PATCH", corps });
+      onFait(r.commande, r.mail);
+    } catch (err) { setEtat({ envoi: false, erreur: err.message }); }
   }
+
+  const titres = { payee: "Valider la commande", expediee: "Passer en livraison", annulee: "Refuser la demande", livree: "Marquer comme livrée", nouvelle: "Remettre à valider" };
+  return (
+    <Modale titre={`${titres[vers]} · #${cmd.numero}`} onFermer={onAnnuler}>
+      <form className="bo-modale-corps" onSubmit={valider}>
+        <p className="bo-gris">{cmd.nom} · {euros(cmd.total)} · {de} → <strong>{a}</strong></p>
+
+        {vers === "payee" && cmd.statut === "nouvelle" && (
+          <>
+            <label className="bo-coche"><input type="checkbox" checked={paye} onChange={(e) => setPaye(e.target.checked)} />
+              J&apos;ai reçu le paiement et tout est confirmé avec {cmd.prenom || cmd.nom.split(" ")[0]}</label>
+            <div className="bo-grille-2">
+              <label className="bo-champ">Échéance de couture<input type="date" value={echeance} onChange={(e) => setEcheance(e.target.value)} /></label>
+              <label className="bo-champ">Livraison prévue chez la cliente<input type="date" value={livraison} onChange={(e) => setLivraison(e.target.value)} /></label>
+            </div>
+            <p className="bo-aide">Par défaut : 1 semaine de couture, puis 1 semaine de transport après la demande.</p>
+          </>
+        )}
+
+        {vers === "expediee" && (
+          <>
+            <label className="bo-champ">Numéro de suivi *<input autoFocus value={suivi} onChange={(e) => setSuivi(e.target.value.toUpperCase())} placeholder="6A12345678901" /></label>
+            <div className="bo-grille-2">
+              <label className="bo-champ">Transporteur
+                <select value={transporteur} onChange={(e) => setTransporteur(e.target.value)}>{TRANSPORTEURS.map(([id, l]) => <option key={id} value={id}>{l}</option>)}</select>
+              </label>
+              <label className="bo-champ">Livraison prévue<input type="date" value={livraison} onChange={(e) => setLivraison(e.target.value)} /></label>
+            </div>
+            <label className="bo-coche"><input type="checkbox" checked={envoyerMail} onChange={(e) => setEnvoyerMail(e.target.checked)} />
+              Envoyer à {cmd.email} le mail « Votre commande est en route » avec ce numéro de suivi</label>
+            {!peutValider && <p className="bo-aide">Le numéro de suivi est obligatoire pour passer en livraison.</p>}
+          </>
+        )}
+
+        {vers === "annulee" && <p>La demande sera classée « Refusée » et ses pièces seront remises en stock. Pense à prévenir la cliente.</p>}
+        {vers === "livree" && <p>Le colis est bien arrivé chez {cmd.nom} ?</p>}
+        {recule && <p className="bo-aide">Tu ramènes la commande à une étape précédente.</p>}
+
+        {etat.erreur && <p className="ess-erreur">{etat.erreur}</p>}
+        <div className="admin-ligne">
+          <button className={`bouton bouton-petit ${vers === "annulee" ? "bouton-danger" : "bouton-plein"}`} disabled={!peutValider || etat.envoi}>
+            {etat.envoi ? "…" : titres[vers]}
+          </button>
+          <button type="button" className="bouton bouton-clair bouton-petit" onClick={onAnnuler}>Annuler</button>
+        </div>
+      </form>
+    </Modale>
+  );
+}
+
+function CarteCommande({ c, onOuvrir, onGlisser }) {
+  const lignes = c.lignes || [];
+  return (
+    <article className={`bo-kanban-carte ${c.statut}`} draggable onDragStart={(e) => { e.dataTransfer.setData("text/plain", String(c.id)); e.dataTransfer.effectAllowed = "move"; onGlisser(c.id); }}
+      onDragEnd={() => onGlisser(null)} onClick={() => onOuvrir(c.id)} tabIndex={0} onKeyDown={(e) => e.key === "Enter" && onOuvrir(c.id)}>
+      <div className="bo-kanban-carte-haut"><strong>{c.nom}</strong><span className="bo-gris">#{c.numero}</span></div>
+      <p className="bo-gris">{villeDe(c)}</p>
+      <ul>
+        {lignes.slice(0, 3).map((l, i) => <li key={i}>{l.quantite}× {l.nom} <span className="bo-gris">· {l.taille}</span></li>)}
+        {lignes.length > 3 && <li className="bo-gris">+ {lignes.length - 3} autre(s)</li>}
+      </ul>
+      <div className="bo-kanban-carte-bas">
+        <Echeance c={c} />
+        {c.statut === "nouvelle" && <span className="bo-gris">{dateCourte(c.created_at)}</span>}
+        {c.statut === "expediee" && <span className="bo-gris">Suivi {c.numero_suivi}</span>}
+        <strong>{euros(c.total)}</strong>
+      </div>
+    </article>
+  );
+}
+
+function FicheCommande({ c, api, majCommande, demanderTransition, ouvrirClient, nbCommandesClient }) {
+  const [note, setNote] = useState(c.note_atelier || "");
+  const [erreur, setErreur] = useState("");
+  const enregistrer = async (champs) => {
+    setErreur("");
+    const avant = Object.fromEntries(Object.keys(champs).map((k) => [k, c[k]]));
+    majCommande(c.id, champs);
+    try { await api("/api/admin/commandes", { methode: "PATCH", corps: { id: c.id, ...champs } }); }
+    catch (e) { majCommande(c.id, avant); setErreur(e.message); }
+  };
+  const lien = c.numero_suivi && LIENS_SUIVI[c.transporteur]?.(c.numero_suivi);
+  const etapes = [["Demande reçue", c.created_at], ["Validée", c.validee_le], ["Expédiée", c.expediee_le], ["Livrée", c.livree_le]];
 
   return (
     <>
-      <div className="bo-titre"><h1>Commandes</h1></div>
-      <div className="bo-carte bo-sans-marge">
-        <div className="bo-barre">
-          <Onglets valeur={filtre} onChange={setFiltre} options={[
-            ["attente", "En attente de validation", commandes.filter(FILTRES.attente).length],
-            ["validees", "Validées", commandes.filter(FILTRES.validees).length],
-            ["refusees", "Refusées", commandes.filter(FILTRES.refusees).length],
-            ["tout", "Toutes", commandes.length],
-          ]} />
-          <input className="bo-recherche" placeholder="N°, nom ou e-mail…" value={recherche} onChange={(e) => setRecherche(e.target.value)} />
+      <div className="bo-fiche-entete">
+        <Badge ton={TON_STATUT[c.statut]}>{STATUTS[c.statut]}</Badge>
+        <label className="bo-champ bo-champ-ligne">Déplacer vers
+          <select value="" onChange={(e) => e.target.value && demanderTransition(c, e.target.value)}>
+            <option value="">Choisir une étape…</option>
+            {COLONNES.filter(([id]) => id !== c.statut).map(([id, l]) => <option key={id} value={id}>{l}</option>)}
+          </select>
+        </label>
+      </div>
+      {c.statut === "nouvelle" && (
+        <div className="admin-ligne">
+          <button className="bouton bouton-plein bouton-petit" onClick={() => demanderTransition(c, "payee")}>✓ Valider la commande</button>
+          <button className="bouton bouton-clair bouton-petit" onClick={() => demanderTransition(c, "annulee")}>✕ Refuser</button>
         </div>
-        {erreur && <p className="ess-erreur bo-pad">{erreur}</p>}
+      )}
+      {c.statut === "payee" && <button className="bouton bouton-plein bouton-petit" onClick={() => demanderTransition(c, "expediee")}>📦 Expédier (numéro de suivi)</button>}
+      {c.statut === "expediee" && <button className="bouton bouton-plein bouton-petit" onClick={() => demanderTransition(c, "livree")}>✓ Marquer comme livrée</button>}
+      {erreur && <p className="ess-erreur">{erreur}</p>}
+
+      <section className="bo-section">
+        <h3>Cliente</h3>
+        <button className="bo-lien-client" onClick={() => ouvrirClient(cleClient(c))}>
+          <strong>{c.nom}</strong><span>{nbCommandesClient > 1 ? `${nbCommandesClient} commandes · ` : ""}Voir sa fiche →</span>
+        </button>
+        <p><a href={`mailto:${c.email}?subject=${encodeURIComponent(`Votre demande de commande n° ${c.numero}`)}`} className="lien-souligne">{c.email}</a></p>
+        {c.telephone && <p><a href={`tel:${c.telephone}`}>{c.telephone}</a></p>}
+      </section>
+
+      <section className="bo-section">
+        <h3>Adresse de livraison</h3>
+        <p className="bo-preformate">{c.adresse}</p>
+      </section>
+
+      <section className="bo-section">
+        <h3>Délais</h3>
+        <div className="bo-grille-2">
+          <label className="bo-champ">Échéance de couture<input type="date" value={c.date_echeance || ""} onChange={(e) => e.target.value && enregistrer({ date_echeance: e.target.value })} /></label>
+          <label className="bo-champ">Livraison prévue<input type="date" value={c.date_livraison_prevue || ""} onChange={(e) => e.target.value && enregistrer({ date_livraison_prevue: e.target.value })} /></label>
+        </div>
+        <Echeance c={c} />
+        {c.numero_suivi && (
+          <p>Suivi {TRANSPORTEURS.find(([id]) => id === c.transporteur)?.[1] || ""} : {lien ? <a href={lien} target="_blank" rel="noreferrer" className="lien-souligne">{c.numero_suivi} ↗</a> : <strong>{c.numero_suivi}</strong>}</p>
+        )}
+      </section>
+
+      <section className="bo-section">
+        <h3>Articles</h3>
+        <table className="bo-table">
+          <thead><tr><th>Produit</th><th>Taille</th><th className="droite">Qté</th><th className="droite">Total</th></tr></thead>
+          <tbody>
+            {(c.lignes || []).map((l, i) => (
+              <tr key={i}>
+                <td><Link href={`/boutique/${l.slug}`} target="_blank" className="lien-souligne">{l.nom}</Link></td>
+                <td>{l.taille}</td>
+                <td className="droite">{l.quantite}</td>
+                <td className="droite">{euros(l.prix_unitaire * l.quantite)}</td>
+              </tr>
+            ))}
+          </tbody>
+          <tfoot><tr><td colSpan={3}><strong>Total</strong></td><td className="droite"><strong>{euros(c.total)}</strong></td></tr></tfoot>
+        </table>
+      </section>
+
+      {c.message && <section className="bo-section"><h3>Son mot pour l&apos;atelier</h3><p className="bo-preformate bo-citation">{c.message}</p></section>}
+
+      <section className="bo-section">
+        <h3>Note interne (visible seulement ici)</h3>
+        <textarea className="bo-note" rows={3} value={note} onChange={(e) => setNote(e.target.value)}
+          onBlur={() => note !== (c.note_atelier || "") && enregistrer({ note_atelier: note })} placeholder="Tissu à commander, détail de broderie…" />
+      </section>
+
+      <section className="bo-section">
+        <h3>Historique</h3>
+        <ol className="bo-historique">
+          {etapes.map(([l, d]) => <li key={l} className={d ? "fait" : ""}><span>{l}</span><span className="bo-gris">{d ? dateHeure(d) : "—"}</span></li>)}
+        </ol>
+      </section>
+    </>
+  );
+}
+
+function Commandes({ commandes, api, majCommande, ouverte, setOuverte, ouvrirClient }) {
+  const [vue, setVue] = useState("kanban");
+  const [recherche, setRecherche] = useState("");
+  const [glisse, setGlisse] = useState(null);
+  const [survol, setSurvol] = useState(null);
+  const [transition, setTransition] = useState(null);
+  const [info, setInfo] = useState("");
+
+  const q = recherche.trim().toLowerCase();
+  const liste = commandes.filter((c) => !q || `${c.numero} ${c.nom} ${c.email} ${c.ville || ""} ${c.adresse || ""}`.toLowerCase().includes(q));
+  const c = commandes.find((x) => x.id === ouverte);
+  const parClient = useMemo(() => {
+    const n = {};
+    for (const x of commandes) n[cleClient(x)] = (n[cleClient(x)] || 0) + 1;
+    return n;
+  }, [commandes]);
+
+  const demanderTransition = (cmd, vers) => cmd.statut !== vers && setTransition({ cmd, vers });
+  const deposer = (vers) => (e) => {
+    e.preventDefault(); setSurvol(null);
+    const cmd = commandes.find((x) => String(x.id) === e.dataTransfer.getData("text/plain"));
+    if (cmd) demanderTransition(cmd, vers);
+  };
+  // Tri : échéance la plus proche d'abord en réalisation, les plus récentes ailleurs
+  const trier = (col, xs) => col === "payee"
+    ? [...xs].sort((a, b) => String(a.date_echeance).localeCompare(String(b.date_echeance)))
+    : xs;
+
+  return (
+    <>
+      <div className="bo-titre">
+        <h1>Commandes</h1>
+        <div className="admin-ligne">
+          <input className="bo-recherche" placeholder="N°, nom, ville…" value={recherche} onChange={(e) => setRecherche(e.target.value)} />
+          <Onglets valeur={vue} onChange={setVue} options={[["kanban", "Tableau"], ["liste", "Liste"]]} />
+        </div>
+      </div>
+      {info && <p className="bo-info" onClick={() => setInfo("")}>{info}</p>}
+
+      {vue === "kanban" ? (
+        <div className="bo-kanban">
+          {COLONNES.map(([id, titre, aide]) => {
+            const cartes = trier(id, liste.filter((x) => x.statut === id));
+            const somme = cartes.reduce((s, x) => s + Number(x.total), 0);
+            return (
+              <section key={id} className={`bo-kanban-col col-${id} ${survol === id ? "survol" : ""} ${glisse ? "en-glisse" : ""}`}
+                onDragOver={(e) => { e.preventDefault(); e.dataTransfer.dropEffect = "move"; if (survol !== id) setSurvol(id); }}
+                onDragLeave={(e) => !e.currentTarget.contains(e.relatedTarget) && setSurvol(null)}
+                onDrop={deposer(id)}>
+                <header>
+                  <h2>{titre}<span className="bo-compte">{cartes.length}</span></h2>
+                  {aide && <p className="bo-gris">{aide}</p>}
+                  {cartes.length > 0 && <p className="bo-kanban-somme">{euros(somme)}</p>}
+                </header>
+                <div className="bo-kanban-cartes">
+                  {cartes.map((x) => <CarteCommande key={x.id} c={x} onOuvrir={setOuverte} onGlisser={setGlisse} />)}
+                  {!cartes.length && <p className="bo-kanban-vide">Glisse une commande ici</p>}
+                </div>
+              </section>
+            );
+          })}
+        </div>
+      ) : (
+        <div className="bo-carte bo-sans-marge">
+          <div className="bo-defile">
+            <table className="bo-table">
+              <thead><tr><th>Commande</th><th>Date</th><th>Cliente</th><th>Articles</th><th>Échéance</th><th>Étape</th><th className="droite">Total</th></tr></thead>
+              <tbody>
+                {liste.map((x) => (
+                  <tr key={x.id} className="cliquable" onClick={() => setOuverte(x.id)}>
+                    <td><strong>#{x.numero}</strong></td>
+                    <td>{dateHeure(x.created_at)}</td>
+                    <td>{x.nom}<span className="bo-gris bo-bloc">{villeDe(x)}</span></td>
+                    <td>{nbArticles(x)}</td>
+                    <td>{x.statut === "payee" ? <Echeance c={x} /> : <span className="bo-gris">—</span>}</td>
+                    <td><Badge ton={TON_STATUT[x.statut]}>{STATUTS[x.statut]}</Badge></td>
+                    <td className="droite">{euros(x.total)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {!liste.length && <p className="bo-vide">{commandes.length ? "Aucune commande ne correspond." : "Pas encore de commande. Elles apparaîtront ici dès la première."}</p>}
+          </div>
+        </div>
+      )}
+
+      {c && (
+        <Tiroir titre={`${c.statut === "nouvelle" ? "Demande" : "Commande"} #${c.numero}`} sousTitre={`Reçue le ${dateHeure(c.created_at)}`} onFermer={() => setOuverte(null)}>
+          <FicheCommande key={c.id} c={c} api={api} majCommande={majCommande} demanderTransition={demanderTransition}
+            ouvrirClient={ouvrirClient} nbCommandesClient={parClient[cleClient(c)] || 1} />
+        </Tiroir>
+      )}
+
+      {transition && (
+        <ModaleTransition {...transition} api={api} onAnnuler={() => setTransition(null)}
+          onFait={(cmd, mail) => {
+            majCommande(cmd.id, cmd);
+            setTransition(null);
+            setInfo(mail === "envoye" ? `#${cmd.numero} est en livraison : le mail de suivi est parti chez ${cmd.email}.`
+              : mail === "echec" ? `#${cmd.numero} est en livraison, mais le mail de suivi n'a pas pu partir. Préviens la cliente à la main.`
+              : `#${cmd.numero} → ${STATUTS[cmd.statut]}`);
+          }} />
+      )}
+    </>
+  );
+}
+
+/* ---------------- Clients ---------------- */
+
+// Une fiche par adresse e-mail : comptes et commandes passées sans compte
+function construireClients(clients, commandes, messages) {
+  const map = new Map();
+  for (const k of clients) map.set(k.email, { email: k.email, compte: k, commandes: [], messages: [] });
+  for (const c of commandes) {
+    const cle = cleClient(c);
+    if (!map.has(cle)) map.set(cle, { email: cle, compte: null, commandes: [], messages: [] });
+    map.get(cle).commandes.push(c);
+  }
+  for (const m of messages) map.get(String(m.email).toLowerCase())?.messages.push(m);
+  return [...map.values()].map((x) => {
+    const derniere = x.commandes[0];
+    const validees = x.commandes.filter(estValidee);
+    return {
+      ...x,
+      nom: x.compte?.prenom || x.compte?.nom ? `${x.compte.prenom || ""} ${x.compte.nom || ""}`.trim() : derniere?.nom || x.email,
+      ville: x.compte?.ville ? `${x.compte.code_postal || ""} ${x.compte.ville}` : derniere ? villeDe(derniere) : "",
+      telephone: x.compte?.telephone || derniere?.telephone || "",
+      ca: validees.reduce((s, c) => s + Number(c.total), 0),
+      nbValidees: validees.length,
+      enAttente: x.commandes.filter((c) => c.statut === "nouvelle").length,
+      derniere: derniere?.created_at || x.compte?.created_at,
+    };
+  }).sort((a, b) => String(b.derniere).localeCompare(String(a.derniere)));
+}
+
+function EtatCompte({ compte }) {
+  if (!compte) return <Badge>Sans compte</Badge>;
+  if (!compte.actif) return <Badge ton="danger">{compte.desactive_par === "client" ? "Désactivé par la cliente" : "Désactivé par l'atelier"}</Badge>;
+  if (compte.compte_active) return <Badge ton="ok">Compte activé</Badge>;
+  return <Badge ton="alerte">Pas encore activé</Badge>;
+}
+
+function FicheClient({ x, api, majClient, ouvrirCommande }) {
+  const k = x.compte;
+  const [erreur, setErreur] = useState("");
+  const produits = {};
+  for (const c of x.commandes.filter((c) => c.statut !== "annulee")) for (const l of c.lignes || []) {
+    const p = (produits[`${l.nom} · ${l.taille}`] ||= { quantite: 0 });
+    p.quantite += l.quantite;
+  }
+  const basculer = async () => {
+    setErreur("");
+    try { const r = await api("/api/admin/clients", { methode: "PATCH", corps: { id: k.id, actif: !k.actif } }); majClient(k.id, r.client); }
+    catch (e) { setErreur(e.message); }
+  };
+  return (
+    <>
+      <div className="bo-fiche-entete"><EtatCompte compte={k} />{k?.desactive_le && <span className="bo-gris">le {dateCourte(k.desactive_le)}</span>}</div>
+      <div className="bo-kpis bo-kpis-petits">
+        <div className="bo-carte bo-kpi"><span>Chiffre d&apos;affaires</span><strong>{euros(x.ca)}</strong></div>
+        <div className="bo-carte bo-kpi"><span>Commandes validées</span><strong>{x.nbValidees}</strong></div>
+        <div className="bo-carte bo-kpi"><span>Panier moyen</span><strong>{x.nbValidees ? euros(x.ca / x.nbValidees) : "—"}</strong></div>
+        <div className="bo-carte bo-kpi"><span>Demandes en attente</span><strong>{x.enAttente}</strong></div>
+      </div>
+
+      <section className="bo-section">
+        <h3>Coordonnées</h3>
+        <p><a href={`mailto:${x.email}`} className="lien-souligne">{x.email}</a></p>
+        {x.telephone && <p><a href={`tel:${x.telephone}`}>{x.telephone}</a></p>}
+        {k?.adresse_rue ? <p className="bo-preformate">{[k.adresse_rue, k.adresse_complement, `${k.code_postal || ""} ${k.ville || ""}`].filter(Boolean).join("\n")}</p>
+          : x.commandes[0] && <p className="bo-preformate">{x.commandes[0].adresse}</p>}
+        {k && <p className="bo-gris">Client·e depuis le {dateCourte(k.created_at)}{k.derniere_connexion ? ` · dernière connexion le ${dateCourte(k.derniere_connexion)}` : ""}</p>}
+      </section>
+
+      <section className="bo-section">
+        <h3>Commandes ({x.commandes.length})</h3>
+        <table className="bo-table">
+          <tbody>
+            {x.commandes.map((c) => (
+              <tr key={c.id} className="cliquable" onClick={() => ouvrirCommande(c.id)}>
+                <td><strong>#{c.numero}</strong><span className="bo-gris bo-bloc">{dateCourte(c.created_at)}</span></td>
+                <td>{nbArticles(c)} pièce(s){c.message && <span className="bo-gris bo-bloc">💬 {c.message.slice(0, 60)}{c.message.length > 60 ? "…" : ""}</span>}</td>
+                <td><Badge ton={TON_STATUT[c.statut]}>{STATUTS[c.statut]}</Badge></td>
+                <td className="droite">{euros(c.total)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+
+      {Object.keys(produits).length > 0 && (
+        <section className="bo-section">
+          <h3>Pièces demandées</h3>
+          {Object.entries(produits).map(([nom, { quantite }]) => <p key={nom}>{quantite}× {nom}</p>)}
+        </section>
+      )}
+
+      {x.messages.length > 0 && (
+        <section className="bo-section">
+          <h3>Messages ({x.messages.length})</h3>
+          {x.messages.map((m) => <p key={m.id} className="bo-preformate bo-citation"><strong>{m.sujet || "Message"}</strong> · {dateCourte(m.created_at)}{"\n"}{m.message}</p>)}
+        </section>
+      )}
+
+      {k && (
+        <section className="bo-section">
+          <h3>Compte</h3>
+          <p className="bo-gris">{k.actif ? "Désactiver le compte bloque la connexion à l'espace client, sans rien effacer." : "Réactiver permet à nouveau la connexion à l'espace client."}</p>
+          {erreur && <p className="ess-erreur">{erreur}</p>}
+          <button className="bouton bouton-clair bouton-petit" onClick={basculer}>{k.actif ? "Désactiver le compte" : "Réactiver le compte"}</button>
+        </section>
+      )}
+    </>
+  );
+}
+
+function Clients({ clients, commandes, messages, api, majClient, ouvert, setOuvert, ouvrirCommande }) {
+  const [recherche, setRecherche] = useState("");
+  const tous = useMemo(() => construireClients(clients, commandes, messages), [clients, commandes, messages]);
+  const q = recherche.trim().toLowerCase();
+  const liste = tous.filter((x) => !q || `${x.nom} ${x.email} ${x.ville} ${x.telephone}`.toLowerCase().includes(q));
+  const x = tous.find((y) => y.email === ouvert);
+  return (
+    <>
+      <div className="bo-titre">
+        <h1>Clients</h1>
+        <input className="bo-recherche" placeholder="Nom, e-mail, ville…" value={recherche} onChange={(e) => setRecherche(e.target.value)} />
+      </div>
+      <div className="bo-carte bo-sans-marge">
         <div className="bo-defile">
           <table className="bo-table">
-            <thead><tr><th>Commande</th><th>Date</th><th>Client</th><th>Articles</th><th>Statut</th><th className="droite">Total</th></tr></thead>
+            <thead><tr><th>Client·e</th><th>Ville</th><th className="droite">Commandes</th><th className="droite">Chiffre d&apos;affaires</th><th>Dernière demande</th><th>Compte</th></tr></thead>
             <tbody>
-              {liste.map((x) => (
-                <tr key={x.id} className="cliquable" onClick={() => setOuverte(x.id)}>
-                  <td><strong>#{x.numero}</strong></td>
-                  <td>{dateHeure(x.created_at)}</td>
-                  <td>{x.nom}<span className="bo-gris bo-bloc">{x.email}</span></td>
-                  <td>{nbArticles(x)}</td>
-                  <td><Badge ton={TON_STATUT[x.statut]}>{STATUTS[x.statut]}</Badge></td>
-                  <td className="droite">{euros(x.total)}</td>
+              {liste.map((y) => (
+                <tr key={y.email} className="cliquable" onClick={() => setOuvert(y.email)}>
+                  <td><strong>{y.nom}</strong><span className="bo-gris bo-bloc">{y.email}</span></td>
+                  <td>{y.ville || "—"}</td>
+                  <td className="droite">{y.commandes.length}{y.enAttente > 0 && <span className="bo-gris bo-bloc">{y.enAttente} en attente</span>}</td>
+                  <td className="droite">{euros(y.ca)}</td>
+                  <td>{y.derniere ? dateCourte(y.derniere) : "—"}</td>
+                  <td><EtatCompte compte={y.compte} /></td>
                 </tr>
               ))}
             </tbody>
           </table>
-          {!liste.length && <p className="bo-vide">{commandes.length ? "Aucune commande ne correspond." : "Pas encore de commande. Elles apparaîtront ici dès la première."}</p>}
+          {!liste.length && <p className="bo-vide">{tous.length ? "Aucun client ne correspond." : "Pas encore de client."}</p>}
         </div>
       </div>
-
-      {c && (
-        <Tiroir titre={`${c.statut === "nouvelle" ? "Demande" : "Commande"} #${c.numero}`} sousTitre={dateHeure(c.created_at)} onFermer={() => setOuverte(null)}>
-          {c.statut === "nouvelle" && (
-            <section className="bo-section bo-decision">
-              <p>Demande en attente de validation. Une fois le paiement reçu et tout confirmé avec {c.nom.split(" ")[0]}, valide-la : elle devient une vraie commande.</p>
-              <div className="admin-ligne">
-                <button className="bouton bouton-plein bouton-petit" onClick={() => changerStatut(c, "payee")}>✓ Valider la commande</button>
-                <button className="bouton bouton-clair bouton-petit" onClick={() => changerStatut(c, "annulee")}>✕ Refuser</button>
-                <a className="bouton bouton-clair bouton-petit" href={`mailto:${c.email}?subject=${encodeURIComponent(`Votre demande de commande n° ${c.numero}`)}`}>Écrire à la cliente</a>
-              </div>
-            </section>
-          )}
-          <label className="bo-champ">Statut
-            <select value={c.statut} onChange={(e) => changerStatut(c, e.target.value)}>
-              {Object.entries(STATUTS).map(([id, l]) => <option key={id} value={id}>{l}</option>)}
-            </select>
-          </label>
-          <section className="bo-section">
-            <h3>Articles</h3>
-            <table className="bo-table">
-              <thead><tr><th>Produit</th><th>Taille</th><th className="droite">Qté</th><th className="droite">Prix</th><th className="droite">Total</th></tr></thead>
-              <tbody>
-                {(c.lignes || []).map((l, i) => (
-                  <tr key={i}>
-                    <td><Link href={`/boutique/${l.slug}`} target="_blank" className="lien-souligne">{l.nom}</Link></td>
-                    <td>{l.taille}</td>
-                    <td className="droite">{l.quantite}</td>
-                    <td className="droite">{euros(l.prix_unitaire)}</td>
-                    <td className="droite">{euros(l.prix_unitaire * l.quantite)}</td>
-                  </tr>
-                ))}
-              </tbody>
-              <tfoot><tr><td colSpan={4}><strong>Total</strong></td><td className="droite"><strong>{euros(c.total)}</strong></td></tr></tfoot>
-            </table>
-          </section>
-          <section className="bo-section">
-            <h3>Client</h3>
-            <p><strong>{c.nom}</strong></p>
-            <p><a href={`mailto:${c.email}`} className="lien-souligne">{c.email}</a></p>
-            {c.telephone && <p><a href={`tel:${c.telephone}`}>{c.telephone}</a></p>}
-          </section>
-          <section className="bo-section">
-            <h3>Adresse de livraison</h3>
-            <p className="bo-preformate">{c.adresse}</p>
-          </section>
-          {c.message && <section className="bo-section"><h3>Message du client</h3><p className="bo-preformate">{c.message}</p></section>}
+      {x && (
+        <Tiroir titre={x.nom} sousTitre={x.email} onFermer={() => setOuvert(null)}>
+          <FicheClient key={x.email} x={x} api={api} majClient={majClient} ouvrirCommande={ouvrirCommande} />
         </Tiroir>
       )}
     </>
@@ -787,6 +1174,7 @@ function Messages({ messages, api, majMessage }) {
 const MENU = [
   ["accueil", "Vue d'ensemble", "◧"],
   ["commandes", "Commandes", "▤"],
+  ["clients", "Clients", "☺"],
   ["produits", "Produits", "◈"],
   ["messages", "Messages", "✉"],
   ["looks", "Looks", "◎"],
@@ -797,16 +1185,19 @@ function Back({ api, deconnecter }) {
   const [donnees, setDonnees] = useState(null);
   const [erreur, setErreur] = useState("");
   const [produitOuvert, setProduitOuvert] = useState(null);
+  const [commandeOuverte, setCommandeOuverte] = useState(null);
+  const [clientOuvert, setClientOuvert] = useState(null);
   const [menuMobile, setMenuMobile] = useState(false);
 
   const charger = useCallback(async () => {
     try {
-      const [p, c, m] = await Promise.all([
+      const [p, c, m, k] = await Promise.all([
         api("/api/admin/produits"),
         api("/api/admin/commandes").catch(() => ({ commandes: [] })),
         api("/api/admin/messages").catch(() => ({ messages: [] })),
+        api("/api/admin/clients").catch(() => ({ clients: [] })),
       ]);
-      setDonnees({ produits: p.produits, categories: p.categories, commandes: c.commandes, messages: m.messages });
+      setDonnees({ produits: p.produits, categories: p.categories, commandes: c.commandes, messages: m.messages, clients: k.clients });
     } catch (e) { setErreur(e.message); }
   }, [api]);
   useEffect(() => { charger(); }, [charger]);
@@ -819,6 +1210,8 @@ function Back({ api, deconnecter }) {
   });
   const aller = (s) => { setSection(s); setMenuMobile(false); window.scrollTo(0, 0); };
   const ouvrirProduit = (slug) => { setSection("produits"); setProduitOuvert(slug); };
+  const ouvrirClient = (email) => { setCommandeOuverte(null); setSection("clients"); setClientOuvert(email); };
+  const ouvrirCommande = (id) => { setClientOuvert(null); setSection("commandes"); setCommandeOuverte(id); };
 
   const p = donnees?.produits.find((x) => x.slug === produitOuvert);
   const badges = donnees ? {
@@ -851,9 +1244,12 @@ function Back({ api, deconnecter }) {
       <main className="bo-contenu">
         {erreur ? <p className="ess-erreur">{erreur}</p> : !donnees ? <p className="bo-gris">Chargement…</p> : (
           <>
-            {section === "accueil" && <VueEnsemble {...donnees} aller={aller} ouvrirProduit={ouvrirProduit} />}
+            {section === "accueil" && <VueEnsemble {...donnees} aller={aller} ouvrirProduit={ouvrirProduit} ouvrirCommande={ouvrirCommande} />}
             {section === "produits" && <TableProduits {...donnees} api={api} majProduit={majProduit} ouvrir={setProduitOuvert} />}
-            {section === "commandes" && <Commandes commandes={donnees.commandes} api={api} majCommande={(id, v) => majListe("commandes", id, "id")(v)} />}
+            {section === "commandes" && <Commandes commandes={donnees.commandes} api={api} majCommande={(id, v) => majListe("commandes", id, "id")(v)}
+              ouverte={commandeOuverte} setOuverte={setCommandeOuverte} ouvrirClient={ouvrirClient} />}
+            {section === "clients" && <Clients clients={donnees.clients} commandes={donnees.commandes} messages={donnees.messages} api={api}
+              majClient={(id, v) => majListe("clients", id, "id")(v)} ouvert={clientOuvert} setOuvert={setClientOuvert} ouvrirCommande={ouvrirCommande} />}
             {section === "messages" && <Messages messages={donnees.messages} api={api} majMessage={(id, v) => majListe("messages", id, "id")(v)} />}
             {section === "looks" && <><div className="bo-titre"><h1>Looks</h1></div><Looks api={api} /></>}
           </>

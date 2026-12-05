@@ -1,21 +1,38 @@
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { envoyerModele, paramsDemande, MODELES, EMAIL_ATELIER } from "@/lib/email";
+import { normaliserEmail, emailValide, trouverOuCreerClient, clientConnecte } from "@/lib/comptes";
 
 const texte = (v, max) => String(v ?? "").trim().slice(0, max);
+const plusJours = (n) => new Date(Date.now() + n * 864e5).toLocaleDateString("sv-SE", { timeZone: "Europe/Paris" });
 
 export async function POST(req) {
   const corps = await req.json().catch(() => ({}));
-  const client = {
-    nom: texte(corps.nom, 120),
-    email: texte(corps.email, 200),
-    telephone: texte(corps.telephone, 40) || null,
-    adresse: texte(corps.adresse, 500),
+  const f = {
+    prenom: texte(corps.prenom, 80),
+    nom: texte(corps.nom, 80),
+    email: normaliserEmail(corps.email),
+    telephone: texte(corps.telephone, 30),
+    adresse_rue: texte(corps.adresse_rue, 200),
+    adresse_complement: texte(corps.adresse_complement, 200) || null,
+    code_postal: texte(corps.code_postal, 10),
+    ville: texte(corps.ville, 100),
     message: texte(corps.message, 2000) || null,
   };
-  if (!client.nom || !/^\S+@\S+\.\S+$/.test(client.email) || !client.adresse) {
-    return NextResponse.json({ erreur: "Nom, e-mail et adresse sont obligatoires." }, { status: 400 });
-  }
+  const manquant = [
+    [!f.prenom, "ton prénom"], [!f.nom, "ton nom"], [!emailValide(f.email), "un e-mail valide"],
+    [f.telephone.replace(/\D/g, "").length < 10, "un numéro de téléphone"],
+    [!f.adresse_rue, "le numéro et la rue"], [!/^\d{5}$/.test(f.code_postal), "un code postal à 5 chiffres"], [!f.ville, "la ville"],
+  ].filter(([manque]) => manque).map(([, libelle]) => libelle);
+  if (manquant.length) return NextResponse.json({ erreur: `Il manque ${manquant.join(", ")}.` }, { status: 400 });
+
+  // Champs historiques (nom complet, adresse sur plusieurs lignes) gardés pour les mails et le tableau de bord
+  const client = {
+    ...f,
+    nom: `${f.prenom} ${f.nom}`,
+    nom_famille: f.nom,
+    adresse: [f.adresse_rue, f.adresse_complement, `${f.code_postal} ${f.ville}`].filter(Boolean).join("\n"),
+  };
 
   const demandees = Array.isArray(corps.lignes) ? corps.lignes.slice(0, 50) : [];
   if (!demandees.length) return NextResponse.json({ erreur: "Ton panier est vide." }, { status: 400 });
@@ -43,7 +60,16 @@ export async function POST(req) {
   if (!lignes.length) return NextResponse.json({ erreur: "Ces pièces ne sont plus disponibles." }, { status: 400 });
 
   const total = lignes.reduce((s, l) => s + l.prix_unitaire * l.quantite, 0);
-  const { data, error } = await db.from("commandes").insert({ ...client, lignes, total }).select("numero").single();
+  // Compte client : celui de la session, sinon celui de l'e-mail (créé s'il n'existe pas)
+  const connecte = await clientConnecte(db).catch(() => null);
+  const compte = connecte && connecte.email === client.email
+    ? { id: connecte.id, nouveau: false, active: true }
+    : await trouverOuCreerClient(db, { ...f }).catch(() => null);
+
+  const { data, error } = await db.from("commandes").insert({
+    ...client, lignes, total, client_id: compte?.id || null,
+    date_echeance: plusJours(7), date_livraison_prevue: plusJours(14),
+  }).select("numero").single();
   if (error) return NextResponse.json({ erreur: error.message }, { status: 500 });
 
   // Le stock des tailles suivies diminue
@@ -63,5 +89,5 @@ export async function POST(req) {
     envoyerModele({ modele: MODELES.recapClient(), a: client.email, nomA: client.nom, params }),
   ]);
 
-  return NextResponse.json({ numero: data.numero, total });
+  return NextResponse.json({ numero: data.numero, total, compte: compte ? { nouveau: compte.nouveau, active: compte.active } : null, email: client.email });
 }

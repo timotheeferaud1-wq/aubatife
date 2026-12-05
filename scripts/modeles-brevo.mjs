@@ -54,8 +54,36 @@ ${paragraphe(`<span style="font-size:13px;color:${C.gris}">Répondez à ce mail 
   { apercu: "Une nouvelle demande attend votre validation." }
 );
 
+// Code de vérification (première connexion, mot de passe oublié)
+const code = gabarit(
+  `${titre("Votre code de vérification")}
+${paragraphe("Bonjour{% if params.prenom %} {{ params.prenom }}{% endif %}, voici le code pour accéder à votre espace client Ohbatifé :")}
+<p style="margin:18px 0 18px;text-align:center;font-family:${TITRE};font-weight:700;font-size:38px;letter-spacing:10px;color:${C.accent}">{{ params.code }}</p>
+${paragraphe("Il est valable 10&nbsp;minutes. Saisissez-le sur la page de connexion, puis choisissez votre mot de passe.")}
+${paragraphe(`<span style="font-size:13px;color:${C.gris}">Vous n'avez rien demandé ? Ignorez simplement ce mail : personne ne pourra accéder à votre compte sans ce code.</span>`)}`,
+  { apercu: "Votre code est valable 10 minutes." }
+);
+
+// Colis en route, avec le numéro de suivi
+const expedition = gabarit(
+  `${manuscrit("C'est parti !")}
+${titre("Votre commande n° {{ params.numero }} est en route")}
+${paragraphe("Bonjour {{ params.prenom | default:\"\" }}, vos pièces cousues main viennent d'être confiées à {{ params.transporteur }}.{% if params.date_livraison %} Livraison prévue autour du <strong>{{ params.date_livraison }}</strong>.{% endif %}")}
+${etiquette("Numéro de suivi")}
+${encadre(`<span style="font-family:${TITRE};font-size:18px;font-weight:700;letter-spacing:1px">{{ params.numero_suivi }}</span>`)}
+{% if params.lien_suivi %}${bouton("Suivre mon colis", "{{ params.lien_suivi }}")}{% endif %}
+${etiquette("Dans votre colis")}
+${pieces}
+${etiquette("Livraison")}
+${encadre(adresse)}
+${paragraphe(`<span style="font-size:13px;color:${C.gris}">Une question sur votre livraison ? Répondez simplement à ce mail.</span>`)}`,
+  { apercu: "Votre colis a été remis au transporteur : voici votre numéro de suivi." }
+);
+
 const compacte = (h) => h.replace(/\n\s*/g, "\n").replace(/\{#/g, "{ #");
 fs.mkdirSync(path.join(racine, "brevo"), { recursive: true });
 fs.writeFileSync(path.join(racine, "brevo/recap-client.html"), compacte(recap));
 fs.writeFileSync(path.join(racine, "brevo/alerte-atelier.html"), compacte(alerte));
+fs.writeFileSync(path.join(racine, "brevo/code-verification.html"), compacte(code));
+fs.writeFileSync(path.join(racine, "brevo/expedition.html"), compacte(expedition));
 console.log("ok", compacte(recap).length, compacte(alerte).length);
