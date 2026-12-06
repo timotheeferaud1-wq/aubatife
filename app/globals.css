@@ -4,7 +4,7 @@
   /* Charte Accueil boutique */
   --fond: #4a4637;        /* kaki profond : fond général */
   --fond-voile: rgba(74, 70, 55, 0.94); /* kaki profond translucide (en-tête) */
-  --etoiles: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iMzAwIiB2aWV3Qm94PSIwIDAgMzAwIDMwMCI+PHBhdGggZD0iTTAuMDAgLTEwLjAwTDEuMzggLTMuMzNMNy4wNyAtNy4wN0wzLjMzIC0xLjM4TDEwLjAwIDAuMDBMMy4zMyAxLjM4TDcuMDcgNy4wN0wxLjM4IDMuMzNMMC4wMCAxMC4wMEwtMS4zOCAzLjMzTC03LjA3IDcuMDdMLTMuMzMgMS4zOEwtMTAuMDAgMC4wMEwtMy4zMyAtMS4zOEwtNy4wNyAtNy4wN0wtMS4zOCAtMy4zM1oiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDc1IDc1KSByb3RhdGUoMCkgc2NhbGUoMS44NSkiIGZpbGw9IiMyYzBiMjgiLz48cGF0aCBkPSJNMC4wMCAtMTAuMDBMMS4zOCAtMy4zM0w3LjA3IC03LjA3TDMuMzMgLTEuMzhMMTAuMDAgMC4wMEwzLjMzIDEuMzhMNy4wNyA3LjA3TDEuMzggMy4zM0wwLjAwIDEwLjAwTC0xLjM4IDMuMzNMLTcuMDcgNy4wN0wtMy4zMyAxLjM4TC0xMC4wMCAwLjAwTC0zLjMzIC0xLjM4TC03LjA3IC03LjA3TC0xLjM4IC0zLjMzWiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjI1IDIyNSkgcm90YXRlKDExKSBzY2FsZSgxLjg1KSIgZmlsbD0iIzJjMGIyOCIvPjwvc3ZnPg=="); /* étoiles aubergine à 8 branches façon stickers */
+  --etoiles: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iMzAwIiB2aWV3Qm94PSIwIDAgMzAwIDMwMCI+PHBhdGggZD0iTTAuMDAgLTEwLjAwTDEuMzggLTMuMzNMNy4wNyAtNy4wN0wzLjMzIC0xLjM4TDEwLjAwIDAuMDBMMy4zMyAxLjM4TDcuMDcgNy4wN0wxLjM4IDMuMzNMMC4wMCAxMC4wMEwtMS4zOCAzLjMzTC03LjA3IDcuMDdMLTMuMzMgMS4zOEwtMTAuMDAgMC4wMEwtMy4zMyAtMS4zOEwtNy4wNyAtNy4wN0wtMS4zOCAtMy4zM1oiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDc1IDc1KSByb3RhdGUoMCkgc2NhbGUoMS44NSkiIGZpbGw9IiNjOWEyNGUiLz48cGF0aCBkPSJNMC4wMCAtMTAuMDBMMS4zOCAtMy4zM0w3LjA3IC03LjA3TDMuMzMgLTEuMzhMMTAuMDAgMC4wMEwzLjMzIDEuMzhMNy4wNyA3LjA3TDEuMzggMy4zM0wwLjAwIDEwLjAwTC0xLjM4IDMuMzNMLTcuMDcgNy4wN0wtMy4zMyAxLjM4TC0xMC4wMCAwLjAwTC0zLjMzIC0xLjM4TC03LjA3IC03LjA3TC0xLjM4IC0zLjMzWiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjI1IDIyNSkgcm90YXRlKDExKSBzY2FsZSgxLjg1KSIgZmlsbD0iI2M5YTI0ZSIvPjwvc3ZnPg=="); /* étoiles dorées à 8 branches façon stickers */
   --encre: #3a2d25;       /* brun chocolat : textes, bandeaux sombres */
   --creme: #eee5dc;       /* crème : cartes, légendes, champs */
   --doux: #eee5dc;
@@ -753,11 +753,11 @@ th.droite .bo-tri { flex-direction: row; }
 
 /* ---------- Thème « kaki profond » : fond foncé, étoiles dorées, textes roses, guirlande ---------- */
 :root {
-  --rose-texte: #2c0b28;   /* aubergine : texte courant sur le kaki */
-  --rose-titre: #2c0b28;   /* aubergine : titres et nom de la boutique */
-  --rose-vif: #2c0b28;     /* aubergine : lien actif */
-  --or-clair: #2c0b28;     /* aubergine : surtitres */
-  --gris: #2c0b28;         /* aubergine : texte secondaire sur le kaki */
+  --rose-texte: #f2c9d3;   /* texte courant sur le kaki */
+  --rose-titre: #f6b8c9;   /* titres et nom de la boutique */
+  --rose-vif: #ff9fbd;     /* lien actif */
+  --or-clair: #e7c873;     /* surtitres */
+  --gris: #e3c2ca;         /* texte secondaire sur le kaki */
 }
 body { color: var(--rose-texte); }
 h1, h2, h3, .accueil-hero-texte h1, .page h1, .qsj-texte h1 { color: var(--rose-titre); }
@@ -768,12 +768,12 @@ h1, h2, h3, .accueil-hero-texte h1, .page h1, .qsj-texte h1 { color: var(--rose-
 .burger span { background: var(--rose-texte); }
 .bouton:hover { color: var(--rose-texte); border-color: var(--rose-texte); }
 .bouton-clair { color: var(--rose-texte); border-color: var(--rose-texte); }
-.bouton-clair:hover { background: var(--rose-texte); color: var(--creme); }
+.bouton-clair:hover { background: var(--rose-texte); color: var(--encre); }
 .filtres a:hover, .filtres a.actif, .fil a:hover, .sous-filtres a:hover { color: var(--rose-titre); }
 .carte-prix, .fiche-prix, .panier-total { color: var(--rose-texte); }
 .histoire figcaption, .legende-manuscrite { color: var(--rose-titre); }
 .badge { background: var(--encre); color: var(--creme); }
-.pied { color: var(--rose-texte); border-top-color: rgba(44, 11, 40, 0.3); }
+.pied { color: var(--rose-texte); border-top-color: rgba(242, 201, 211, 0.25); }
 .pied a:hover { color: var(--rose-vif); }
 .tiroir { color: var(--rose-texte); }
 .tiroir-fermer, .tiroir-famille-nom, .tiroir-secondaire a:hover { color: var(--rose-titre); }
@@ -792,7 +792,7 @@ h1, h2, h3, .accueil-hero-texte h1, .page h1, .qsj-texte h1 { color: var(--rose-
 
 /* Nom de la boutique en grand, sur sa propre bande, guirlande derrière */
 .entete-centre { display: block; }
-.banniere-logo { position: relative; height: 240px; display: flex; align-items: center; justify-content: center; overflow: hidden; border-bottom: 1px solid rgba(44, 11, 40, 0.3); }
+.banniere-logo { position: relative; height: 240px; display: flex; align-items: center; justify-content: center; overflow: hidden; border-bottom: 1px solid rgba(242, 201, 211, 0.25); }
 .banniere-logo .guirlande { position: absolute; left: 0; top: 0; width: 100%; height: 240px; z-index: 0; pointer-events: none; }
 .banniere-logo .logo { position: relative; z-index: 1; margin-top: 1.8rem; }
 .banniere-logo .logo-marque { font-size: 8.4rem; color: var(--rose-titre); white-space: nowrap; }
