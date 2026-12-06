@@ -6,17 +6,24 @@ export default function QuiSuisJe() {
   return (
     <main className="page">
       <section className="qsj entree">
-        <div className="qsj-photo"><img src="/ambiance/bloomers-collection.jpg" alt="Les bloomers de l'atelier" /></div>
+        <div className="qsj-photo qsj-photo-large"><img src="/ambiance/portraits-garcons.jpg" alt="Les portraits d'Augustin, Baptiste, Timothée et Félix" /></div>
         <div className="qsj-texte">
           <p className="surtitre">Qui suis-je</p>
-          <h1>Derrière Ohbatifé</h1>
+          <h1>Derrière Aubatifé</h1>
           <p>
-            Bonjour et bienvenue ! Derrière Ohbatifé, il y a une passion : créer
-            de mes mains des vêtements doux, simples et faits pour durer.
+            Bonjour et bienvenue ! Je suis maman de quatre garçons : Augustin, Baptiste,
+            Timothée et Félix. Aubatifé, c&apos;est eux : <strong>Au</strong> comme Augustin,
+            <strong> Ba</strong> comme Baptiste, <strong>Ti</strong> comme Timothée
+            et <strong>Fé</strong> comme Félix.
+          </p>
+          <p>
+            En les habillant, jour après jour, je rêvais de tenues idéales. Mon goût
+            s&apos;est affirmé avec eux, en les regardant grandir et en les imaginant
+            dans des vêtements doux, simples et faits pour durer.
           </p>
           <p>
             Tout a commencé avec une machine à coudre, quelques coupons de tissu
-            et l&apos;envie d&apos;habiller les tout-petits autrement : avec des matières
+            et l&apos;envie d&apos;habiller les petits autrement : avec des matières
             choisies avec soin, des couleurs tendres et des coupes qui laissent
             bouger.
           </p>

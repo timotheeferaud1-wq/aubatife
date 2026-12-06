@@ -10,7 +10,7 @@ import { chargerCatalogue } from "@/lib/catalogue";
 export const revalidate = 60;
 
 export const metadata = {
-  title: { default: "Ohbatifé", template: "%s · Ohbatifé" },
+  title: { default: "Aubatifé", template: "%s · Aubatifé" },
   description: "Vêtements pour enfants en velours côtelé, cousus main à la commande.",
 };
 

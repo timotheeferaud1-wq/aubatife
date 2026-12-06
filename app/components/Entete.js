@@ -94,7 +94,7 @@ export default function Entete({ categories = [] }) {
 
       <div className="banniere-logo">
         <Guirlande />
-        <Link href="/" className="logo" aria-label="Ohbatifé, accueil"><Logo /></Link>
+        <Link href="/" className="logo" aria-label="Aubatifé, accueil"><Logo /></Link>
       </div>
 
       <div className={`voile ${ouvert ? "visible" : ""}`} onClick={() => setOuvert(false)} aria-hidden="true" />

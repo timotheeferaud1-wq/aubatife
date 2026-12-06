@@ -21,17 +21,16 @@ export default async function Home() {
     <>
       <section className="accueil-hero">
         <div className="accueil-hero-texte">
-          <p className="surtitre">Collection automne · velours côtelé</p>
+          <p className="surtitre">Collection hiver · velours côtelé</p>
           <h1>Des petits habits tout doux, cousus main.</h1>
-          <p>Bloomers bouffants, pantalons à revers et blouses à collerette, pour les 3 mois – 3 ans.</p>
+          <p>Bloomers bouffants, pantalons à revers et blouses à collerette, pour les 3 mois – 6 ans.</p>
           <div className="actions">
             <Link href="/boutique" className="bouton bouton-plein">Découvrir la collection</Link>
             <Link href="/looks" className="bouton bouton-clair">Composer un look</Link>
           </div>
         </div>
         <div className="accueil-hero-images">
-          <img className="hero-img-1" src="/ambiance/ambiance-bloomer-taupe.jpg" alt="Bloomer taupe et ses collants" />
-          <img className="hero-img-2" src="/produits/pantalon-terracotta-2.jpg" alt="Pantalon velours terracotta" />
+          <img className="hero-img-unique" src="/ambiance/accueil-tenues.jpg" alt="Trois tenues Aubatifé accrochées au mur, avec une guirlande lumineuse" />
         </div>
       </section>
 
@@ -84,7 +83,7 @@ export default async function Home() {
         <img src="/ambiance/bloomers-collection.jpg" alt="Les bloomers en velours de l'atelier" loading="lazy" />
         <div className="histoire-texte">
           <p className="surtitre">L&apos;atelier</p>
-          <h2>Des couleurs d&apos;automne, des matières qui durent</h2>
+          <h2>Des couleurs d&apos;hiver, des matières qui durent</h2>
           <p>
             Olive, moutarde, brique, caramel… Je choisis des velours côtelés aux couleurs chaudes, faciles
             à mélanger entre eux. Chaque pièce est coupée et cousue à la main, en petite quantité, pour
