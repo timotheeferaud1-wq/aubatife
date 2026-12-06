@@ -26,7 +26,7 @@ export async function POST(req) {
 
   const { code, erreur } = await creerCode(db, client.id);
   if (erreur) return NextResponse.json({ erreur }, { status: 429 });
-  const { envoye } = await envoyerModele({ modele: MODELES.code(), a: email, params: { code, prenom: client.prenom || "" } });
+  const { envoye } = await envoyerModele({ modele: MODELES.code(), a: email, params: { code, prenom: client.prenom || "" }, copie: false });
   if (!envoye) return NextResponse.json({ erreur: "Le code n'a pas pu être envoyé. Réessaie dans un instant." }, { status: 502 });
   return NextResponse.json({ etape: "code" });
 }
