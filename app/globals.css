@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&family=DM+Sans:wght@400;500&family=Parisienne&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&family=DM+Sans:wght@400;500&family=Parisienne&display=swap");
 
 :root {
   /* Charte Accueil boutique */
@@ -921,3 +921,19 @@ body { background-image: none; }
 
 /* Offre d'ouverture sous « Shop the look » */
 .offre-ouverture { color: #ffffff; font-size: 0.88rem; margin: -1rem 0 1.4rem; letter-spacing: 0.01em; }
+
+/* ---------- Police du logo (Cormorant Garamond) sur toute la boutique ---------- */
+:root { --titre: "Cormorant Garamond", Garamond, Georgia, serif; }
+html { font-size: 112.5%; }
+body, .carte-titre, button, input, select, textarea { font-family: "Cormorant Garamond", Garamond, Georgia, serif; }
+h1, h2, h3, .logo { font-weight: 600; letter-spacing: 0.01em; }
+.surtitre { font-weight: 600; letter-spacing: 0.22em; }
+.bouton, .lien-nav { font-weight: 600; letter-spacing: 0.04em; }
+.annonce, .bandeau-valeurs { letter-spacing: 0.08em; }
+/* Nom de la boutique : capitales espacées, comme le logo */
+.logo-marque { font-style: normal; font-weight: 600; letter-spacing: 0.16em; padding-left: 0.16em; }
+.logo-marque::before, .logo-marque::after { display: none; }
+/* L'espace atelier garde sa police d'origine */
+.bo, .bo * { font-family: "DM Sans", system-ui, sans-serif; }
+.bo { font-size: 0.85rem; }
+.banniere-logo .logo-marque { font-size: clamp(2.2rem, 9.5vw, 7rem); }
