@@ -74,8 +74,8 @@ export default async function Home() {
             <Link href="/lookbook" className="lien-souligne">Tout le lookbook →</Link>
           </div>
           <p className="offre-ouverture anim">
-            À l&apos;occasion de l&apos;ouverture de la boutique Aubatifé, pour l&apos;achat d&apos;un haut et d&apos;un bas,
-            un foulard vous sera offert.
+            À l&apos;occasion de l&apos;ouverture de la boutique Aubatifé, pour 2 produits achetés,
+            un foulard vous est offert, jusqu&apos;à fin décembre.
           </p>
           <div className="accueil-look anim">
             <PhotoLook look={looks[0]} produits={produits} />
