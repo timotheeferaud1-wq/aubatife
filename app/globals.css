@@ -753,11 +753,11 @@ th.droite .bo-tri { flex-direction: row; }
 
 /* ---------- Thème « kaki profond » : fond foncé, étoiles dorées, textes roses, guirlande ---------- */
 :root {
-  --rose-texte: #2c0b28;   /* aubergine : texte courant sur le kaki */
-  --rose-titre: #2c0b28;   /* aubergine : titres et nom de la boutique */
-  --rose-vif: #2c0b28;     /* aubergine : lien actif */
-  --or-clair: #2c0b28;     /* aubergine : surtitres */
-  --gris: #2c0b28;         /* aubergine : texte secondaire sur le kaki */
+  --rose-texte: #ffffff;   /* blanc : texte courant sur le kaki */
+  --rose-titre: #ffffff;   /* blanc : titres et nom de la boutique */
+  --rose-vif: #ffffff;     /* blanc : lien actif */
+  --or-clair: #ffffff;     /* blanc : surtitres */
+  --gris: #f1ece4;         /* blanc cassé : texte secondaire sur le kaki */
 }
 body { color: var(--rose-texte); }
 h1, h2, h3, .accueil-hero-texte h1, .page h1, .qsj-texte h1 { color: var(--rose-titre); }
@@ -768,12 +768,12 @@ h1, h2, h3, .accueil-hero-texte h1, .page h1, .qsj-texte h1 { color: var(--rose-
 .burger span { background: var(--rose-texte); }
 .bouton:hover { color: var(--rose-texte); border-color: var(--rose-texte); }
 .bouton-clair { color: var(--rose-texte); border-color: var(--rose-texte); }
-.bouton-clair:hover { background: var(--rose-texte); color: var(--creme); }
+.bouton-clair:hover { background: var(--rose-texte); color: var(--encre); }
 .filtres a:hover, .filtres a.actif, .fil a:hover, .sous-filtres a:hover { color: var(--rose-titre); }
 .carte-prix, .fiche-prix, .panier-total { color: var(--rose-texte); }
 .histoire figcaption, .legende-manuscrite { color: var(--rose-titre); }
 .badge { background: var(--encre); color: var(--creme); }
-.pied { color: var(--rose-texte); border-top-color: rgba(44, 11, 40, 0.3); }
+.pied { color: var(--rose-texte); border-top-color: rgba(255, 255, 255, 0.25); }
 .pied a:hover { color: var(--rose-vif); }
 .tiroir { color: var(--rose-texte); }
 .tiroir-fermer, .tiroir-famille-nom, .tiroir-secondaire a:hover { color: var(--rose-titre); }
@@ -792,7 +792,7 @@ h1, h2, h3, .accueil-hero-texte h1, .page h1, .qsj-texte h1 { color: var(--rose-
 
 /* Nom de la boutique en grand, sur sa propre bande, guirlande derrière */
 .entete-centre { display: block; }
-.banniere-logo { position: relative; height: 240px; display: flex; align-items: center; justify-content: center; overflow: hidden; border-bottom: 1px solid rgba(44, 11, 40, 0.3); }
+.banniere-logo { position: relative; height: 240px; display: flex; align-items: center; justify-content: center; overflow: hidden; border-bottom: 1px solid rgba(255, 255, 255, 0.25); }
 .banniere-logo .guirlande { position: absolute; left: 0; top: 0; width: 100%; height: 240px; z-index: 0; pointer-events: none; }
 .banniere-logo .logo { position: relative; z-index: 1; margin-top: 1.8rem; }
 .banniere-logo .logo-marque { font-size: 8.4rem; color: var(--rose-titre); white-space: nowrap; }
@@ -915,3 +915,6 @@ h1, h2, h3, .accueil-hero-texte h1, .page h1, .qsj-texte h1 { color: var(--rose-
 .qsj-photo-large img { height: auto; aspect-ratio: 4 / 3; }
 @media (max-width: 900px) { .banniere-logo .logo-marque { font-size: 3.9rem; } }
 @media (max-width: 380px) { .banniere-logo .logo-marque { font-size: 3.3rem; } }
+
+/* Fond kaki uni, sans étoiles */
+body { background-image: none; }
