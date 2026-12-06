@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { envoyerModele, paramsDemande, MODELES, EMAIL_ATELIER } from "@/lib/email";
 import { normaliserEmail, emailValide, trouverOuCreerClient, clientConnecte } from "@/lib/comptes";
+import { PHOTOS_RETIREES } from "@/lib/catalogue";
 
 const texte = (v, max) => String(v ?? "").trim().slice(0, max);
 const plusJours = (n) => new Date(Date.now() + n * 864e5).toLocaleDateString("sv-SE", { timeZone: "Europe/Paris" });
@@ -77,7 +78,7 @@ export async function POST(req) {
 
   // Vignette de chaque pièce pour les mails (photo produit en priorité)
   const imageDe = (slug) => {
-    const imgs = produits.find((p) => p.slug === slug)?.produit_images || [];
+    const imgs = (produits.find((p) => p.slug === slug)?.produit_images || []).filter((x) => !PHOTOS_RETIREES.includes(x.url));
     return [...imgs].sort((a, b) => (a.role !== "packshot") - (b.role !== "packshot") || a.ordre - b.ordre)[0]?.url || null;
   };
   const params = paramsDemande({ numero: data.numero, client, total, lignes: lignes.map((l) => ({ ...l, image: imageDe(l.slug) })) });
