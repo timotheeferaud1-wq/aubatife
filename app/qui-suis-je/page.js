@@ -6,7 +6,7 @@ export default function QuiSuisJe() {
   return (
     <main className="page">
       <section className="qsj-banniere entree" aria-label="Aubatifé">
-        <img src="/ambiance/portraits-trait-clair.png" alt="Les portraits d'Augustin, Baptiste, Timothée et Félix" />
+        <img src="/ambiance/portraits-trait.png" alt="Les portraits d'Augustin, Baptiste, Timothée et Félix" />
         <p className="qsj-banniere-nom" aria-hidden="true">AUBATIFÉ</p>
       </section>
       <section className="qsj entree">

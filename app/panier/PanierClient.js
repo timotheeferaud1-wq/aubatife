@@ -118,8 +118,8 @@ export default function PanierClient({ produits }) {
           <p className="panier-port">Frais de port inclus</p>
 
           <form className="formulaire commande" onSubmit={commander}>
-            <h2>Tes coordonnées</h2>
-            <p className="note">Rien n&apos;est débité maintenant : tu m&apos;envoies ta demande, je te recontacte par e-mail (ou par téléphone si tu le souhaites) pour confirmer et convenir ensemble du paiement.</p>
+            <h2>Vos coordonnées</h2>
+            <p className="note">Rien n&apos;est débité maintenant : vous m&apos;envoyez votre demande, je vous recontacte par e-mail (ou par téléphone si vous le souhaitez) pour confirmer et convenir ensemble du paiement.</p>
             <div className="champs-duo">
               <label>Prénom *<input autoComplete="given-name" value={client.prenom} onChange={maj("prenom")} placeholder="Camille" /></label>
               <label>Nom *<input autoComplete="family-name" value={client.nom} onChange={maj("nom")} placeholder="Martin" /></label>
@@ -136,7 +136,7 @@ export default function PanierClient({ produits }) {
               <label>Ville *<input autoComplete="address-level2" value={client.ville} onChange={maj("ville")} placeholder="Paris" /></label>
             </div>
             <label>Un mot pour l&apos;atelier (facultatif)<textarea rows={2} value={client.message} onChange={maj("message")} placeholder="C'est pour un cadeau de naissance…" /></label>
-            {!connecte && <p className="note">Un espace client est créé avec ton e-mail pour suivre ta commande. <Link href="/compte" className="lien-souligne">Déjà un compte ? Se connecter</Link></p>}
+            {!connecte && <p className="note">Un espace client est créé avec votre e-mail pour suivre votre commande. <Link href="/compte" className="lien-souligne">Déjà un compte ? Se connecter</Link></p>}
             {etat.erreur && <p className="ess-erreur">{etat.erreur}</p>}
             <button className="bouton bouton-plein" disabled={etat.envoi}>{etat.envoi ? "Envoi…" : `Envoyer ma demande de commande · ${prix(total)}`}</button>
           </form>

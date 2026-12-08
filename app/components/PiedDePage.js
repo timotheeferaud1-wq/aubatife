@@ -8,9 +8,7 @@ export default function PiedDePage() {
         <Link href="/qui-suis-je">Qui suis-je</Link>
         <Link href="/contact">Contact</Link>
         <Link href="/cgv">Conditions générales de vente</Link>
-        <Link href="/studio">Studio photo</Link>
-        <Link href="/atelier">Atelier</Link>
-        <Link href="/admin">Tableau de bord</Link>
+        <Link href="/mentions-legales">Mentions légales</Link>
         <a href="https://www.instagram.com/" target="_blank" rel="noreferrer">Instagram</a>
       </nav>
       <p>© 2026, Aubatifé</p>

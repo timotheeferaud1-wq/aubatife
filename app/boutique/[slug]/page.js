@@ -11,6 +11,7 @@ async function trouver(params) {
   return { produits, categories, p: produits.find((x) => x.slug === params.slug) };
 }
 import Galerie from "./Galerie";
+import { SITE } from "@/lib/site";
 import AjoutPanier from "../../components/AjoutPanier";
 import CarteProduit from "../../components/CarteProduit";
 
@@ -20,7 +21,14 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }) {
   const { p } = await trouver(await params);
-  return p ? { title: p.nomComplet, description: p.accroche } : { title: "Produit" };
+  if (!p) return { title: "Produit" };
+  const description = `${p.accroche} ${p.prix} €, cousu main à la commande, du 3 mois au 6 ans. Livraison offerte.`;
+  return {
+    title: p.nomComplet,
+    description,
+    alternates: { canonical: `/boutique/${p.slug}` },
+    openGraph: { type: "website", title: `${p.nomComplet} · Aubatifé`, description, url: `/boutique/${p.slug}`, images: p.images.slice(0, 1) },
+  };
 }
 
 export default async function FicheProduit({ params }) {
@@ -30,9 +38,30 @@ export default async function FicheProduit({ params }) {
   const vuDans = (await chargerLooks()).filter((l) => l.points.some((pt) => pt.slug === p.slug));
   const fam = categorie(categories, p.famille);
   const typ = categorie(categories, p.categorie);
+  // Données produit lues par Google (prix, disponibilité, photos) pour la recherche et Google Shopping
+  const donnees = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: p.nomComplet,
+    description: p.description || p.accroche,
+    image: p.images.map((u) => `${SITE}${u}`),
+    sku: p.slug,
+    color: p.couleurLabel || undefined,
+    brand: { "@type": "Brand", name: "Aubatifé" },
+    offers: {
+      "@type": "Offer",
+      url: `${SITE}/boutique/${p.slug}`,
+      priceCurrency: "EUR",
+      price: p.prix.toFixed(2),
+      availability: "https://schema.org/MadeToOrder",
+      itemCondition: "https://schema.org/NewCondition",
+      shippingDetails: { "@type": "OfferShippingDetails", shippingRate: { "@type": "MonetaryAmount", value: 0, currency: "EUR" }, shippingDestination: { "@type": "DefinedRegion", addressCountry: "FR" } },
+    },
+  };
 
   return (
     <main className="page">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(donnees).replace(/</g, "\\u003c") }} />
       <nav className="fil">
         <Link href="/boutique">Boutique</Link>
         {fam && <> / <Link href={`/boutique?famille=${fam.id}`}>{fam.nom}</Link></>}

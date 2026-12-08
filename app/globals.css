@@ -948,3 +948,26 @@ h1, h2, h3, .logo { font-weight: 600; letter-spacing: 0.01em; }
 .qsj-banniere { position: relative; max-width: 980px; margin: 0 auto 3rem; display: flex; align-items: center; justify-content: center; }
 .qsj-banniere img { width: 100%; height: auto; opacity: 0.35; display: block; }
 .qsj-banniere-nom { position: absolute; left: 0; right: 0; bottom: 6%; margin: 0; text-align: center; font-family: var(--titre); font-weight: 600; font-size: clamp(2.2rem, 8vw, 5.5rem); letter-spacing: 0.16em; padding-left: 0.16em; color: #ffffff; line-height: 1; }
+
+/* ---------- Palette « Lin et kaki » : fond lin clair, texte kaki profond ---------- */
+:root {
+  --fond: #f5f0e7;
+  --fond-voile: rgba(245, 240, 231, 0.94);
+  --rose-texte: #35342a;   /* texte courant */
+  --rose-titre: #2b2a21;   /* titres et nom de la boutique */
+  --rose-vif: #2b2a21;     /* lien actif */
+  --or-clair: #7a5a2e;     /* surtitres */
+  --gris: #5e5a4a;         /* texte secondaire */
+  --kaki: #4a4637;         /* bandeaux et boutons */
+}
+body { background-color: var(--fond); color: var(--rose-texte); }
+.annonce, .bandeau-valeurs { background: var(--kaki); color: var(--fond); }
+.bouton, .bouton-plein { background: var(--kaki); border-color: var(--kaki); color: var(--fond); }
+.bouton:hover, .bouton-plein:hover { background: transparent; color: var(--kaki); border-color: var(--kaki); }
+.bouton-clair { background: transparent; color: var(--rose-texte); border-color: var(--rose-texte); }
+.bouton-clair:hover { background: var(--rose-texte); color: var(--fond); }
+.icone-bouton:hover { background: rgba(53, 52, 42, 0.06); }
+.pied { border-top-color: rgba(53, 52, 42, 0.18); }
+.offre-ouverture { color: var(--rose-texte); }
+.qsj-banniere img { opacity: 0.28; }
+.qsj-banniere-nom { color: var(--rose-titre); }

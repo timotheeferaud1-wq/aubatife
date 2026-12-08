@@ -6,15 +6,26 @@ import PiedDePage from "./components/PiedDePage";
 import Animations from "./components/Animations";
 import BoutonLook from "./components/BoutonLook";
 import { chargerCatalogue } from "@/lib/catalogue";
+import { SITE } from "@/lib/site";
 
 export const revalidate = 60;
 
+const DESCRIPTION = "Bloomers, pantalons baggy en velours côtelé et blouses à collerette pour enfants de 3 mois à 6 ans, cousus main à la commande en France. Livraison offerte.";
+
 export const metadata = {
-  title: { default: "Aubatifé", template: "%s · Aubatifé" },
-  description: "Vêtements pour enfants en velours côtelé, cousus main à la commande.",
+  metadataBase: new URL(SITE),
+  title: { default: "Aubatifé · Vêtements d'enfants en velours côtelé, cousus main", template: "%s · Aubatifé" },
+  description: DESCRIPTION,
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website", locale: "fr_FR", siteName: "Aubatifé", url: "/",
+    title: "Aubatifé · Vêtements d'enfants cousus main", description: DESCRIPTION,
+    images: [{ url: "/ambiance/accueil-tenues.jpg", width: 1800, height: 1350, alt: "Trois tenues Aubatifé accrochées au mur" }],
+  },
+  twitter: { card: "summary_large_image" },
 };
 
-export const viewport = { width: "device-width", initialScale: 1, themeColor: "#4a4637" };
+export const viewport = { width: "device-width", initialScale: 1, themeColor: "#f5f0e7" };
 
 export default async function RootLayout({ children }) {
   const { categories } = await chargerCatalogue();
