@@ -57,8 +57,6 @@ export default function LookClient({ produits, lookInitial, profils = [] }) {
     );
   }
 
-  const pieceActive = actif ? look[actif] : null;
-
   return (
     <main className="page looks">
       <header className="looks-entete entree">
@@ -82,18 +80,6 @@ export default function LookClient({ produits, lookInitial, profils = [] }) {
             <MannequinLook look={look} actif={actif} onPoint={setActif} apparence={apparence} />
           </div>
 
-          {pieceActive && (
-            <div className="bulle-produit" role="dialog" aria-label={pieceActive.nomComplet}>
-              <button className="bulle-fermer" onClick={() => setActif(null)} aria-label="Fermer">×</button>
-              <img src={pieceActive.images[0]} alt="" />
-              <div>
-                <p className="bulle-nom">{pieceActive.nomComplet}</p>
-                <p className="note">{pieceActive.accroche}</p>
-                <p className="bulle-prix">{prix(pieceActive.prix)}</p>
-                <Link href={`/boutique/${pieceActive.slug}`} className="lien-souligne">Voir la pièce →</Link>
-              </div>
-            </div>
-          )}
 
           <button className="bouton bouton-plein looks-hasard" onClick={associer}>✨ Associer pour moi</button>
         </div>

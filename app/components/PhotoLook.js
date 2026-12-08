@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { prix } from "@/lib/produits";
+import EtiquetteProduit from "./EtiquetteProduit";
 
 // Photo de look avec des points : on touche un vêtement, sa fiche s'ouvre, puis on va sur le produit.
 export default function PhotoLook({ look, produits, compact = false }) {
@@ -23,18 +24,7 @@ export default function PhotoLook({ look, produits, compact = false }) {
             <span />
           </button>
         ))}
-        {choisi && (
-          <div className="bulle-produit" role="dialog" aria-label={choisi.p.nomComplet}>
-            <button className="bulle-fermer" onClick={() => setActif(null)} aria-label="Fermer">×</button>
-            <img src={choisi.p.images[0]} alt="" />
-            <div>
-              <p className="bulle-nom">{choisi.p.nomComplet}</p>
-              <p className="note">{choisi.p.accroche}</p>
-              <p className="bulle-prix">{prix(choisi.p.prix)}</p>
-              <Link href={`/boutique/${choisi.p.slug}`} className="bouton bouton-plein bouton-petit">Commander</Link>
-            </div>
-          </div>
-        )}
+        {choisi && <EtiquetteProduit produit={choisi.p} x={choisi.x} y={choisi.y} />}
         {!choisi && points.length > 0 && <span className="photo-look-indice">Touchez un point ●</span>}
       </div>
       {!compact && (

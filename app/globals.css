@@ -393,12 +393,26 @@ a:hover .logo-marque::after { animation: couture 1.2s linear infinite; }
 .point-look::before { content: ""; position: absolute; inset: 4px; border-radius: 50%; border: 2px solid #fff; animation: pulse 2s ease-out infinite; }
 .point-look:hover span, .point-look.actif span { transform: scale(1.25); background: var(--accent); box-shadow: 0 0 0 3px #fff, 0 4px 10px rgba(0,0,0,.25); }
 @keyframes pulse { from { transform: scale(0.7); opacity: 1; } to { transform: scale(1.7); opacity: 0; } }
-.bulle-produit { position: absolute; left: 1rem; right: 1rem; bottom: 5.2rem; z-index: 3; display: grid; grid-template-columns: 84px 1fr; gap: 0.9rem; align-items: center; background: var(--creme); border-radius: 18px; padding: 0.8rem; box-shadow: 0 18px 40px -18px rgba(58,45,37,.45); animation: monte .35s cubic-bezier(.2,.7,.2,1) both; }
-.bulle-produit img { width: 84px; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 12px; }
-.bulle-produit .note { font-size: 0.8rem; line-height: 1.35; margin: 0.15rem 0; }
-.bulle-nom { font-family: var(--titre); font-size: 1.1rem; padding-right: 1.6rem; }
-.bulle-prix { font-weight: 500; margin-bottom: 0.2rem; }
-.bulle-fermer { position: absolute; top: 0.4rem; right: 0.5rem; border: none; background: none; font-size: 1.4rem; cursor: pointer; color: var(--gris); line-height: 1; }
+/* Étiquette produit façon Instagram, à la hauteur du point touché */
+.etiquette-produit { position: absolute; z-index: 3; display: inline-flex; align-items: center; gap: 0.45rem; max-width: min(78%, 260px); padding: 0.45rem 0.6rem 0.45rem 0.8rem; border-radius: 10px; background: rgba(38, 30, 25, .78); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); color: #fff; font-size: 0.8rem; line-height: 1.2; text-decoration: none; white-space: nowrap; box-shadow: 0 6px 18px -8px rgba(0,0,0,.5); animation: etiquette .22s ease-out both; transition: background .2s; }
+.etiquette-produit:hover { background: rgba(38, 30, 25, .92); color: #fff; }
+.etiquette-produit::before { content: ""; position: absolute; width: 0; height: 0; border: 6px solid transparent; }
+.etiquette-produit.dessous { margin-top: 20px; }
+.etiquette-produit.dessous::before { bottom: 100%; border-bottom-color: rgba(38, 30, 25, .78); }
+.etiquette-produit.dessus { margin-top: -20px; }
+.etiquette-produit.dessus::before { top: 100%; border-top-color: rgba(38, 30, 25, .78); }
+.etiquette-produit.centre { --tx: -50%; }
+.etiquette-produit.centre::before { left: calc(50% - 6px); }
+.etiquette-produit.gauche { --tx: -22px; }
+.etiquette-produit.gauche::before { left: 16px; }
+.etiquette-produit.droite { --tx: calc(-100% + 22px); }
+.etiquette-produit.droite::before { right: 16px; }
+.etiquette-produit.dessous { transform: translate(var(--tx), 0); }
+.etiquette-produit.dessus { transform: translate(var(--tx), -100%); }
+.etiquette-nom { overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
+.etiquette-prix { opacity: .75; flex-shrink: 0; }
+.etiquette-fleche { font-size: 1.1rem; line-height: 1; flex-shrink: 0; margin-left: 0.1rem; }
+@keyframes etiquette { from { opacity: 0; } to { opacity: 1; } }
 .looks-hasard { position: relative; z-index: 2; }
 .looks-panneau { display: flex; flex-direction: column; gap: 0.8rem; }
 .slot { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 0.4rem; background: var(--creme); border: 1.5px solid var(--sable); border-radius: 18px; padding: 0.5rem; transition: border-color .2s; }
@@ -426,7 +440,6 @@ a:hover .logo-marque::after { animation: couture 1.2s linear infinite; }
   .looks-grille { grid-template-columns: 1fr; gap: 1.2rem; }
   .looks-scene { padding: 1.2rem 1rem 1rem; border-radius: 22px; }
   .looks-mannequin { max-width: 260px; }
-  .bulle-produit { left: 0.6rem; right: 0.6rem; bottom: 4.6rem; }
   .bouton-look-flottant { right: 0.9rem; bottom: 0.9rem; padding: 0.7rem 1rem; font-size: 0.85rem; }
   .pied { padding-bottom: 5rem; }
 }
@@ -436,7 +449,6 @@ a:hover .logo-marque::after { animation: couture 1.2s linear infinite; }
 .photo-look { display: flex; flex-direction: column; gap: 0.8rem; }
 .photo-look-cadre { position: relative; border-radius: 22px; overflow: hidden; background: var(--doux); }
 .photo-look-cadre > img { width: 100%; display: block; aspect-ratio: 825 / 1024; object-fit: cover; }
-.photo-look .bulle-produit { bottom: 1rem; }
 .photo-look-indice { position: absolute; left: 1rem; top: 1rem; background: rgba(238,229,220,.92); padding: 0.35rem 0.8rem; border-radius: 999px; font-size: 0.78rem; color: var(--encre); pointer-events: none; }
 .photo-look figcaption { display: flex; flex-direction: column; gap: 0.2rem; }
 .photo-look figcaption strong { font-family: var(--titre); font-weight: 500; font-size: 1.3rem; }
@@ -470,7 +482,6 @@ a:hover .logo-marque::after { animation: couture 1.2s linear infinite; }
 .ep-calque { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .ep-haut { animation: apparait .45s ease both; }
 @keyframes apparait { from { opacity: 0; } to { opacity: 1; } }
-.ep-photo .bulle-produit { bottom: 1rem; }
 .ep-choix { display: flex; flex-direction: column; gap: 1.1rem; }
 .ep-liste { display: flex; flex-direction: column; gap: 0.5rem; }
 .ep-vignettes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.6rem; }
@@ -539,7 +550,7 @@ h1, h2, h3, .logo { font-weight: 700; letter-spacing: 0; }
 
 /* Cartes produit et photos : légendes crème, prix en Courier */
 .carte-titre { font-family: "DM Sans", system-ui, sans-serif; font-weight: 500; font-size: 0.98rem; }
-.carte-prix, .fiche-prix, .bulle-prix, .panier-total { font-family: var(--titre); color: var(--encre); }
+.carte-prix, .fiche-prix, .panier-total { font-family: var(--titre); color: var(--encre); }
 .univers-titre span { color: var(--or); }
 .histoire-texte h2::after { content: " ✶"; color: var(--or); }
 .histoire figcaption, .legende-manuscrite { font-family: var(--manuscrit); color: var(--accent); font-size: 1.5rem; text-align: center; margin-top: 0.6rem; }
@@ -780,12 +791,12 @@ h1, h2, h3, .accueil-hero-texte h1, .page h1, .qsj-texte h1 { color: var(--rose-
 
 /* Encadrés clairs : on garde le texte brun dessus */
 .essayage-teaser, .valeurs, .fiche-delai, .studio-bloc, .studio-libre-ajoutee, .studio-resultat, .studio-astuce,
-.looks-scene, .bulle-produit, .slot, .looks-achat, .fiche-look:hover, .perso, .looks-onglets, .ep-profils button,
+.looks-scene, .slot, .looks-achat, .fiche-look:hover, .perso, .looks-onglets, .ep-profils button,
 .ep-origine, .badge-inline, .photo-look-cadre, .ep-photo, .atelier-bilan, .atelier-produit, .admin-bloc, .admin-look,
 .admin-nouveau-look, .admin-points li, .bo, .bo-connexion {
   --gris: #5e4c40; --fond: #f4eee6; color: var(--encre);
 }
-:is(.essayage-teaser, .valeurs, .studio-bloc, .bulle-produit, .looks-achat, .perso, .atelier-bilan, .atelier-produit, .admin-bloc, .bo, .bo-connexion) :is(h1, h2, h3) { color: inherit; }
+:is(.essayage-teaser, .valeurs, .studio-bloc, .looks-achat, .perso, .atelier-bilan, .atelier-produit, .admin-bloc, .bo, .bo-connexion) :is(h1, h2, h3) { color: inherit; }
 :is(.essayage-teaser, .valeurs, .studio-bloc, .perso) .surtitre { color: var(--accent); }
 :is(.essayage-teaser, .valeurs, .studio-bloc, .perso) .bouton-clair { color: var(--encre); border-color: var(--encre); }
 .bo, .bo-connexion { background: #f6f4f1; color: #1f1b18; }

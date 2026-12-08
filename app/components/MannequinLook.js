@@ -1,6 +1,7 @@
 "use client";
 
 import { nuance } from "@/lib/looks";
+import EtiquetteProduit from "./EtiquetteProduit";
 
 const BASIQUE = "#f7f2ea";
 
@@ -191,6 +192,9 @@ export default function MannequinLook({ look, actif, onPoint, apparence = APPARE
           onClick={() => onPoint(actif === pt.slot ? null : pt.slot)} aria-label={`Voir ${pt.p.nomComplet}`}>
           <span />
         </button>
+      ))}
+      {points.filter((pt) => pt.slot === actif).map((pt) => (
+        <EtiquetteProduit key={pt.slot} produit={pt.p} x={(pt.x / 300) * 100} y={(pt.y / 500) * 100} />
       ))}
     </div>
   );

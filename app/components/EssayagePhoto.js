@@ -1,8 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
-import { prix } from "@/lib/produits";
+import EtiquetteProduit from "./EtiquetteProduit";
 
 // Essayage sur photo : on superpose la moitié haute d'une photo (le haut choisi)
 // sur la moitié basse d'une autre (le bas choisi), avec un fondu à la ceinture.
@@ -25,7 +24,7 @@ export default function EssayagePhoto({ profils, produits }) {
     poseHaut && { zone: "haut", x: 50, y: Math.max(8, c - 14), pose: poseHaut },
     poseBas && { zone: "bas", x: 50, y: Math.min(92, c + 20), pose: poseBas },
   ].filter(Boolean);
-  const choisi = points.find((pt) => pt.zone === actif)?.pose.p;
+  const choisi = points.find((pt) => pt.zone === actif);
 
   function changerProfil(id) {
     const suivant = profils.find((p) => p.id === id);
@@ -73,17 +72,7 @@ export default function EssayagePhoto({ profils, produits }) {
               style={{ left: `${pt.x}%`, top: `${pt.y}%` }} onClick={() => setActif(actif === pt.zone ? null : pt.zone)}
               aria-label={`Voir ${pt.pose.p.nomComplet}`}><span /></button>
           ))}
-          {choisi && (
-            <div className="bulle-produit" role="dialog" aria-label={choisi.nomComplet}>
-              <button className="bulle-fermer" onClick={() => setActif(null)} aria-label="Fermer">×</button>
-              <img src={choisi.images[0]} alt="" />
-              <div>
-                <p className="bulle-nom">{choisi.nomComplet}</p>
-                <p className="bulle-prix">{prix(choisi.prix)}</p>
-                <Link href={`/boutique/${choisi.slug}`} className="bouton bouton-plein bouton-petit">Commander</Link>
-              </div>
-            </div>
-          )}
+          {choisi && <EtiquetteProduit produit={choisi.pose.p} x={choisi.x} y={choisi.y} />}
         </div>
 
         <div className="ep-choix">
