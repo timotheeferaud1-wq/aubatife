@@ -4,40 +4,67 @@ import NewsletterForm from "./components/NewsletterForm";
 import { memeModele } from "@/lib/produits";
 import { chargerProduits, chargerLooks } from "@/lib/catalogue";
 import PhotoLook from "./components/PhotoLook";
+import { meta, jsonLd, absolue, URL_SITE, NOM_SITE, SLOGAN, DESCRIPTION_SITE, INSTAGRAM } from "@/lib/site";
 
 export const revalidate = 60;
 
+export const metadata = {
+  ...meta({ chemin: "/", description: DESCRIPTION_SITE }),
+  title: { absolute: `${NOM_SITE} · ${SLOGAN}` },
+};
+
 const UNIVERS = [
-  { titre: "Bloomers", lien: "/boutique?famille=pantalons&type=bloomers", image: "/produits/bloomer-moutarde-solo.jpg" },
-  { titre: "Pantalons velours", lien: "/boutique?famille=pantalons&type=pantalons-velours", image: "/produits/pantalons-trio.jpg" },
-  { titre: "Hauts & accessoires", lien: "/boutique?famille=hauts", image: "/ambiance/tenue-blouse-fuchsia.jpg" },
+  { titre: "Bloomers", lien: "/boutique/bloomers", image: "/produits/bloomer-moutarde-solo.jpg", alt: "Bloomer en velours côtelé moutarde" },
+  { titre: "Pantalons velours", lien: "/boutique/pantalons-velours", image: "/produits/pantalons-trio.jpg", alt: "Trois pantalons baggy en velours côtelé" },
+  { titre: "Hauts & accessoires", lien: "/boutique/hauts", image: "/ambiance/tenue-blouse-fuchsia.jpg", alt: "Blouse à collerette et pantalon fuchsia" },
 ];
+
+const ORGANISATION = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "OnlineStore",
+      "@id": `${URL_SITE}/#boutique`,
+      name: NOM_SITE,
+      alternateName: ["Aubatife", "Ohbatifé", "Ohbatife"],
+      url: URL_SITE,
+      logo: absolue("/icon.svg"),
+      image: absolue("/ambiance/accueil-tenues.jpg"),
+      description: DESCRIPTION_SITE,
+      ...(INSTAGRAM && { sameAs: [INSTAGRAM] }),
+    },
+    { "@type": "WebSite", "@id": `${URL_SITE}/#site`, name: NOM_SITE, alternateName: "Aubatife", url: URL_SITE, inLanguage: "fr-FR", publisher: { "@id": `${URL_SITE}/#boutique` } },
+  ],
+};
 
 export default async function Home() {
   const [produits, looks] = await Promise.all([chargerProduits(), chargerLooks()]);
   const nouveautes = produits.filter((p) => p.nouveau).slice(0, 4);
+  // Seules les pièces de la photo « Shop the look » sont envoyées au navigateur (et pas tout le catalogue).
+  const piecesDuLook = looks[0] ? produits.filter((p) => looks[0].points.some((pt) => pt.slug === p.slug)) : [];
 
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(ORGANISATION)} />
       <section className="accueil-hero">
         <div className="accueil-hero-texte">
           <p className="surtitre">Collection hiver · velours côtelé</p>
           <h1>Des petits habits tout doux, cousus main.</h1>
-          <p>Bloomers bouffants, pantalons à revers et blouses à collerette, pour les 3 mois – 6 ans.</p>
+          <p>Bloomers bouffants, pantalons à revers et blouses à collerette en velours côtelé, cousus main par Aubatifé pour les 3 mois – 6 ans.</p>
           <div className="actions">
             <Link href="/boutique" className="bouton bouton-plein">Découvrir la collection</Link>
             <Link href="/looks" className="bouton bouton-clair">Composer un look</Link>
           </div>
         </div>
         <div className="accueil-hero-images">
-          <img className="hero-img-unique" src="/ambiance/accueil-tenues.jpg" alt="Trois tenues Aubatifé accrochées au mur, avec une guirlande lumineuse" />
+          <img className="hero-img-unique" src="/ambiance/accueil-tenues.jpg" alt="Trois tenues Aubatifé accrochées au mur, avec une guirlande lumineuse" width="1800" height="1350" fetchPriority="high" decoding="async" />
         </div>
       </section>
 
       <section className="bandeau-valeurs">
         <span>Cousu main</span>
         <span>Frais de port inclus</span>
-        <span>Fabriqué à la commande</span>
+        <span>Fabriqué à la commande en 2 à 3 semaines</span>
         <span>Velours 100 % coton</span>
         <span>Revers qui grandissent avec l&apos;enfant</span>
       </section>
@@ -50,7 +77,7 @@ export default async function Home() {
         <div className="univers">
           {UNIVERS.map((u) => (
             <Link key={u.titre} href={u.lien} className="univers-carte anim">
-              <span className="univers-photo"><img src={u.image} alt="" loading="lazy" /></span>
+              <span className="univers-photo"><img src={u.image} alt={u.alt} loading="lazy" /></span>
               <span className="univers-titre">{u.titre} <span aria-hidden="true">→</span></span>
             </Link>
           ))}
@@ -78,7 +105,7 @@ export default async function Home() {
             un foulard vous est offert, jusqu&apos;à fin décembre.
           </p>
           <div className="accueil-look anim">
-            <PhotoLook look={looks[0]} produits={produits} />
+            <PhotoLook look={looks[0]} produits={piecesDuLook} />
           </div>
         </section>
       )}

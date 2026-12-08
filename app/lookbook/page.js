@@ -1,8 +1,9 @@
+import { meta } from "@/lib/site";
 import Link from "next/link";
 import PhotoLook from "../components/PhotoLook";
 import { chargerCatalogue, chargerLooks } from "@/lib/catalogue";
 
-export const metadata = { title: "Lookbook" };
+export const metadata = meta({ titre: "Lookbook · tenues enfant en velours", description: "Les pièces Aubatifé portées : touchez un vêtement sur la photo pour le découvrir et le commander.", chemin: "/lookbook" });
 export const revalidate = 60;
 
 export default async function Lookbook() {

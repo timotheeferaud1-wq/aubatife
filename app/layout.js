@@ -6,12 +6,25 @@ import PiedDePage from "./components/PiedDePage";
 import Animations from "./components/Animations";
 import BoutonLook from "./components/BoutonLook";
 import { chargerCatalogue } from "@/lib/catalogue";
+import { URL_SITE, NOM_SITE, SLOGAN, DESCRIPTION_SITE } from "@/lib/site";
 
 export const revalidate = 60;
 
 export const metadata = {
-  title: { default: "Aubatifé", template: "%s · Aubatifé" },
-  description: "Vêtements pour enfants en velours côtelé, cousus main à la commande.",
+  metadataBase: new URL(URL_SITE),
+  title: { default: `${NOM_SITE} · ${SLOGAN}`, template: `%s · ${NOM_SITE}` },
+  description: DESCRIPTION_SITE,
+  applicationName: NOM_SITE,
+  openGraph: {
+    type: "website",
+    locale: "fr_FR",
+    siteName: NOM_SITE,
+    title: `${NOM_SITE} · ${SLOGAN}`,
+    description: DESCRIPTION_SITE,
+    images: [{ url: "/ambiance/accueil-tenues.jpg", width: 1800, height: 1350, alt: "Tenues Aubatifé en velours côtelé" }],
+  },
+  twitter: { card: "summary_large_image" },
+  robots: { index: true, follow: true, "max-image-preview": "large" },
 };
 
 export const viewport = { width: "device-width", initialScale: 1, themeColor: "#ffffff" };

@@ -36,7 +36,7 @@ ${pieces}
 ${etiquette("Livraison")}
 ${encadre(adresse)}
 ${motCliente("Votre mot pour l'atelier")}
-${bouton("Voir la boutique", "https://ohbatife.fr/boutique")}
+${bouton("Voir la boutique", "https://aubatife.fr/boutique")}
 ${paragraphe(`<span style="font-size:13px;color:${C.gris}">Une question, une envie de changer une taille ? Répondez simplement à ce mail.</span>`)}`,
   { apercu: "Notre équipe vous répond sous 48 heures pour confirmer et convenir du paiement." }
 );
@@ -49,7 +49,7 @@ ${encadre(`<strong>{{ params.nom }}</strong><br><a href="mailto:{{ params.email 
 ${motCliente("Son mot")}
 ${etiquette("Pièces")}
 ${pieces}
-${bouton("Ouvrir le tableau de bord", "https://ohbatife.fr/admin")}
+${bouton("Ouvrir le tableau de bord", "https://aubatife.fr/admin")}
 ${paragraphe(`<span style="font-size:13px;color:${C.gris}">Répondez à ce mail pour écrire directement à la cliente, puis validez ou refusez la demande dans le tableau de bord.</span>`)}`,
   { apercu: "Une nouvelle demande attend votre validation." }
 );
@@ -57,7 +57,7 @@ ${paragraphe(`<span style="font-size:13px;color:${C.gris}">Répondez à ce mail 
 // Code de vérification (première connexion, mot de passe oublié)
 const code = gabarit(
   `${titre("Votre code de vérification")}
-${paragraphe("Bonjour{% if params.prenom %} {{ params.prenom }}{% endif %}, voici le code pour accéder à votre espace client Ohbatifé :")}
+${paragraphe("Bonjour{% if params.prenom %} {{ params.prenom }}{% endif %}, voici le code pour accéder à votre espace client Aubatifé :")}
 <p style="margin:18px 0 18px;text-align:center;font-family:${TITRE};font-weight:700;font-size:38px;letter-spacing:10px;color:${C.accent}">{{ params.code }}</p>
 ${paragraphe("Il est valable 10&nbsp;minutes. Saisissez-le sur la page de connexion, puis choisissez votre mot de passe.")}
 ${paragraphe(`<span style="font-size:13px;color:${C.gris}">Vous n'avez rien demandé ? Ignorez simplement ce mail : personne ne pourra accéder à votre compte sans ce code.</span>`)}`,
