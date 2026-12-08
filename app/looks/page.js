@@ -1,7 +1,8 @@
+import { meta } from "@/lib/site";
 import LookClient from "./LookClient";
 import { chargerCatalogue, chargerProfils } from "@/lib/catalogue";
 
-export const metadata = { title: "Composer un look" };
+export const metadata = meta({ titre: "Composer un look", description: "Habillez notre petit mannequin avec les pièces Aubatifé et trouvez l'association de couleurs qui vous plaît.", chemin: "/looks" });
 export const revalidate = 60;
 
 export default async function Looks({ searchParams }) {

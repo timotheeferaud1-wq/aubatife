@@ -1,6 +1,7 @@
+import { meta } from "@/lib/site";
 import FormulaireContact from "./FormulaireContact";
 
-export const metadata = { title: "Contact" };
+export const metadata = meta({ titre: "Contact", description: "Une question sur une pièce, une commande ou une création sur mesure ? Écrivez à l'atelier Aubatifé.", chemin: "/contact" });
 
 export default function Contact() {
   return (

@@ -937,3 +937,87 @@ h1, h2, h3, .logo { font-weight: 600; letter-spacing: 0.01em; }
 .bo, .bo * { font-family: "DM Sans", system-ui, sans-serif; }
 .bo { font-size: 0.85rem; }
 .banniere-logo .logo-marque { font-size: clamp(2.2rem, 9.5vw, 7rem); }
+.pied .pied-legal { font-size: 0.8rem; opacity: 0.8; gap: 1.2rem; }
+
+/* =====================================================================
+   Lisibilité (déc. 2026) : couleurs du texte, boutons bien visibles, logo plus compact.
+   Palette : kaki #4a4637 (fond) · crème #f4ece0 (texte, boutons) · rose poudré #f1a6bd (accents)
+             · chocolat #3a2d25 (bandes sombres, texte sur fond clair) · framboise #a3305b (sur fond clair)
+   ===================================================================== */
+:root {
+  --texte-clair: #f4ece0;      /* crème chaud : texte courant sur le kaki (plus doux que le blanc pur) */
+  --texte-clair-2: #e3d9c9;    /* texte secondaire sur le kaki (contraste ≈ 6,5:1) */
+  --accent-clair: #f1a6bd;     /* rose poudré : surtitres, lien actif, survols sur fond sombre */
+  --rose-texte: var(--texte-clair);
+  --rose-titre: #ffffff;
+  --rose-vif: var(--accent-clair);
+  --or-clair: var(--accent-clair);
+  --gris: var(--texte-clair-2);
+}
+body { color: var(--texte-clair); }
+.surtitre { color: var(--accent-clair); }
+.offre-ouverture { color: var(--accent-clair); font-weight: 600; }
+
+/* Boutons sur le fond kaki : plein crème, texte chocolat, survol rose */
+.bouton, .bouton-plein {
+  background: var(--texte-clair); border-color: var(--texte-clair); color: var(--encre);
+  box-shadow: 0 6px 18px -10px rgba(0, 0, 0, 0.55);
+}
+.bouton:hover, .bouton-plein:hover { background: var(--accent-clair); border-color: var(--accent-clair); color: var(--encre); }
+.bouton-clair { background: transparent; color: var(--texte-clair); border: 2px solid var(--texte-clair); box-shadow: none; }
+.bouton-clair:hover { background: var(--texte-clair); border-color: var(--texte-clair); color: var(--encre); }
+.bouton:focus-visible, .lien-nav:focus-visible, a:focus-visible, button:focus-visible { outline: 2px solid var(--accent-clair); outline-offset: 3px; }
+
+/* Sur les encadrés clairs (crème) : boutons chocolat, contour chocolat */
+:is(.essayage-teaser, .valeurs, .studio-bloc, .perso, .looks-scene, .looks-achat, .bulle-produit, .merci-carte, .compte-carte) .bouton,
+:is(.essayage-teaser, .valeurs, .studio-bloc, .perso, .looks-scene, .looks-achat, .bulle-produit, .merci-carte, .compte-carte) .bouton-plein {
+  background: var(--encre); border-color: var(--encre); color: var(--texte-clair);
+}
+:is(.essayage-teaser, .valeurs, .studio-bloc, .perso, .looks-scene, .looks-achat, .bulle-produit, .merci-carte, .compte-carte) :is(.bouton, .bouton-plein):hover {
+  background: var(--accent); border-color: var(--accent); color: #fff;
+}
+:is(.essayage-teaser, .valeurs, .studio-bloc, .perso, .looks-scene, .looks-achat) .bouton-clair { background: transparent; color: var(--encre); border-color: var(--encre); }
+:is(.essayage-teaser, .valeurs, .studio-bloc, .perso, .looks-scene, .looks-achat) .bouton-clair:hover { background: var(--encre); color: var(--texte-clair); }
+.essayage-teaser .surtitre, .valeurs .surtitre { color: var(--accent); }
+
+/* Newsletter (bande chocolat) : bouton rose */
+.newsletter-form .bouton { background: var(--accent-clair); border-color: var(--accent-clair); color: var(--encre); }
+.newsletter-form .bouton:hover { background: var(--texte-clair); border-color: var(--texte-clair); color: var(--encre); }
+.newsletter .note { color: var(--texte-clair-2); }
+
+/* Bouton flottant « Une idée de look ? » et badges : clairs pour ressortir sur le kaki */
+.bouton-look-flottant { background: var(--texte-clair); color: var(--encre); font-weight: 600; }
+.bouton-look-flottant:hover { background: var(--accent-clair); color: var(--encre); }
+.badge { background: var(--texte-clair); color: var(--encre); font-weight: 600; }
+
+/* Filtres de la boutique : pastilles lisibles, filtre actif plein */
+.filtres a { border-color: rgba(244, 236, 224, 0.55); color: var(--texte-clair); }
+.filtres a:hover { border-color: var(--texte-clair); }
+.filtres a.actif { background: var(--texte-clair); border-color: var(--texte-clair); color: var(--encre); }
+.filtres a.actif .compte { color: var(--encre); }
+.sous-filtres a.actif { color: var(--accent-clair); border-bottom-color: var(--accent-clair); }
+.lien-souligne { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.lien-souligne:hover { color: var(--accent-clair); }
+
+/* Liens du menu : actif et survol en rose */
+.lien-nav:hover { color: var(--accent-clair); }
+.lien-nav.actif { color: var(--accent-clair); }
+.lien-nav::after { background: var(--accent-clair); }
+
+/* Logo : bande plus basse et nom plus petit (il dominait tout l'écran) */
+.banniere-logo { height: 150px; }
+.banniere-logo .guirlande { height: 150px; }
+.banniere-logo .logo { margin-top: 1.2rem; }
+.banniere-logo .logo-marque { font-size: clamp(2rem, 5.2vw, 4.2rem); letter-spacing: 0.2em; }
+@media (max-width: 900px) {
+  .banniere-logo { height: 104px; }
+  .banniere-logo .guirlande { height: 104px; }
+  .banniere-logo .logo { margin-top: 0.9rem; }
+  .banniere-logo .logo-marque { font-size: clamp(1.9rem, 9vw, 2.6rem); }
+}
+/* Tableau de bord et fenêtres claires : boutons chocolat (le crème y serait invisible) */
+:is(.bo, .bo-connexion, .bo-modale, .bo-tiroir) :is(.bouton, .bouton-plein) { background: #1f1b18; border-color: #1f1b18; color: #fff; box-shadow: none; }
+:is(.bo, .bo-connexion, .bo-modale, .bo-tiroir) :is(.bouton, .bouton-plein):hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+.bouton-danger, :is(.bo, .bo-modale) .bouton-danger { background: #9b2c2c; border-color: #9b2c2c; color: #fff; }
+.bouton-danger:hover { background: #7d2020; border-color: #7d2020; color: #fff; }
+.banniere-logo .logo-marque { text-shadow: 0 2px 10px rgba(30, 28, 20, 0.55); }

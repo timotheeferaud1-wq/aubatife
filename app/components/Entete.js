@@ -114,10 +114,10 @@ export default function Entete({ categories = [] }) {
         <nav className="tiroir-secondaire">
           {familles.map((f, i) => (
             <div key={f.id} className="tiroir-famille" style={{ "--i": i + PRINCIPAUX.length }}>
-              <Link href={`/boutique?famille=${f.id}`} tabIndex={ouvert ? 0 : -1} className="tiroir-famille-nom">{f.nom}</Link>
+              <Link href={`/boutique/${f.id}`} tabIndex={ouvert ? 0 : -1} className="tiroir-famille-nom">{f.nom}</Link>
               <div className="tiroir-types">
                 {typesDe(f.id).map((t) => (
-                  <Link key={t.id} href={`/boutique?famille=${f.id}&type=${t.id}`} tabIndex={ouvert ? 0 : -1}>{t.nom}</Link>
+                  <Link key={t.id} href={`/boutique/${t.id}`} tabIndex={ouvert ? 0 : -1}>{t.nom}</Link>
                 ))}
               </div>
             </div>

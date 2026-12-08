@@ -21,10 +21,11 @@ export default function NewsletterForm() {
   return (
     <>
       <form className="newsletter-form" onSubmit={envoyer}>
-        <input type="email" placeholder="prenom@exemple.fr" value={email} onChange={(e) => setEmail(e.target.value)} />
+        <input type="email" aria-label="Votre adresse e-mail" autoComplete="email" placeholder="prenom@exemple.fr" value={email} onChange={(e) => setEmail(e.target.value)} />
         <button type="submit" className="bouton">S&apos;inscrire</button>
       </form>
       {etat && <p className="message-etat">{etat}</p>}
+      <p className="note">Une lettre par mois au plus, désinscription en un clic. Voir la <a href="/confidentialite" className="lien-souligne">politique de confidentialité</a>.</p>
     </>
   );
 }

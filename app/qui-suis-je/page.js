@@ -1,6 +1,7 @@
+import { meta } from "@/lib/site";
 import Link from "next/link";
 
-export const metadata = { title: "Qui suis-je" };
+export const metadata = meta({ titre: "Qui suis-je · l'atelier Aubatifé", description: "Derrière Aubatifé, une maman de quatre garçons qui coud à la main des vêtements doux et durables pour les tout-petits.", chemin: "/qui-suis-je" });
 
 export default function QuiSuisJe() {
   return (

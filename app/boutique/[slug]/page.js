@@ -1,42 +1,121 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { prix, memeModele, pourCompleter, GUIDE_TAILLES, categorie } from "@/lib/produits";
+import { prix, memeModele, pourCompleter, GUIDE_TAILLES, categorie, familleDe } from "@/lib/produits";
 import { chargerCatalogue, chargerLooks } from "@/lib/catalogue";
+import { meta, absolue, jsonLd, lienCategorie, texteCategorie, NOM_SITE } from "@/lib/site";
 import PhotoLook from "../../components/PhotoLook";
-
-export const revalidate = 60;
-
-async function trouver(params) {
-  const { produits, categories } = await chargerCatalogue();
-  return { produits, categories, p: produits.find((x) => x.slug === params.slug) };
-}
 import Galerie from "./Galerie";
 import AjoutPanier from "../../components/AjoutPanier";
 import CarteProduit from "../../components/CarteProduit";
+import Liste from "../Liste";
+
+export const revalidate = 60;
+
+// Une même adresse /boutique/… sert les catégories (/boutique/bloomers) et les produits (/boutique/bouffant-olive).
+async function trouver(params) {
+  const { produits, categories } = await chargerCatalogue();
+  return { produits, categories, p: produits.find((x) => x.slug === params.slug), cat: categorie(categories, params.slug) };
+}
 
 export async function generateStaticParams() {
-  return (await chargerCatalogue()).produits.map((p) => ({ slug: p.slug }));
+  const { produits, categories } = await chargerCatalogue();
+  return [...categories.map((c) => ({ slug: c.id })), ...produits.map((p) => ({ slug: p.slug }))];
 }
+
+const enStock = (p) => Object.values(p.stock || {}).some((n) => n > 0);
 
 export async function generateMetadata({ params }) {
-  const { p } = await trouver(await params);
-  return p ? { title: p.nomComplet, description: p.accroche } : { title: "Produit" };
+  const { p, cat } = await trouver(await params);
+  if (cat) {
+    return meta({
+      titre: `${cat.nom} enfant en velours côtelé, cousus main`,
+      description: texteCategorie(cat) || `${cat.nom} pour enfants de 3 mois à 6 ans, cousus main à la commande par ${NOM_SITE}.`,
+      chemin: lienCategorie(cat.id),
+    });
+  }
+  if (!p) return { title: "Produit", robots: { index: false } };
+  const tailles = p.tailles.length > 1 ? ` Du ${p.tailles[0]} au ${p.tailles[p.tailles.length - 1]}.` : "";
+  return meta({
+    titre: `${p.nomComplet} · ${prix(p.prix)}`,
+    description: `${p.accroche}${tailles} Cousu main à la commande, frais de port inclus.`.slice(0, 300),
+    chemin: `/boutique/${p.slug}`,
+    image: p.images[0],
+  });
 }
 
-export default async function FicheProduit({ params }) {
-  const { produits, categories, p } = await trouver(await params);
+function donneesProduit(p, fil) {
+  const url = absolue(`/boutique/${p.slug}`);
+  return [
+    {
+      "@context": "https://schema.org",
+      "@type": "Product",
+      name: p.nomComplet,
+      description: p.description || p.accroche,
+      image: p.images.map((i) => absolue(i)),
+      sku: p.slug,
+      color: p.couleurLabel,
+      material: p.matiere || undefined,
+      brand: { "@type": "Brand", name: NOM_SITE },
+      audience: { "@type": "PeopleAudience", suggestedMinAge: 0, suggestedMaxAge: 6 },
+      url,
+      offers: {
+        "@type": "Offer",
+        url,
+        price: Number(p.prix).toFixed(2),
+        priceCurrency: "EUR",
+        itemCondition: "https://schema.org/NewCondition",
+        availability: "https://schema.org/InStock",
+        seller: { "@type": "Organization", name: NOM_SITE },
+        shippingDetails: {
+          "@type": "OfferShippingDetails",
+          shippingRate: { "@type": "MonetaryAmount", value: 0, currency: "EUR" },
+          shippingDestination: { "@type": "DefinedRegion", addressCountry: "FR" },
+          deliveryTime: {
+            "@type": "ShippingDeliveryTime",
+            handlingTime: { "@type": "QuantitativeValue", minValue: enStock(p) ? 1 : 14, maxValue: enStock(p) ? 2 : 21, unitCode: "DAY" },
+            transitTime: { "@type": "QuantitativeValue", minValue: 2, maxValue: 4, unitCode: "DAY" },
+          },
+        },
+        hasMerchantReturnPolicy: {
+          "@type": "MerchantReturnPolicy",
+          applicableCountry: "FR",
+          returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
+          merchantReturnDays: 14,
+          returnMethod: "https://schema.org/ReturnByMail",
+        },
+      },
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: fil.map((f, i) => ({ "@type": "ListItem", position: i + 1, name: f.nom, item: absolue(f.chemin) })),
+    },
+  ];
+}
+
+export default async function FicheProduit({ params, searchParams }) {
+  const { slug } = await params;
+  const { produits, categories, p, cat } = await trouver({ slug });
+  if (cat) {
+    const { couleur = "", tri = "vedette" } = (await searchParams) || {};
+    const famille = cat.parent ? familleDe(categories, cat.id) : cat.id;
+    return <Liste produits={produits} categories={categories} famille={famille} type={cat.parent ? cat.id : ""} couleur={couleur} tri={tri} />;
+  }
   if (!p) notFound();
   const variantes = memeModele(produits, p);
   const vuDans = (await chargerLooks()).filter((l) => l.points.some((pt) => pt.slug === p.slug));
   const fam = categorie(categories, p.famille);
   const typ = categorie(categories, p.categorie);
+  const fil = [{ nom: "Boutique", chemin: "/boutique" }];
+  if (fam) fil.push({ nom: fam.nom, chemin: lienCategorie(fam.id) });
+  if (typ && typ.id !== fam?.id) fil.push({ nom: typ.nom, chemin: lienCategorie(typ.id) });
+  fil.push({ nom: p.nomComplet, chemin: `/boutique/${p.slug}` });
 
   return (
     <main className="page">
-      <nav className="fil">
-        <Link href="/boutique">Boutique</Link>
-        {fam && <> / <Link href={`/boutique?famille=${fam.id}`}>{fam.nom}</Link></>}
-        {typ && typ.id !== fam?.id && <> / <Link href={`/boutique?famille=${fam?.id}&type=${typ.id}`}>{typ.nom}</Link></>}
+      {donneesProduit(p, fil).map((d, i) => <script key={i} type="application/ld+json" dangerouslySetInnerHTML={jsonLd(d)} />)}
+      <nav className="fil" aria-label="Fil d'Ariane">
+        {fil.slice(0, -1).map((f, i) => <span key={f.chemin}>{i > 0 && " / "}<Link href={f.chemin}>{f.nom}</Link></span>)}
         {" / "}<span>{p.nomComplet}</span>
       </nav>
 
@@ -45,7 +124,7 @@ export default async function FicheProduit({ params }) {
 
         <div className="fiche-texte">
           {p.nouveau && <span className="badge badge-inline">Nouveau</span>}
-          <h1>{p.nom}</h1>
+          <h1>{p.nomComplet}</h1>
           <p className="fiche-prix">{prix(p.prix)}</p>
           <p className="fiche-accroche">{p.accroche}</p>
 
