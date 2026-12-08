@@ -71,8 +71,9 @@ export default function Entete({ categories = [] }) {
 
   return (
     <>
-      <div className="annonce">Nouvelle collection velours · Cousu main, à la commande</div>
+      <div className="annonce">Un foulard offert pour 2 pièces achetées, jusqu&apos;au 31 décembre · Livraison offerte</div>
       <header className={`entete ${defile ? "defile" : ""}`}>
+        <Guirlande />
         <button className={`burger ${ouvert ? "ouvert" : ""}`} onClick={() => setOuvert(!ouvert)} aria-label={ouvert ? "Fermer le menu" : "Ouvrir le menu"} aria-expanded={ouvert}>
           <span /><span /><span />
         </button>
@@ -83,7 +84,7 @@ export default function Entete({ categories = [] }) {
           ))}
         </nav>
 
-        <span className="entete-centre" aria-hidden="true" />
+        <Link href="/" className="logo" aria-label="Aubatifé, accueil"><Logo /></Link>
 
         <nav className="nav-droite">
           <Link href="/recherche" className="icone-bouton" aria-label="Rechercher"><Icone d={LOUPE} /></Link>
@@ -91,11 +92,6 @@ export default function Entete({ categories = [] }) {
           {panier}
         </nav>
       </header>
-
-      <div className="banniere-logo">
-        <Guirlande />
-        <Link href="/" className="logo" aria-label="Aubatifé, accueil"><Logo /></Link>
-      </div>
 
       <div className={`voile ${ouvert ? "visible" : ""}`} onClick={() => setOuvert(false)} aria-hidden="true" />
       <aside className={`tiroir ${ouvert ? "ouvert" : ""}`} aria-hidden={!ouvert}>

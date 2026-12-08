@@ -14,7 +14,7 @@ export const metadata = {
   description: "Vêtements pour enfants en velours côtelé, cousus main à la commande.",
 };
 
-export const viewport = { width: "device-width", initialScale: 1, themeColor: "#ffffff" };
+export const viewport = { width: "device-width", initialScale: 1, themeColor: "#4a4637" };
 
 export default async function RootLayout({ children }) {
   const { categories } = await chargerCatalogue();

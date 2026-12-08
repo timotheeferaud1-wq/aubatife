@@ -23,7 +23,7 @@ export default async function Home() {
         <div className="accueil-hero-texte">
           <p className="surtitre">Collection hiver · velours côtelé</p>
           <h1>Des petits habits tout doux, cousus main.</h1>
-          <p>Bloomers bouffants, pantalons à revers et blouses à collerette, pour les 3 mois – 6 ans.</p>
+          <p>Bloomers et pantalons baggy en velours côtelé, blouses à collerette, du 3 mois au 6 ans. Dès 33 €, livraison offerte.</p>
           <div className="actions">
             <Link href="/boutique" className="bouton bouton-plein">Découvrir la collection</Link>
             <Link href="/looks" className="bouton bouton-clair">Composer un look</Link>
@@ -44,6 +44,16 @@ export default async function Home() {
 
       <section className="section">
         <div className="section-entete anim">
+          <h2>Nouveautés de l&apos;atelier</h2>
+          <Link href="/boutique?tri=nouveautes" className="lien-souligne">Voir les nouveautés →</Link>
+        </div>
+        <div className="grille">
+          {nouveautes.map((p) => <CarteProduit key={p.slug} p={p} couleurs={memeModele(produits, p)} />)}
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="section-entete anim">
           <h2>Les univers</h2>
           <Link href="/boutique" className="lien-souligne">Tout voir →</Link>
         </div>
@@ -54,16 +64,6 @@ export default async function Home() {
               <span className="univers-titre">{u.titre} <span aria-hidden="true">→</span></span>
             </Link>
           ))}
-        </div>
-      </section>
-
-      <section className="section">
-        <div className="section-entete anim">
-          <h2>Nouveautés de l&apos;atelier</h2>
-          <Link href="/boutique?tri=nouveautes" className="lien-souligne">Voir les nouveautés →</Link>
-        </div>
-        <div className="grille">
-          {nouveautes.map((p) => <CarteProduit key={p.slug} p={p} couleurs={memeModele(produits, p)} />)}
         </div>
       </section>
 
@@ -102,7 +102,7 @@ export default async function Home() {
           <p className="surtitre">Vous hésitez ?</p>
           <h2>On compose le look pour vous</h2>
           <p>Habillez notre petit mannequin, changez les couleurs, ou laissez-nous proposer une association qui va bien ensemble.</p>
-          <Link href="/looks" className="bouton bouton-plein">✨ Composer un look</Link>
+          <Link href="/looks" className="bouton bouton-plein">Composer un look</Link>
         </div>
       </section>
 
