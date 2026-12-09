@@ -13,7 +13,7 @@ export async function POST(req) {
   const db = supabaseAdmin();
   let { data: client } = await db.from("clients").select("id, prenom, actif, mot_de_passe_hash").eq("email", email).maybeSingle();
   if (client && !client.actif) {
-    return NextResponse.json({ erreur: "Ce compte a été désactivé. Écris-nous à contact@ohbatife.fr pour le réactiver." }, { status: 403 });
+    return NextResponse.json({ erreur: "Ce compte a été désactivé. Écris-nous à contact@aubatife.fr pour le réactiver." }, { status: 403 });
   }
   if (client?.mot_de_passe_hash && !oubli) return NextResponse.json({ etape: "mot_de_passe" });
 

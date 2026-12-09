@@ -50,7 +50,7 @@ export default function QuiSuisJe() {
         </div>
         <div>
           <h2>À la commande</h2>
-          <p>Je fabrique quand vous commandez : moins de stock, moins de gaspillage.</p>
+          <p>Je fabrique quand tu commandes : moins de stock, moins de gaspillage.</p>
         </div>
       </section>
 

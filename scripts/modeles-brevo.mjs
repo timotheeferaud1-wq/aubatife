@@ -30,17 +30,17 @@ const adresse = `<strong>{{ params.nom }}</strong><br><span style="white-space:p
 const motCliente = (libelle) => `{% if params.message %}${etiquette(libelle)}${encadre(`<span style="white-space:pre-line">{{ params.message }}</span>`)}{% endif %}`;
 
 const recap = gabarit(
-  `${manuscrit(`Merci {{ params.prenom | default:"à vous" }} !`)}
-${titre("Récapitulatif de votre demande de commande n° {{ params.numero }}")}
-${paragraphe("Votre demande de commande a bien été envoyée à l'atelier. Rien n'a été débité : notre équipe vous répondra sous 48&nbsp;heures pour confirmer les détails et convenir ensemble du paiement. La couture commence dès que tout est validé.")}
-${etiquette("Vos pièces")}
+  `${manuscrit(`Merci {{ params.prenom | default:"à toi" }} !`)}
+${titre("Récapitulatif de ta demande de commande n° {{ params.numero }}")}
+${paragraphe("Ta demande de commande a bien été envoyée à l'atelier. Rien n'a été débité : notre équipe te répondra sous 48&nbsp;heures pour confirmer les détails et convenir ensemble du paiement. La couture commence dès que tout est validé.")}
+${etiquette("Tes pièces")}
 ${pieces}
 ${etiquette("Livraison")}
 ${encadre(adresse)}
-${motCliente("Votre mot pour l'atelier")}
+${motCliente("Ton mot pour l'atelier")}
 ${bouton("Voir la boutique", `${SITE}/boutique`)}
-${paragraphe(`<span style="font-size:13px;color:${C.gris}">Une question, une envie de changer une taille ? Répondez simplement à ce mail.</span>`)}`,
-  { apercu: "Notre équipe vous répond sous 48 heures pour confirmer et convenir du paiement." }
+${paragraphe(`<span style="font-size:13px;color:${C.gris}">Une question, une envie de changer une taille ? Réponds simplement à ce mail.</span>`)}`,
+  { apercu: "Notre équipe te répond sous 48 heures pour confirmer et convenir du paiement." }
 );
 
 const alerte = gabarit(
@@ -52,45 +52,45 @@ ${motCliente("Son mot")}
 ${etiquette("Pièces")}
 ${pieces}
 ${bouton("Ouvrir le tableau de bord", `${SITE}/admin`)}
-${paragraphe(`<span style="font-size:13px;color:${C.gris}">Répondez à ce mail pour écrire directement à la cliente, puis validez ou refusez la demande dans le tableau de bord.</span>`)}`,
-  { apercu: "Une nouvelle demande attend votre validation." }
+${paragraphe(`<span style="font-size:13px;color:${C.gris}">Réponds à ce mail pour écrire directement à la cliente, puis valide ou refuse la demande dans le tableau de bord.</span>`)}`,
+  { apercu: "Une nouvelle demande attend ta validation." }
 );
 
 // Code de vérification (première connexion, mot de passe oublié)
 const code = gabarit(
-  `${titre("Votre code de vérification")}
-${paragraphe("Bonjour{% if params.prenom %} {{ params.prenom }}{% endif %}, voici le code pour accéder à votre espace client Aubatifé :")}
+  `${titre("Ton code de vérification")}
+${paragraphe("Bonjour{% if params.prenom %} {{ params.prenom }}{% endif %}, voici le code pour accéder à ton espace client Aubatifé :")}
 <p style="margin:18px 0 18px;text-align:center;font-family:${TITRE};font-weight:700;font-size:38px;letter-spacing:10px;color:${C.accent}">{{ params.code }}</p>
-${paragraphe("Il est valable 10&nbsp;minutes. Saisissez-le sur la page de connexion, puis choisissez votre mot de passe.")}
-${paragraphe(`<span style="font-size:13px;color:${C.gris}">Vous n'avez rien demandé ? Ignorez simplement ce mail : personne ne pourra accéder à votre compte sans ce code.</span>`)}`,
-  { apercu: "Votre code est valable 10 minutes." }
+${paragraphe("Il est valable 10&nbsp;minutes. Saisis-le sur la page de connexion, puis choisis ton mot de passe.")}
+${paragraphe(`<span style="font-size:13px;color:${C.gris}">Tu n'as rien demandé ? Ignore simplement ce mail : personne ne pourra accéder à ton compte sans ce code.</span>`)}`,
+  { apercu: "Ton code est valable 10 minutes." }
 );
 
 // Colis en route, avec le numéro de suivi
 const expedition = gabarit(
   `${manuscrit("C'est parti !")}
-${titre("Votre commande n° {{ params.numero }} est en route")}
-${paragraphe("Bonjour {{ params.prenom | default:\"\" }}, vos pièces cousues main viennent d'être confiées à {{ params.transporteur }}.{% if params.date_livraison %} Livraison prévue autour du <strong>{{ params.date_livraison }}</strong>.{% endif %}")}
+${titre("Ta commande n° {{ params.numero }} est en route")}
+${paragraphe("Bonjour {{ params.prenom | default:\"\" }}, tes pièces cousues main viennent d'être confiées à {{ params.transporteur }}.{% if params.date_livraison %} Livraison prévue autour du <strong>{{ params.date_livraison }}</strong>.{% endif %}")}
 ${etiquette("Numéro de suivi")}
 ${encadre(`<span style="font-family:${TITRE};font-size:18px;font-weight:700;letter-spacing:1px">{{ params.numero_suivi }}</span>`)}
 {% if params.lien_suivi %}${bouton("Suivre mon colis", "{{ params.lien_suivi }}")}{% endif %}
-${etiquette("Dans votre colis")}
+${etiquette("Dans ton colis")}
 ${pieces}
 ${etiquette("Livraison")}
 ${encadre(adresse)}
-${paragraphe(`<span style="font-size:13px;color:${C.gris}">Une question sur votre livraison ? Répondez simplement à ce mail.</span>`)}`,
-  { apercu: "Votre colis a été remis au transporteur : voici votre numéro de suivi." }
+${paragraphe(`<span style="font-size:13px;color:${C.gris}">Une question sur ta livraison ? Réponds simplement à ce mail.</span>`)}`,
+  { apercu: "Ton colis a été remis au transporteur : voici ton numéro de suivi." }
 );
 
 // Bienvenue dans la lettre de l'atelier (envoyé à l'abonnement : pied de page, inscription, espace client)
 const bienvenue = gabarit(
   `${manuscrit("Bienvenue{% if params.prenom %} {{ params.prenom }}{% endif %} !")}
-${titre("Vous êtes inscrit·e à la lettre de l'atelier")}
-${paragraphe("Merci de suivre Aubatifé. Une fois par mois, vous recevrez des nouvelles de l'atelier, où chaque pièce est cousue main, à la commande, pour les enfants de 3&nbsp;mois à 6&nbsp;ans.")}
-${etiquette("Ce qui vous attend")}
+${titre("Tu es inscrit·e à la lettre de l'atelier")}
+${paragraphe("Merci de suivre Aubatifé. Une fois par mois, tu recevras des nouvelles de l'atelier, où chaque pièce est cousue main, à la commande, pour les enfants de 3&nbsp;mois à 6&nbsp;ans.")}
+${etiquette("Ce qui t'attend")}
 ${encadre(`<span style="color:${C.accent}">✶</span>&nbsp; Les nouvelles couleurs et collections, avant tout le monde<br><span style="color:${C.accent}">✶</span>&nbsp; Les ventes privées réservées aux abonné·es<br><span style="color:${C.accent}">✶</span>&nbsp; Les coulisses de l'atelier : tissus, croquis, essayages`)}
 ${bouton("Découvrir la boutique", `${SITE}/boutique`)}
-${paragraphe(`<span style="font-size:13px;color:${C.gris}">Vous recevez ce mail car votre adresse a été inscrite sur aubatife.fr. Ce n'était pas vous, ou vous changez d'avis ? Répondez simplement «&nbsp;stop&nbsp;» à ce mail : vous ne recevrez plus rien. Chaque lettre contiendra aussi un lien de désinscription.</span>`)}`,
+${paragraphe(`<span style="font-size:13px;color:${C.gris}">Tu reçois ce mail car ton adresse a été inscrite sur aubatife.fr. Ce n'était pas toi, ou tu changes d'avis ? Réponds simplement «&nbsp;stop&nbsp;» à ce mail : tu ne recevras plus rien. Chaque lettre contiendra aussi un lien de désinscription.</span>`)}`,
   { apercu: "Les nouvelles couleurs, les ventes privées et les coulisses, une fois par mois." }
 );
 

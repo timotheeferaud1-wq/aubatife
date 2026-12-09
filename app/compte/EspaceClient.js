@@ -5,10 +5,10 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 
 const STATUTS = {
-  nouvelle: ["Demande reçue", "L'atelier vous recontacte sous 48 heures."],
-  payee: ["En cours de couture", "Votre commande est validée et en cours de réalisation."],
-  expediee: ["En route", "Votre colis a été remis au transporteur."],
-  livree: ["Livrée", "Votre commande est arrivée. Merci !"],
+  nouvelle: ["Demande reçue", "L'atelier te recontacte sous 48 heures."],
+  payee: ["En cours de couture", "Ta commande est validée et en cours de réalisation."],
+  expediee: ["En route", "Ton colis a été remis au transporteur."],
+  livree: ["Livrée", "Ta commande est arrivée. Merci !"],
   annulee: ["Non retenue", "Cette demande n'a pas pu aboutir."],
 };
 const euros = (n) => Number(n).toLocaleString("fr-FR", { style: "currency", currency: "EUR" });

@@ -75,7 +75,7 @@ export default async function Home() {
           </div>
           <p className="offre-ouverture anim">
             À l&apos;occasion de l&apos;ouverture de la boutique Aubatifé, pour 2 produits achetés,
-            un foulard vous est offert, jusqu&apos;à fin décembre.
+            un foulard t&apos;est offert, jusqu&apos;à fin décembre.
           </p>
           <div className="accueil-look anim">
             <PhotoLook look={looks[0]} produits={produits} />
@@ -99,9 +99,9 @@ export default async function Home() {
 
       <section className="essayage-teaser anim">
         <div>
-          <p className="surtitre">Vous hésitez ?</p>
-          <h2>On compose le look pour vous</h2>
-          <p>Habillez notre petit mannequin, changez les couleurs, ou laissez-nous proposer une association qui va bien ensemble.</p>
+          <p className="surtitre">Tu hésites ?</p>
+          <h2>On compose le look avec toi</h2>
+          <p>Habille notre petit mannequin, change les couleurs, ou laisse-nous proposer une association qui va bien ensemble.</p>
           <Link href="/looks" className="bouton bouton-plein">Composer un look</Link>
         </div>
       </section>

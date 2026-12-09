@@ -4,7 +4,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=DM+Sans:wght@400;500&family=Parisienne&display=swap" rel="stylesheet">
 </head>
 <body style="margin:0;padding:0;background:#4a4637">
-<span style="display:none;max-height:0;overflow:hidden;opacity:0">Votre colis a été remis au transporteur : voici votre numéro de suivi.</span>
+<span style="display:none;max-height:0;overflow:hidden;opacity:0">Ton colis a été remis au transporteur : voici ton numéro de suivi.</span>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#4a4637;background-image:url('https://www.aubatife.fr/email/etoiles.png');background-size:300px 300px">
 <tr><td align="center" style="padding:32px 14px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:580px">
@@ -14,13 +14,13 @@
 <div style="width:150px;margin:8px auto 0;border-top:2px dashed #9b7a2b;line-height:0;font-size:0">&nbsp;</div>
 </td></tr>
 <tr><td style="background:#eee5dc;padding:24px 34px 30px;border-radius:0 0 14px 14px"><p style="margin:0;font-family:'Parisienne','Brush Script MT',cursive;font-size:34px;line-height:1.1;color:#a3305b">C'est parti !</p>
-<h1 style="margin:0 0 6px;font-family:'Courier Prime','Courier New',Courier,monospace;font-weight:700;font-size:24px;line-height:1.25;color:#3a2d25">Votre commande n° {{ params.numero }} est en route</h1>
-<p style="margin:0 0 14px;font-family:'DM Sans',Helvetica,Arial,sans-serif;font-size:15px;line-height:1.6;color:#3a2d25">Bonjour {{ params.prenom | default:"" }}, vos pièces cousues main viennent d'être confiées à {{ params.transporteur }}.{% if params.date_livraison %} Livraison prévue autour du <strong>{{ params.date_livraison }}</strong>.{% endif %}</p>
+<h1 style="margin:0 0 6px;font-family:'Courier Prime','Courier New',Courier,monospace;font-weight:700;font-size:24px;line-height:1.25;color:#3a2d25">Ta commande n° {{ params.numero }} est en route</h1>
+<p style="margin:0 0 14px;font-family:'DM Sans',Helvetica,Arial,sans-serif;font-size:15px;line-height:1.6;color:#3a2d25">Bonjour {{ params.prenom | default:"" }}, tes pièces cousues main viennent d'être confiées à {{ params.transporteur }}.{% if params.date_livraison %} Livraison prévue autour du <strong>{{ params.date_livraison }}</strong>.{% endif %}</p>
 <p style="margin:22px 0 8px;font-family:'Courier Prime','Courier New',Courier,monospace;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#9b7a2b">✶ Numéro de suivi</p>
 <div style="margin:16px 0;padding:14px 18px;background:#fffaf5;border-left:3px solid #a3305b;border-radius:6px;font-family:'DM Sans',Helvetica,Arial,sans-serif;font-size:14px;line-height:1.6;color:#3a2d25"><span style="font-family:'Courier Prime','Courier New',Courier,monospace;font-size:18px;font-weight:700;letter-spacing:1px">{{ params.numero_suivi }}</span></div>
 {% if params.lien_suivi %}<table role="presentation" cellpadding="0" cellspacing="0" style="margin:22px 0 6px"><tr><td style="border-radius:999px;background:#a3305b">
 <a href="{{ params.lien_suivi }}" style="display:inline-block;padding:13px 28px;font-family:'Courier Prime','Courier New',Courier,monospace;font-weight:700;font-size:14px;color:#eee5dc;text-decoration:none;border-radius:999px">Suivre mon colis</a></td></tr></table>{% endif %}
-<p style="margin:22px 0 8px;font-family:'Courier Prime','Courier New',Courier,monospace;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#9b7a2b">✶ Dans votre colis</p>
+<p style="margin:22px 0 8px;font-family:'Courier Prime','Courier New',Courier,monospace;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#9b7a2b">✶ Dans ton colis</p>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse">
 {% for l in params.lignes %}<tr>
 <td width="68" style="padding:10px 0;border-bottom:1px dashed #a89889">{% if l.image %}<img src="{{ l.image }}" width="56" height="56" alt="{{ l.nom }}" style="display:block;width:56px;height:56px;object-fit:cover;border-radius:10px;background:#e7ddd0">{% endif %}</td>
@@ -30,10 +30,10 @@
 <td align="right" style="padding:14px 0 0;font-family:'Courier Prime','Courier New',Courier,monospace;font-size:20px;font-weight:700;color:#a3305b;white-space:nowrap">{{ params.total }}</td></tr></table>
 <p style="margin:22px 0 8px;font-family:'Courier Prime','Courier New',Courier,monospace;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#9b7a2b">✶ Livraison</p>
 <div style="margin:16px 0;padding:14px 18px;background:#fffaf5;border-left:3px solid #a3305b;border-radius:6px;font-family:'DM Sans',Helvetica,Arial,sans-serif;font-size:14px;line-height:1.6;color:#3a2d25"><strong>{{ params.nom }}</strong><br><span style="white-space:pre-line">{{ params.adresse }}</span>{% if params.telephone %}<br>{{ params.telephone }}{% endif %}</div>
-<p style="margin:0 0 14px;font-family:'DM Sans',Helvetica,Arial,sans-serif;font-size:15px;line-height:1.6;color:#3a2d25"><span style="font-size:13px;color:#5e4c40">Une question sur votre livraison ? Répondez simplement à ce mail.</span></p></td></tr>
+<p style="margin:0 0 14px;font-family:'DM Sans',Helvetica,Arial,sans-serif;font-size:15px;line-height:1.6;color:#3a2d25"><span style="font-size:13px;color:#5e4c40">Une question sur ta livraison ? Réponds simplement à ce mail.</span></p></td></tr>
 <tr><td align="center" style="padding:22px 10px 0;font-family:'DM Sans',Helvetica,Arial,sans-serif;font-size:12px;line-height:1.7;color:#f2c9d3">
 <span style="font-family:'Parisienne','Brush Script MT',cursive;font-size:22px;color:#f6b8c9">Fait main, avec amour</span><br>
-<a href="https://www.aubatife.fr/boutique" style="color:#f2c9d3">Boutique</a> · <a href="https://www.aubatife.fr/qui-suis-je" style="color:#f2c9d3">Qui suis-je</a> · <a href="mailto:contact@ohbatife.fr" style="color:#f2c9d3">contact@ohbatife.fr</a><br>
+<a href="https://www.aubatife.fr/boutique" style="color:#f2c9d3">Boutique</a> · <a href="https://www.aubatife.fr/qui-suis-je" style="color:#f2c9d3">Qui suis-je</a> · <a href="mailto:contact@aubatife.fr" style="color:#f2c9d3">contact@aubatife.fr</a><br>
 © 2026 Aubatifé
 </td></tr>
 </table></td></tr></table></body></html>

@@ -66,7 +66,7 @@ export async function PATCH(req) {
     }
   }
 
-  // Mail « votre colis est en route » avec le numéro de suivi
+  // Mail « ton colis est en route » avec le numéro de suivi
   let mail = null;
   if (changeEtape && statut === "expediee" && corps.envoyerMail !== false) {
     const apres = { ...avant, ...maj };

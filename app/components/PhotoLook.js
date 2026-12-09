@@ -25,7 +25,7 @@ export default function PhotoLook({ look, produits, compact = false }) {
           </button>
         ))}
         {choisi && <EtiquetteProduit produit={choisi.p} x={choisi.x} y={choisi.y} />}
-        {!choisi && points.length > 0 && <span className="photo-look-indice">Touchez un point ●</span>}
+        {!choisi && points.length > 0 && <span className="photo-look-indice">Touche un point ●</span>}
       </div>
       {!compact && (
         <figcaption>

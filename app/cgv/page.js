@@ -5,9 +5,9 @@ const ARTICLES = [
   ["Produits", "Les pièces sont fabriquées à la main, souvent à la commande. De légères variations de couleur ou de finition peuvent exister et font le charme de chaque création."],
   ["Prix", "Les prix sont indiqués en euros, toutes taxes comprises. Les frais de livraison en France sont inclus dans le prix : aucun frais de port n'est ajouté au moment de la commande."],
   ["Commande et paiement", "La commande est confirmée après réception du paiement. Un e-mail récapitulatif est envoyé à l'acheteur."],
-  ["Délais de fabrication et de livraison", "Comptez environ deux semaines de fabrication avant l'expédition, puis le délai du transporteur."],
-  ["Droit de rétractation", "Vous disposez de 14 jours après réception pour exercer votre droit de rétractation, sauf pour les pièces personnalisées ou faites sur mesure."],
-  ["Contact", "Pour toute question, utilisez la page contact du site."],
+  ["Délais de fabrication et de livraison", "Compte environ deux semaines de fabrication avant l'expédition, puis le délai du transporteur."],
+  ["Droit de rétractation", "Tu disposes de 14 jours après réception pour exercer ton droit de rétractation, sauf pour les pièces personnalisées ou faites sur mesure."],
+  ["Contact", "Pour toute question, utilise la page contact du site."],
 ];
 
 export default function CGV() {

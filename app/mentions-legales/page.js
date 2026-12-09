@@ -22,8 +22,8 @@ export default function MentionsLegales() {
 
       <section>
         <h2>Données personnelles</h2>
-        <p>Les informations saisies lors d&apos;une commande ou d&apos;une inscription à la lettre de l&apos;atelier servent uniquement à traiter la commande, à vous recontacter et à vous envoyer la lettre si vous l&apos;avez demandée. Elles ne sont ni vendues ni cédées.</p>
-        <p>Vous pouvez demander à consulter, corriger ou supprimer vos données à tout moment par la page contact.</p>
+        <p>Les informations saisies lors d&apos;une commande ou d&apos;une inscription à la lettre de l&apos;atelier servent uniquement à traiter la commande, à te recontacter et à t&apos;envoyer la lettre si tu l&apos;as demandée. Elles ne sont ni vendues ni cédées.</p>
+        <p>Tu peux demander à consulter, corriger ou supprimer tes données à tout moment par la page contact.</p>
       </section>
 
       <section>

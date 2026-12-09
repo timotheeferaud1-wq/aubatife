@@ -723,7 +723,7 @@ function ModaleTransition({ cmd, vers, api, onFait, onAnnuler }) {
               <label className="bo-champ">Livraison prévue<input type="date" value={livraison} onChange={(e) => setLivraison(e.target.value)} /></label>
             </div>
             <label className="bo-coche"><input type="checkbox" checked={envoyerMail} onChange={(e) => setEnvoyerMail(e.target.checked)} />
-              Envoyer à {cmd.email} le mail « Votre commande est en route » avec ce numéro de suivi</label>
+              Envoyer à {cmd.email} le mail « Ta commande est en route » avec ce numéro de suivi</label>
             {!peutValider && <p className="bo-aide">Le numéro de suivi est obligatoire pour passer en livraison.</p>}
           </>
         )}
@@ -804,7 +804,7 @@ function FicheCommande({ c, api, majCommande, demanderTransition, ouvrirClient, 
         <button className="bo-lien-client" onClick={() => ouvrirClient(cleClient(c))}>
           <strong>{c.nom}</strong><span>{nbCommandesClient > 1 ? `${nbCommandesClient} commandes · ` : ""}Voir sa fiche →</span>
         </button>
-        <p><a href={`mailto:${c.email}?subject=${encodeURIComponent(`Votre demande de commande n° ${c.numero}`)}`} className="lien-souligne">{c.email}</a></p>
+        <p><a href={`mailto:${c.email}?subject=${encodeURIComponent(`Ta demande de commande n° ${c.numero}`)}`} className="lien-souligne">{c.email}</a></p>
         {c.telephone && <p><a href={`tel:${c.telephone}`}>{c.telephone}</a></p>}
       </section>
 
@@ -1160,7 +1160,7 @@ function Messages({ messages, api, majMessage }) {
         <Tiroir titre={m.sujet || "Message"} sousTitre={`${m.nom} · ${dateHeure(m.created_at)}`} onFermer={() => setOuvert(null)}>
           <p className="bo-preformate">{m.message}</p>
           <div className="admin-ligne">
-            <a className="bouton bouton-plein bouton-petit" href={`mailto:${m.email}?subject=${encodeURIComponent("Re : " + (m.sujet || "votre message"))}`}>Répondre par e-mail</a>
+            <a className="bouton bouton-plein bouton-petit" href={`mailto:${m.email}?subject=${encodeURIComponent("Re : " + (m.sujet || "ton message"))}`}>Répondre par e-mail</a>
             <button className="bouton bouton-clair bouton-petit" onClick={() => marquer(m, !m.traite)}>{m.traite ? "Marquer non traité" : "Marquer traité"}</button>
           </div>
         </Tiroir>
