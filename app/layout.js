@@ -5,6 +5,7 @@ import Entete from "./components/Entete";
 import PiedDePage from "./components/PiedDePage";
 import Animations from "./components/Animations";
 import BoutonLook from "./components/BoutonLook";
+import Mesure from "./components/Mesure";
 import { chargerCatalogue } from "@/lib/catalogue";
 import { SITE } from "@/lib/site";
 
@@ -37,6 +38,7 @@ export default async function RootLayout({ children }) {
         <PiedDePage />
         <BoutonLook />
         <Animations />
+        <Mesure />
         <Analytics />
         <SpeedInsights />
       </body>

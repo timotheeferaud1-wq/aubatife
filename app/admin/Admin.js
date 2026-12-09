@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import Logo from "../components/Logo";
+import TableauDeBord from "./TableauDeBord";
 
 const ROLES = { packshot: "Photo produit", porte: "Porté", detail: "Détail", ambiance: "Ambiance" };
 const ORDRE_ROLES = Object.keys(ROLES);
@@ -1279,6 +1280,7 @@ function Statistiques({ api, produits, commandes }) {
 /* ---------------- Page ---------------- */
 
 const MENU = [
+  ["tableau", "Tableau de bord", "✶"],
   ["accueil", "Vue d'ensemble", "◧"],
   ["commandes", "Commandes", "▤"],
   ["clients", "Clients", "☺"],
@@ -1289,7 +1291,7 @@ const MENU = [
 ];
 
 function Back({ api, deconnecter }) {
-  const [section, setSection] = useState("accueil");
+  const [section, setSection] = useState("tableau");
   const [donnees, setDonnees] = useState(null);
   const [erreur, setErreur] = useState("");
   const [produitOuvert, setProduitOuvert] = useState(null);
@@ -1352,6 +1354,7 @@ function Back({ api, deconnecter }) {
       <main className="bo-contenu">
         {erreur ? <p className="ess-erreur">{erreur}</p> : !donnees ? <p className="bo-gris">Chargement…</p> : (
           <>
+            {section === "tableau" && <TableauDeBord api={api} produits={donnees.produits} aller={aller} vignette={(pr) => <Vignette p={pr} />} />}
             {section === "accueil" && <VueEnsemble {...donnees} aller={aller} ouvrirProduit={ouvrirProduit} ouvrirCommande={ouvrirCommande} />}
             {section === "produits" && <TableProduits {...donnees} api={api} majProduit={majProduit} ouvrir={setProduitOuvert} />}
             {section === "commandes" && <Commandes commandes={donnees.commandes} api={api} majCommande={(id, v) => majListe("commandes", id, "id")(v)}
