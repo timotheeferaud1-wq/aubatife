@@ -153,8 +153,8 @@ function Graphique({ serie, semaine }) {
                 <span className="tb-bulle-titre">{libelleBarre(x, semaine)}{survol.i === serie.length - 1 ? " (en cours)" : ""}</span>
                 <strong>{x.visiteurs} visiteur{x.visiteurs > 1 ? "s" : ""}</strong>
                 <span>{x.pages_vues} pages vues · {x.vues_produits} fiches produits</span>
-                {(x.ajouts > 0 || x.demandes > 0 || x.abonnes > 0) && (
-                  <span>{[x.ajouts && `${x.ajouts} ajout${x.ajouts > 1 ? "s" : ""} au panier`, x.demandes && `✶ ${x.demandes} demande${x.demandes > 1 ? "s" : ""}`, x.abonnes && `${x.abonnes} abonné·e${x.abonnes > 1 ? "s" : ""}`].filter(Boolean).join(" · ")}</span>
+                {(x.ajouts > 0 || x.demandes > 0 || x.abonnes > 0 || x.favoris > 0) && (
+                  <span>{[x.favoris && `${x.favoris} favori${x.favoris > 1 ? "s" : ""}`, x.ajouts && `${x.ajouts} ajout${x.ajouts > 1 ? "s" : ""} au panier`, x.demandes && `✶ ${x.demandes} demande${x.demandes > 1 ? "s" : ""}`, x.abonnes && `${x.abonnes} abonné·e${x.abonnes > 1 ? "s" : ""}`].filter(Boolean).join(" · ")}</span>
                 )}
               </div>
             );
@@ -269,6 +269,7 @@ export default function TableauDeBord({ api, produits, vignette, aller }) {
       <div className="tb-tuiles">
         <Tuile libelle="Visiteurs" valeur={nombre(p.visiteurs)} sous={`${nombre(p.pages_vues)} pages vues`} maintenant={p.visiteurs} avant={a.visiteurs} periode={periode} serie={s("visiteurs")} />
         <Tuile libelle="Fiches produits vues" valeur={nombre(p.vues_produits)} maintenant={p.vues_produits} avant={a.vues_produits} periode={periode} serie={s("vues_produits")} />
+        <Tuile libelle="Coups de cœur ♡" valeur={nombre(p.favoris)} sous="mises en favoris" maintenant={p.favoris} avant={a.favoris} periode={periode} serie={s("favoris")} />
         <Tuile libelle="Ajouts au panier" valeur={nombre(p.ajouts)} sous={p.paniers ? `${p.paniers} panier${p.paniers > 1 ? "s" : ""}` : null} maintenant={p.ajouts} avant={a.ajouts} periode={periode} serie={s("ajouts")} />
         <Tuile libelle="Demandes de commande" valeur={nombre(p.demandes)} sous={p.montant_demandes ? euros(p.montant_demandes) : null} maintenant={p.demandes} avant={a.demandes} periode={periode} serie={s("demandes")} />
         <Tuile libelle="Abonné·es à la lettre" valeur={`+${nombre(p.abonnes)}`} sous={`${r.abonnes_total} au total`} maintenant={p.abonnes} avant={a.abonnes} periode={periode} serie={s("abonnes")} />
@@ -321,7 +322,7 @@ export default function TableauDeBord({ api, produits, vignette, aller }) {
                     <span className="tb-rang">{i + 1}</span>
                     {pr ? vignette(pr) : <span className="bo-vignette" />}
                     <span className="tb-pieces-nom"><strong>{pr ? pr.nom : x.nom}</strong><span className="tb-gris">{pr ? pr.couleur_label : ""}</span></span>
-                    <span className="tb-pieces-chiffres"><span title="Vues de la fiche">◉ {x.vues}</span><span title="Ajouts au panier" className={x.ajouts ? "tb-fort" : ""}>♡ {x.ajouts}</span></span>
+                    <span className="tb-pieces-chiffres"><span title="Vues de la fiche">◉ {x.vues}</span><span title="Mises en favoris" className={x.favoris ? "tb-fort" : ""}>♥ {x.favoris}</span><span title="Ajouts au panier" className={x.ajouts ? "tb-fort" : ""}>⊕ {x.ajouts}</span></span>
                   </li>
                 );
               })}
@@ -339,6 +340,7 @@ export default function TableauDeBord({ api, produits, vignette, aller }) {
             {r.meilleur_jour && <li><span className="tb-jalon-icone">☀</span><span>Meilleure journée</span><strong>{r.meilleur_jour.visiteurs} visiteurs · {dateCourte(r.meilleur_jour.jour)}</strong></li>}
             <li><span className="tb-jalon-icone">✶</span><span>Demandes de commande</span><strong>{r.demandes_total ? `${r.demandes_total} · ${euros(r.montant_demandes_total)}` : "la première arrive ✶"}</strong></li>
             {r.pieces_demandees > 0 && <li><span className="tb-jalon-icone">✂</span><span>Pièces demandées</span><strong>{r.pieces_demandees}</strong></li>}
+            <li><span className="tb-jalon-icone">♥</span><span>Coups de cœur</span><strong>{r.favoris_total || "bientôt"}</strong></li>
             <li><span className="tb-jalon-icone">♡</span><span>Ajouts au panier</span><strong>{r.ajouts_total || "bientôt"}</strong></li>
             <li><span className="tb-jalon-icone">✉</span><span>Abonné·es à la lettre</span><strong>{r.abonnes_total || "bientôt"}</strong></li>
           </ul>
@@ -354,7 +356,7 @@ export default function TableauDeBord({ api, produits, vignette, aller }) {
           <ul className="tb-fil">
             {d.fil.map((e, i) => (
               <li key={i} className={`tb-fil-${e.type}`}>
-                <span className="tb-fil-icone" aria-hidden="true">{e.type === "demande" ? "✶" : e.type === "abonne" ? "✉" : "♡"}</span>
+                <span className="tb-fil-icone" aria-hidden="true">{e.type === "demande" ? "✶" : e.type === "abonne" ? "✉" : e.type === "favori" ? "♥" : "♡"}</span>
                 <span className="tb-fil-texte">{e.texte}{e.montant ? <strong> · {euros(e.montant)}</strong> : null}</span>
                 <span className="tb-gris tb-fil-quand">{ilYa(e.quand)}</span>
               </li>

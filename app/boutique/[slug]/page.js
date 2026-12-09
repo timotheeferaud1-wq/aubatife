@@ -12,6 +12,7 @@ async function trouver(params) {
 }
 import Galerie from "./Galerie";
 import { SITE } from "@/lib/site";
+import BoutonFavori from "../../components/BoutonFavori";
 import AjoutPanier from "../../components/AjoutPanier";
 import CarteProduit from "../../components/CarteProduit";
 
@@ -91,6 +92,7 @@ export default async function FicheProduit({ params }) {
           )}
 
           <AjoutPanier slug={p.slug} tailles={p.tailles} stock={p.stock} surCommande={p.surCommande} />
+          <BoutonFavori slug={p.slug} nom={p.nomComplet} avecTexte />
 
           <Link href={`/looks?avec=${p.slug}`} className="fiche-look">✨ Avec quoi l&apos;associer ? <span>Voir des looks sur le mannequin →</span></Link>
 

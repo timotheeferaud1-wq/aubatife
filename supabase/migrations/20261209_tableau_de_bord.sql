@@ -55,3 +55,24 @@ grant select on public.v_visites_jour, public.v_visites_pages, public.v_visites_
 alter table public.commandes add column if not exists est_test boolean not null default false;
 alter table public.abonnes_newsletter add column if not exists est_test boolean not null default false;
 alter table public.evenements_panier add column if not exists est_test boolean not null default false;
+
+-- Favoris des comptes clients (les visiteurs sans compte les gardent dans leur navigateur)
+create table if not exists public.favoris (
+  client_id uuid not null references public.clients(id) on delete cascade,
+  slug text not null,
+  created_at timestamptz not null default now(),
+  primary key (client_id, slug)
+);
+-- Chaque cœur ajouté ou retiré, pour le tableau de bord (avec ou sans compte)
+create table if not exists public.evenements_favoris (
+  id bigint generated always as identity primary key,
+  created_at timestamptz not null default now(),
+  slug text not null,
+  action text not null check (action in ('ajout', 'retrait')),
+  client_id uuid references public.clients(id) on delete set null,
+  est_test boolean not null default false
+);
+create index if not exists evenements_favoris_date on public.evenements_favoris (created_at desc);
+alter table public.favoris enable row level security;
+alter table public.evenements_favoris enable row level security;
+grant select, insert, update, delete on public.favoris, public.evenements_favoris to service_role;

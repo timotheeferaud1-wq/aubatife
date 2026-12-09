@@ -235,6 +235,12 @@ export default function EspaceClient() {
   const charger = useCallback(() => fetch("/api/compte", { cache: "no-store" }).then((r) => r.json()).then(setDonnees).catch(() => setDonnees({ client: null })), []);
   useEffect(() => { charger(); }, [charger]);
 
+  // Après connexion depuis une autre page (ex. « Me connecter » des favoris), on y retourne
+  useEffect(() => {
+    const retour = params.get("retour");
+    if (donnees?.client && retour && /^\/[a-z0-9/-]*$/i.test(retour)) window.location.href = retour;
+  }, [donnees, params]);
+
   if (donnees === undefined) return <main className="page page-etroite" />;
   if (!donnees.client) return <Connexion emailInitial={params.get("email")} onConnecte={charger} />;
 

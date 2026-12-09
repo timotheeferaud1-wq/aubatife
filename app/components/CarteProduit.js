@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { prix } from "@/lib/produits";
+import BoutonFavori from "./BoutonFavori";
 
 // couleurs : les autres coloris du même modèle (pastilles sous la photo)
 export default function CarteProduit({ p, couleurs = [] }) {
@@ -9,6 +10,7 @@ export default function CarteProduit({ p, couleurs = [] }) {
         <img src={p.images[0]} alt={p.nomComplet} loading="lazy" />
         {p.images[1] && <img className="carte-image-survol" src={p.images[1]} alt="" loading="lazy" />}
         {p.nouveau && <span className="badge">Nouveau</span>}
+        <BoutonFavori slug={p.slug} nom={p.nomComplet} />
       </div>
       <span className="carte-titre">{p.nomComplet}</span>
       <span className="carte-bas">

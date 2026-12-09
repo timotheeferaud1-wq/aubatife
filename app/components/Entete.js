@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { nombreArticles } from "@/lib/panier";
+import { lireFavoris } from "@/lib/favoris";
 import Guirlande from "./Guirlande";
 import Logo from "./Logo";
 
@@ -24,6 +25,7 @@ const Icone = ({ d, titre }) => (
 );
 const LOUPE = <><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2" /></>;
 const SAC = <><path d="M5 8h14l-1.2 12H6.2z" /><path d="M9 8V6.5a3 3 0 0 1 6 0V8" /></>;
+const COEUR = <path d="M12 20.3s-7.6-4.6-9.3-9.5C1.6 7.6 3.7 4.3 7 4.3c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.3 0 5.4 3.3 4.3 6.5-1.7 4.9-9.3 9.5-9.3 9.5Z" />;
 const PROFIL = <><circle cx="12" cy="8.5" r="3.5" /><path d="M5 20c1.2-3.5 4-5 7-5s5.8 1.5 7 5" /></>;
 
 export default function Entete({ categories = [] }) {
@@ -32,6 +34,7 @@ export default function Entete({ categories = [] }) {
   const chemin = usePathname();
   const [ouvert, setOuvert] = useState(false);
   const [articles, setArticles] = useState(0);
+  const [favoris, setFavoris] = useState(0);
   const [defile, setDefile] = useState(false);
 
   const actif = (href) => (href === "/" ? chemin === "/" : chemin.startsWith(href.split("?")[0]));
@@ -43,6 +46,15 @@ export default function Entete({ categories = [] }) {
     window.addEventListener("panier-maj", maj);
     window.addEventListener("storage", maj);
     return () => { window.removeEventListener("panier-maj", maj); window.removeEventListener("storage", maj); };
+  }, []);
+
+  // Compteur des favoris
+  useEffect(() => {
+    const maj = () => setFavoris(lireFavoris().length);
+    maj();
+    window.addEventListener("favoris-maj", maj);
+    window.addEventListener("storage", maj);
+    return () => { window.removeEventListener("favoris-maj", maj); window.removeEventListener("storage", maj); };
   }, []);
 
   // Ombre sous l'entête quand on défile
@@ -88,6 +100,10 @@ export default function Entete({ categories = [] }) {
 
         <nav className="nav-droite">
           <Link href="/recherche" className="icone-bouton" aria-label="Rechercher"><Icone d={LOUPE} /></Link>
+          <Link href="/favoris" className="icone-bouton" aria-label={`Mes favoris, ${favoris} pièce${favoris > 1 ? "s" : ""}`}>
+            <Icone d={COEUR} />
+            {favoris > 0 && <span className="compteur compteur-doux" key={favoris}>{favoris}</span>}
+          </Link>
           <Link href="/compte" className="icone-bouton cache-mobile" aria-label="Mon compte"><Icone d={PROFIL} /></Link>
           {panier}
         </nav>
@@ -120,6 +136,7 @@ export default function Entete({ categories = [] }) {
           ))}
         </nav>
         <div className="tiroir-bas">
+          <Link href="/favoris" tabIndex={ouvert ? 0 : -1}>Mes favoris {favoris > 0 && `(${favoris})`}</Link>
           <Link href="/compte" tabIndex={ouvert ? 0 : -1}>Mon compte</Link>
           <Link href="/contact" tabIndex={ouvert ? 0 : -1}>Contact</Link>
           <Link href="/panier" tabIndex={ouvert ? 0 : -1}>Panier {articles > 0 && `(${articles})`}</Link>
