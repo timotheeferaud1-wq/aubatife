@@ -1169,6 +1169,113 @@ function Messages({ messages, api, majMessage }) {
   );
 }
 
+/* ---------------- Statistiques : paniers et lettre de l'atelier ---------------- */
+
+function Statistiques({ api, produits, commandes }) {
+  const [d, setD] = useState(null);
+  const [erreur, setErreur] = useState("");
+  const [periode, setPeriode] = useState("30");
+  useEffect(() => { api("/api/admin/statistiques").then(setD).catch((e) => setErreur(e.message)); }, [api]);
+  if (erreur) return <p className="ess-erreur">{erreur}</p>;
+  if (!d) return <p className="bo-gris">Chargement…</p>;
+
+  const depuis = Date.now() - Number(periode) * 864e5;
+  const ajouts = d.ajouts.filter((a) => new Date(a.created_at).getTime() >= depuis);
+  const visiteurs = new Set(ajouts.map((a) => a.visiteur || a.client_id).filter(Boolean)).size;
+  const demandes = commandes.filter((c) => new Date(c.created_at).getTime() >= depuis).length;
+  const parProduit = {};
+  for (const a of ajouts) {
+    const x = (parProduit[a.slug] ||= { slug: a.slug, fois: 0, pieces: 0, tailles: {} });
+    x.fois += 1; x.pieces += a.quantite;
+    if (a.taille) x.tailles[a.taille] = (x.tailles[a.taille] || 0) + a.quantite;
+  }
+  const classement = Object.values(parProduit).sort((a, b) => b.pieces - a.pieces).slice(0, 10);
+  const produit = (slug) => produits.find((p) => p.slug === slug);
+  const abonnes = d.abonnes.filter((a) => a.abonne);
+  const SOURCES = { pied_de_page: "Bas de page", inscription: "Inscription", espace_client: "Espace client", commande: "Commande" };
+  const quand = (t) => new Date(t).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" });
+
+  return (
+    <>
+      <div className="bo-titre">
+        <h1>Statistiques</h1>
+        <select className="bo-select" value={periode} onChange={(e) => setPeriode(e.target.value)}>
+          {[["7", "7 derniers jours"], ["30", "30 derniers jours"], ["90", "90 derniers jours"]].map(([id, l]) => <option key={id} value={id}>{l}</option>)}
+        </select>
+      </div>
+      <div className="bo-kpis">
+        <div className="bo-carte bo-kpi"><span>Ajouts au panier</span><strong>{ajouts.length}</strong></div>
+        <div className="bo-carte bo-kpi"><span>Visiteurs ayant ajouté</span><strong>{visiteurs}</strong></div>
+        <div className="bo-carte bo-kpi"><span>Demandes de commande</span><strong>{demandes}</strong></div>
+        <div className="bo-carte bo-kpi"><span>Abonné·es à la lettre</span><strong>{abonnes.length}</strong></div>
+      </div>
+      <p className="bo-gris" style={{ margin: "0 0 0.9rem" }}>
+        {visiteurs ? `${Math.round((demandes / visiteurs) * 100)} % des visiteurs qui ont rempli un panier ont envoyé une demande de commande.` : "Les ajouts au panier sont comptés depuis le 9 décembre 2026."}
+      </p>
+      <div className="bo-deux">
+        <section className="bo-carte">
+          <h2>Pièces les plus ajoutées</h2>
+          {classement.length ? (
+            <table className="bo-table">
+              <thead><tr><th>Produit</th><th>Tailles</th><th className="droite">Pièces</th></tr></thead>
+              <tbody>
+                {classement.map((x) => {
+                  const p = produit(x.slug);
+                  return (
+                    <tr key={x.slug}>
+                      <td>{p ? <div className="bo-produit"><Vignette p={p} /><span><strong>{p.nom}</strong><span className="bo-gris">{p.couleur_label}</span></span></div> : x.slug}</td>
+                      <td className="bo-gris">{Object.entries(x.tailles).map(([t, n]) => `${t} (${n})`).join(", ")}</td>
+                      <td className="droite">{x.pieces}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          ) : <p className="bo-vide">Aucun ajout au panier sur la période.</p>}
+        </section>
+        <section className="bo-carte">
+          <h2>Derniers ajouts</h2>
+          {ajouts.length ? (
+            <table className="bo-table">
+              <thead><tr><th>Quand</th><th>Pièce</th><th className="droite">Qté</th></tr></thead>
+              <tbody>
+                {ajouts.slice(0, 15).map((a, i) => {
+                  const p = produit(a.slug);
+                  return (
+                    <tr key={i}>
+                      <td className="bo-gris">{quand(a.created_at)}</td>
+                      <td>{p ? `${p.nom} · ${p.couleur_label}` : a.slug}{a.taille ? ` · ${a.taille}` : ""}{a.source === "look" ? " (look)" : ""}{a.client_id ? " ☺" : ""}</td>
+                      <td className="droite">{a.quantite}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          ) : <p className="bo-vide">Rien pour l&apos;instant.</p>}
+        </section>
+      </div>
+      <section className="bo-carte" style={{ marginTop: "0.9rem" }}>
+        <h2>La lettre de l&apos;atelier · {abonnes.length} abonné·e{abonnes.length > 1 ? "s" : ""}</h2>
+        {d.abonnes.length ? (
+          <table className="bo-table">
+            <thead><tr><th>E-mail</th><th>Prénom</th><th>Inscrit·e via</th><th>Depuis le</th><th>État</th></tr></thead>
+            <tbody>
+              {d.abonnes.map((a) => (
+                <tr key={a.email}>
+                  <td>{a.email}</td><td>{a.prenom || "—"}</td><td className="bo-gris">{SOURCES[a.source] || a.source}</td>
+                  <td className="bo-gris">{new Date(a.abonne_le).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}</td>
+                  <td>{a.abonne ? "Abonné·e" : <span className="bo-gris">Désinscrit·e</span>}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ) : <p className="bo-vide">Pas encore d&apos;abonné·e.</p>}
+        <p className="bo-gris" style={{ marginTop: "0.8rem" }}>Les abonné·es sont aussi copié·es dans Brevo (liste n° 2) : c&apos;est là que tu écris et envoies la lettre.</p>
+      </section>
+    </>
+  );
+}
+
 /* ---------------- Page ---------------- */
 
 const MENU = [
@@ -1177,6 +1284,7 @@ const MENU = [
   ["clients", "Clients", "☺"],
   ["produits", "Produits", "◈"],
   ["messages", "Messages", "✉"],
+  ["statistiques", "Statistiques", "▥"],
   ["looks", "Looks", "◎"],
 ];
 
@@ -1251,6 +1359,7 @@ function Back({ api, deconnecter }) {
             {section === "clients" && <Clients clients={donnees.clients} commandes={donnees.commandes} messages={donnees.messages} api={api}
               majClient={(id, v) => majListe("clients", id, "id")(v)} ouvert={clientOuvert} setOuvert={setClientOuvert} ouvrirCommande={ouvrirCommande} />}
             {section === "messages" && <Messages messages={donnees.messages} api={api} majMessage={(id, v) => majListe("messages", id, "id")(v)} />}
+            {section === "statistiques" && <Statistiques api={api} produits={donnees.produits} commandes={donnees.commandes} />}
             {section === "looks" && <><div className="bo-titre"><h1>Looks</h1></div><Looks api={api} /></>}
           </>
         )}

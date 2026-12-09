@@ -30,6 +30,7 @@ function Connexion({ onConnecte, emailInitial }) {
   const [motDePasse, setMotDePasse] = useState("");
   const [code, setCode] = useState("");
   const [nouveau, setNouveau] = useState({ a: "", b: "" });
+  const [lettre, setLettre] = useState(false);
   const [etat, setEtat] = useState({ envoi: false, erreur: "", info: "" });
 
   const lancer = async (fn) => {
@@ -85,11 +86,15 @@ function Connexion({ onConnecte, emailInitial }) {
           e.preventDefault();
           if (nouveau.a.length < 8) return setEtat({ envoi: false, erreur: "Au moins 8 caractères.", info: "" });
           if (nouveau.a !== nouveau.b) return setEtat({ envoi: false, erreur: "Les deux mots de passe ne sont pas identiques.", info: "" });
-          lancer(async () => { await appel("/api/compte/mot-de-passe", { motDePasse: nouveau.a }); onConnecte(); });
+          lancer(async () => { await appel("/api/compte/mot-de-passe", { motDePasse: nouveau.a, newsletter: lettre }); onConnecte(); });
         }}>
           <p className="sous-titre">Ton adresse est vérifiée ✓ Choisis le mot de passe que tu utiliseras pour tes prochaines connexions.</p>
           <label>Mot de passe (8 caractères minimum)<input type="password" autoComplete="new-password" autoFocus value={nouveau.a} onChange={(e) => setNouveau({ ...nouveau, a: e.target.value })} /></label>
           <label>Confirme le mot de passe<input type="password" autoComplete="new-password" value={nouveau.b} onChange={(e) => setNouveau({ ...nouveau, b: e.target.value })} /></label>
+          <label className="case-a-cocher">
+            <input type="checkbox" checked={lettre} onChange={(e) => setLettre(e.target.checked)} />
+            <span>Je veux être prévenu·e des nouvelles collections et des ventes privées (la lettre de l&apos;atelier, une fois par mois, désinscription en un clic).</span>
+          </label>
           {etat.erreur && <p className="ess-erreur">{etat.erreur}</p>}
           <button className="bouton bouton-plein" disabled={etat.envoi}>{etat.envoi ? "…" : "Enregistrer et accéder à mon espace"}</button>
         </form>
@@ -155,7 +160,27 @@ function Informations({ client, onMaj }) {
   );
 }
 
-function Reglages({ onDeconnecte }) {
+function Lettre({ abonne: initial }) {
+  const [abonne, setAbonne] = useState(!!initial);
+  const [etat, setEtat] = useState("");
+  const basculer = async (valeur) => {
+    setAbonne(valeur); setEtat("…");
+    try { await appel("/api/compte", { newsletter: valeur }, "PATCH"); setEtat(valeur ? "Inscription enregistrée ✓" : "Désinscription enregistrée ✓"); }
+    catch (err) { setAbonne(!valeur); setEtat(err.message); }
+  };
+  return (
+    <section className="formulaire">
+      <h2>La lettre de l&apos;atelier</h2>
+      <label className="case-a-cocher">
+        <input type="checkbox" checked={abonne} onChange={(e) => basculer(e.target.checked)} />
+        <span>Recevoir les nouvelles collections, les ventes privées et les coulisses, une fois par mois.</span>
+      </label>
+      {etat && <p className="message-etat">{etat}</p>}
+    </section>
+  );
+}
+
+function Reglages({ client, onDeconnecte }) {
   const [mdp, setMdp] = useState({ a: "", b: "" });
   const [etatMdp, setEtatMdp] = useState("");
   const [confirmation, setConfirmation] = useState("");
@@ -164,6 +189,7 @@ function Reglages({ onDeconnecte }) {
 
   return (
     <div className="compte-reglages">
+      <Lettre abonne={client.newsletter} />
       <form className="formulaire" onSubmit={async (e) => {
         e.preventDefault();
         if (mdp.a.length < 8) return setEtatMdp("Au moins 8 caractères.");
@@ -226,7 +252,7 @@ export default function EspaceClient() {
       </nav>
       {onglet === "commandes" && <Commandes commandes={commandes} />}
       {onglet === "infos" && <Informations client={client} onMaj={charger} />}
-      {onglet === "reglages" && <Reglages onDeconnecte={() => setDonnees({ client: null })} />}
+      {onglet === "reglages" && <Reglages client={client} onDeconnecte={() => setDonnees({ client: null })} />}
     </main>
   );
 }

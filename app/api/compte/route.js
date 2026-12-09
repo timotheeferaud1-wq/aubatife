@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { clientConnecte, texte } from "@/lib/comptes";
+import { abonner, desabonner, estAbonne } from "@/lib/newsletter";
 
 export const dynamic = "force-dynamic";
 
@@ -18,7 +19,8 @@ export async function GET() {
   const vues = new Map();
   for (const c of [...(parCompte.data || []), ...(parEmail.data || [])]) vues.set(c.id, c);
   const commandes = [...vues.values()].sort((a, b) => b.created_at.localeCompare(a.created_at)).map(({ id, ...c }) => c);
-  return NextResponse.json({ client, commandes: commandes || [] });
+  const newsletter = await estAbonne(db, client.email).catch(() => false);
+  return NextResponse.json({ client: { ...client, newsletter }, commandes: commandes || [] });
 }
 
 // Mettre à jour ses coordonnées
@@ -27,6 +29,12 @@ export async function PATCH(req) {
   const db = supabaseAdmin();
   const client = await clientConnecte(db);
   if (!client) return NextResponse.json({ erreur: "Ta session a expiré, reconnecte-toi." }, { status: 401 });
+  // Abonnement à la lettre de l'atelier (onglet Réglages)
+  if (typeof corps.newsletter === "boolean") {
+    if (corps.newsletter) await abonner(db, { email: client.email, prenom: client.prenom, nom: client.nom, source: "espace_client", clientId: client.id });
+    else await desabonner(db, client.email);
+    return NextResponse.json({ ok: true, newsletter: corps.newsletter });
+  }
   const maj = {};
   for (const [cle, max] of Object.entries({ prenom: 80, nom: 80, telephone: 30, adresse_rue: 200, adresse_complement: 200, code_postal: 10, ville: 100 })) {
     if (cle in corps) maj[cle] = texte(corps[cle], max) || null;

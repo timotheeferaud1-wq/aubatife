@@ -49,7 +49,7 @@ export default function LookClient({ produits, lookInitial, profils = [] }) {
     const ajoutes = [], manquants = [];
     pieces.forEach((p) => {
       const t = p.tailles.includes(taille) ? taille : p.tailles.length === 1 ? p.tailles[0] : null;
-      if (t) { ajouterAuPanier(p.slug, t, 1); ajoutes.push(p.nomComplet); } else manquants.push(p.nomComplet);
+      if (t) { ajouterAuPanier(p.slug, t, 1, "look"); ajoutes.push(p.nomComplet); } else manquants.push(p.nomComplet);
     });
     setMessage(
       `${ajoutes.length} pièce${ajoutes.length > 1 ? "s" : ""} ajoutée${ajoutes.length > 1 ? "s" : ""} au panier.` +

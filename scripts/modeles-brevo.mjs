@@ -1,5 +1,5 @@
 // Génère le HTML des modèles Brevo (balises {{ params.* }}) à partir du gabarit du site.
-// Usage : node scripts/modeles-brevo.mjs  →  écrit brevo/recap-client.html et brevo/alerte-atelier.html
+// Usage : SITE_URL=https://www.aubatife.fr node scripts/modeles-brevo.mjs  →  écrit les modèles dans brevo/*.html
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
@@ -9,6 +9,8 @@ const racine = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 // lib/email.js est un module ES chargé par Next : copie temporaire en .mjs pour Node
 const copie = path.join(os.tmpdir(), "gabarit-ohbatife.mjs");
 fs.copyFileSync(path.join(racine, "lib/email.js"), copie);
+process.env.SITE_URL ||= "https://www.aubatife.fr";
+const SITE = process.env.SITE_URL.replace(/\/$/, "");
 const { gabarit, titre, manuscrit, paragraphe, etiquette, bouton, encadre } = await import(pathToFileURL(copie).href);
 
 const C = { encre: "#3a2d25", gris: "#5e4c40", sable: "#a89889", accent: "#a3305b", fond: "#e7ddd0" };
@@ -36,7 +38,7 @@ ${pieces}
 ${etiquette("Livraison")}
 ${encadre(adresse)}
 ${motCliente("Votre mot pour l'atelier")}
-${bouton("Voir la boutique", "https://ohbatife.fr/boutique")}
+${bouton("Voir la boutique", `${SITE}/boutique`)}
 ${paragraphe(`<span style="font-size:13px;color:${C.gris}">Une question, une envie de changer une taille ? Répondez simplement à ce mail.</span>`)}`,
   { apercu: "Notre équipe vous répond sous 48 heures pour confirmer et convenir du paiement." }
 );
@@ -49,7 +51,7 @@ ${encadre(`<strong>{{ params.nom }}</strong><br><a href="mailto:{{ params.email 
 ${motCliente("Son mot")}
 ${etiquette("Pièces")}
 ${pieces}
-${bouton("Ouvrir le tableau de bord", "https://ohbatife.fr/admin")}
+${bouton("Ouvrir le tableau de bord", `${SITE}/admin`)}
 ${paragraphe(`<span style="font-size:13px;color:${C.gris}">Répondez à ce mail pour écrire directement à la cliente, puis validez ou refusez la demande dans le tableau de bord.</span>`)}`,
   { apercu: "Une nouvelle demande attend votre validation." }
 );
@@ -57,7 +59,7 @@ ${paragraphe(`<span style="font-size:13px;color:${C.gris}">Répondez à ce mail 
 // Code de vérification (première connexion, mot de passe oublié)
 const code = gabarit(
   `${titre("Votre code de vérification")}
-${paragraphe("Bonjour{% if params.prenom %} {{ params.prenom }}{% endif %}, voici le code pour accéder à votre espace client Ohbatifé :")}
+${paragraphe("Bonjour{% if params.prenom %} {{ params.prenom }}{% endif %}, voici le code pour accéder à votre espace client Aubatifé :")}
 <p style="margin:18px 0 18px;text-align:center;font-family:${TITRE};font-weight:700;font-size:38px;letter-spacing:10px;color:${C.accent}">{{ params.code }}</p>
 ${paragraphe("Il est valable 10&nbsp;minutes. Saisissez-le sur la page de connexion, puis choisissez votre mot de passe.")}
 ${paragraphe(`<span style="font-size:13px;color:${C.gris}">Vous n'avez rien demandé ? Ignorez simplement ce mail : personne ne pourra accéder à votre compte sans ce code.</span>`)}`,
@@ -80,10 +82,23 @@ ${paragraphe(`<span style="font-size:13px;color:${C.gris}">Une question sur votr
   { apercu: "Votre colis a été remis au transporteur : voici votre numéro de suivi." }
 );
 
+// Bienvenue dans la lettre de l'atelier (envoyé à l'abonnement : pied de page, inscription, espace client)
+const bienvenue = gabarit(
+  `${manuscrit("Bienvenue{% if params.prenom %} {{ params.prenom }}{% endif %} !")}
+${titre("Vous êtes inscrit·e à la lettre de l'atelier")}
+${paragraphe("Merci de suivre Aubatifé. Une fois par mois, vous recevrez des nouvelles de l'atelier, où chaque pièce est cousue main, à la commande, pour les enfants de 3&nbsp;mois à 6&nbsp;ans.")}
+${etiquette("Ce qui vous attend")}
+${encadre(`<span style="color:${C.accent}">✶</span>&nbsp; Les nouvelles couleurs et collections, avant tout le monde<br><span style="color:${C.accent}">✶</span>&nbsp; Les ventes privées réservées aux abonné·es<br><span style="color:${C.accent}">✶</span>&nbsp; Les coulisses de l'atelier : tissus, croquis, essayages`)}
+${bouton("Découvrir la boutique", `${SITE}/boutique`)}
+${paragraphe(`<span style="font-size:13px;color:${C.gris}">Vous recevez ce mail car votre adresse a été inscrite sur aubatife.fr. Ce n'était pas vous, ou vous changez d'avis ? Répondez simplement «&nbsp;stop&nbsp;» à ce mail : vous ne recevrez plus rien. Chaque lettre contiendra aussi un lien de désinscription.</span>`)}`,
+  { apercu: "Les nouvelles couleurs, les ventes privées et les coulisses, une fois par mois." }
+);
+
 const compacte = (h) => h.replace(/\n\s*/g, "\n").replace(/\{#/g, "{ #");
 fs.mkdirSync(path.join(racine, "brevo"), { recursive: true });
 fs.writeFileSync(path.join(racine, "brevo/recap-client.html"), compacte(recap));
 fs.writeFileSync(path.join(racine, "brevo/alerte-atelier.html"), compacte(alerte));
 fs.writeFileSync(path.join(racine, "brevo/code-verification.html"), compacte(code));
 fs.writeFileSync(path.join(racine, "brevo/expedition.html"), compacte(expedition));
+fs.writeFileSync(path.join(racine, "brevo/bienvenue-newsletter.html"), compacte(bienvenue));
 console.log("ok", compacte(recap).length, compacte(alerte).length);

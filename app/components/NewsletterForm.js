@@ -9,13 +9,15 @@ export default function NewsletterForm() {
   async function envoyer(e) {
     e.preventDefault();
     if (!/^\S+@\S+\.\S+$/.test(email)) return setEtat("Entre une adresse e-mail valide.");
-    const res = await fetch("/api/contact", {
+    setEtat("…");
+    const res = await fetch("/api/newsletter", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ nom: "Newsletter", email, sujet: "Inscription newsletter", message: "Inscription à la newsletter" }),
-    });
-    setEtat(res.ok ? "Merci, tu es bien inscrit·e." : "Oups, réessaie dans un instant.");
-    if (res.ok) setEmail("");
+      body: JSON.stringify({ email }),
+    }).catch(() => null);
+    const r = await res?.json().catch(() => ({}));
+    setEtat(!res?.ok ? r?.erreur || "Oups, réessaie dans un instant." : r.deja ? "Tu es déjà inscrit·e, à très vite !" : "Merci, tu es bien inscrit·e ! Un petit mot de bienvenue t'attend dans ta boîte mail.");
+    if (res?.ok) setEmail("");
   }
 
   return (
