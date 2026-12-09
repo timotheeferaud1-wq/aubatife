@@ -25,7 +25,7 @@ export const metadata = {
   twitter: { card: "summary_large_image" },
 };
 
-export const viewport = { width: "device-width", initialScale: 1, themeColor: "#f5f0e7" };
+export const viewport = { width: "device-width", initialScale: 1, themeColor: "#4a4637" };
 
 export default async function RootLayout({ children }) {
   const { categories } = await chargerCatalogue();
