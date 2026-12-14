@@ -18,9 +18,9 @@ export const metadata = {
   metadataBase: new URL(SITE),
   title: { default: "Aubatifé · Vêtements d'enfants en velours côtelé, cousus main", template: "%s · Aubatifé" },
   description: DESCRIPTION,
-  alternates: { canonical: "/" },
+  // Pas de canonique ici : chaque page déclare la sienne (sinon toutes héritent de l'accueil).
   openGraph: {
-    type: "website", locale: "fr_FR", siteName: "Aubatifé", url: "/",
+    type: "website", locale: "fr_FR", siteName: "Aubatifé",
     title: "Aubatifé · Vêtements d'enfants cousus main", description: DESCRIPTION,
     images: [{ url: "/ambiance/accueil-tenues.jpg", width: 1800, height: 1350, alt: "Trois tenues Aubatifé accrochées au mur" }],
   },

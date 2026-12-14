@@ -1,4 +1,8 @@
-export const metadata = { title: "Conditions générales de vente" };
+export const metadata = {
+  title: "Conditions générales de vente",
+  description: "Conditions générales de vente d'Aubatifé : commande, paiement, délais de fabrication et de livraison, droit de rétractation.",
+  alternates: { canonical: "/cgv" },
+};
 
 const ARTICLES = [
   ["Objet", "Les présentes conditions régissent les ventes réalisées sur le site Aubatifé. Toute commande implique leur acceptation."],

@@ -1,7 +1,11 @@
 import LookClient from "./LookClient";
 import { chargerCatalogue, chargerProfils } from "@/lib/catalogue";
 
-export const metadata = { title: "Composer un look" };
+export const metadata = {
+  title: "Composer un look pour bébé ou enfant",
+  description: "Assemble en quelques clics une tenue complète pour ton enfant : bas, haut et accessoire Aubatifé, cousus main en France, du 3 mois au 6 ans.",
+  alternates: { canonical: "/looks" },
+};
 export const revalidate = 60;
 
 export default async function Looks({ searchParams }) {

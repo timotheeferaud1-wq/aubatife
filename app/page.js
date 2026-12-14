@@ -4,8 +4,27 @@ import NewsletterForm from "./components/NewsletterForm";
 import { memeModele } from "@/lib/produits";
 import { chargerProduits, chargerLooks } from "@/lib/catalogue";
 import PhotoLook from "./components/PhotoLook";
+import { SITE } from "@/lib/site";
 
 export const revalidate = 60;
+
+export const metadata = { alternates: { canonical: "/" } };
+
+// Fiche d'identité de la marque lue par Google (nom, logo, site)
+const MARQUE = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${SITE}/#marque`,
+      name: "Aubatifé",
+      url: SITE,
+      logo: `${SITE}/apple-icon`,
+      description: "Atelier français de vêtements d'enfants en velours côtelé, cousus main à la commande, du 3 mois au 6 ans.",
+    },
+    { "@type": "WebSite", "@id": `${SITE}/#site`, name: "Aubatifé", url: SITE, inLanguage: "fr-FR", publisher: { "@id": `${SITE}/#marque` } },
+  ],
+};
 
 const UNIVERS = [
   { titre: "Bloomers", lien: "/boutique?famille=pantalons&type=bloomers", image: "/produits/bloomer-moutarde-solo.jpg" },
@@ -19,6 +38,7 @@ export default async function Home() {
 
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(MARQUE).replace(/</g, "\\u003c") }} />
       <section className="accueil-hero">
         <div className="accueil-hero-texte">
           <p className="surtitre">Collection hiver · velours côtelé</p>

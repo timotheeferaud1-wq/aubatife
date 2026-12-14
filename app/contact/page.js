@@ -1,6 +1,10 @@
 import FormulaireContact from "./FormulaireContact";
 
-export const metadata = { title: "Contact" };
+export const metadata = {
+  title: "Contact",
+  description: "Une question sur une pièce, une commande ou une création sur mesure pour ton enfant ? Écris à l'atelier Aubatifé, réponse sous 48 h.",
+  alternates: { canonical: "/contact" },
+};
 
 export default function Contact() {
   return (

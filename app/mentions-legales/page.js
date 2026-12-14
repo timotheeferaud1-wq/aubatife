@@ -1,6 +1,10 @@
 import Link from "next/link";
 
-export const metadata = { title: "Mentions légales" };
+export const metadata = {
+  title: "Mentions légales",
+  description: "Mentions légales du site Aubatifé : éditrice, hébergement et données personnelles.",
+  alternates: { canonical: "/mentions-legales" },
+};
 
 export default function MentionsLegales() {
   return (

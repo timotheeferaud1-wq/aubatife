@@ -25,7 +25,7 @@ export async function generateMetadata({ params }) {
   if (!p) return { title: "Produit" };
   const description = `${p.accroche} ${p.prix} €, cousu main à la commande, du 3 mois au 6 ans. Livraison offerte.`;
   return {
-    title: p.nomComplet,
+    title: `${p.nomComplet}, pour bébé et enfant`,
     description,
     alternates: { canonical: `/boutique/${p.slug}` },
     openGraph: { type: "website", title: `${p.nomComplet} · Aubatifé`, description, url: `/boutique/${p.slug}`, images: p.images.slice(0, 1) },
