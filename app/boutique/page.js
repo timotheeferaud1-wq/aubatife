@@ -4,8 +4,40 @@ import Tri from "./Tri";
 import { couleursDispo, filtrer, memeModele, familles, typesDe, categorie } from "@/lib/produits";
 import { chargerCatalogue } from "@/lib/catalogue";
 
-export const metadata = { title: "Boutique" };
 export const revalidate = 60;
+
+const FIN = "cousus main à la commande en France, du 3 mois au 6 ans. Livraison offerte.";
+
+// Titre, description et adresse de référence propres à chaque catégorie.
+// Les filtres couleur et tri restent utilisables mais ne sont pas indexés par Google.
+export async function generateMetadata({ searchParams }) {
+  const { famille = "tout", type = "", couleur = "", tri = "vedette" } = await searchParams;
+  const { categories } = await chargerCatalogue();
+  const fam = categorie(categories, famille);
+  const typ = fam ? categorie(categories, type) : null;
+  const cat = typ || fam;
+
+  const q = new URLSearchParams();
+  if (fam) q.set("famille", fam.id);
+  if (typ) q.set("type", typ.id);
+  const canonical = q.size ? `/boutique?${q}` : "/boutique";
+
+  const title = cat ? `${cat.nom} pour bébé et enfant, cousus main` : "Vêtements bébé et enfant en velours côtelé, cousus main";
+  const intro = cat?.description?.trim();
+  const description = cat
+    ? `${intro ? `${intro} ` : `${cat.nom} en velours et cotons choisis, `}${intro ? FIN.charAt(0).toUpperCase() + FIN.slice(1) : FIN}`
+    : `Bloomers, pantalons en velours côtelé, blouses et accessoires pour enfants, ${FIN}`;
+
+  // Filtre couleur, tri, ou paramètre inconnu : page utile aux visiteurs mais pas à Google.
+  const filtree = Boolean(couleur) || (tri && tri !== "vedette") || (famille !== "tout" && !fam) || (type && !typ);
+
+  return {
+    title,
+    description,
+    alternates: { canonical },
+    ...(filtree && { robots: { index: false, follow: true } }),
+  };
+}
 
 const lienAvec = (params, changement) => {
   const q = new URLSearchParams({ ...params, ...changement });

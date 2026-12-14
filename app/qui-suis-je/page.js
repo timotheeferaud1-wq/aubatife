@@ -1,6 +1,10 @@
 import Link from "next/link";
 
-export const metadata = { title: "Qui suis-je" };
+export const metadata = {
+  title: "Qui suis-je : l'atelier derrière Aubatifé",
+  description: "Une maman de quatre garçons, une machine à coudre et des velours choisis : l'histoire d'Aubatifé, vêtements d'enfants cousus main à la commande en France.",
+  alternates: { canonical: "/qui-suis-je" },
+};
 
 export default function QuiSuisJe() {
   return (
