@@ -1177,3 +1177,16 @@ h1, h2, h3, .logo-marque, .lien-nav, .bouton, .surtitre, .carte-prix, .fiche-pri
 .commande-fenetre .ess-erreur { color: #a32d2d; }
 .commande-fenetre input[readonly] { opacity: 0.7; }
 .commande-retour { margin-bottom: 0.6rem; }
+
+/* Fenêtres : toujours au centre, fond de page flouté */
+.commande-voile { align-items: center; padding: 1rem; backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px); background: rgba(20, 18, 14, 0.45); }
+.commande-fenetre { max-height: calc(100dvh - 2rem); overflow-y: auto; margin: auto; }
+.bo-modale-fond, .voile.visible { backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+
+/* Contours des champs : clairs sur le fond kaki, kaki foncé dans les encadrés beiges */
+:is(input, select, textarea):not([type="checkbox"]):not([type="radio"]):not([type="range"]) { border-color: var(--creme); }
+:is(.commande-fenetre, .compte-carte, .studio-bloc, .studio-resultat, .perso, .looks-achat, .bulle-produit, .invite-favoris)
+  :is(input, select, textarea):not([type="checkbox"]):not([type="radio"]):not([type="range"]) { border-color: var(--kaki); }
+:is(input, select, textarea):focus-visible { outline: 2px solid var(--or-clair); outline-offset: 2px; }
+.commande-fenetre :is(input, select, textarea):focus-visible { outline-color: var(--kaki); }
+:is(.bo, .bo-connexion, .admin) :is(input, select, textarea) { border-color: var(--bo-bord, var(--sable)); }
