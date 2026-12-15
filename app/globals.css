@@ -1148,3 +1148,9 @@ h1, h2, h3, .logo-marque, .lien-nav, .bouton, .surtitre, .carte-prix, .fiche-pri
 .invite-favoris-actions .bouton-texte { margin: 0; font-size: 0.85rem; }
 @keyframes invite-entree { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 @media (max-width: 600px) { .invite-favoris { left: 0.8rem; right: 0.8rem; bottom: 0.8rem; max-width: none; } }
+
+/* Messages des formulaires (erreurs, avertissements) : en blanc, lisibles sur le kaki */
+.ess-erreur { color: #ffffff; font-weight: 700; }
+.univers-titre span, .merci-demande .merci-manuscrit, .bandeau-valeurs span:hover { color: #ffffff; }
+/* Dans les encadrés clairs, les erreurs restent en rouge foncé */
+:is(.compte-carte, .studio-bloc, .studio-resultat, .essayage-teaser, .perso, .looks-achat, .bulle-produit, .bo, .bo-connexion, .admin-bloc, .invite-favoris) .ess-erreur { color: #a32d2d; }
