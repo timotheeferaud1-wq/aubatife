@@ -4,7 +4,6 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import Entete from "./components/Entete";
 import PiedDePage from "./components/PiedDePage";
 import Animations from "./components/Animations";
-import BoutonLook from "./components/BoutonLook";
 import Mesure from "./components/Mesure";
 import InviteFavoris from "./components/InviteFavoris";
 import { chargerCatalogue } from "@/lib/catalogue";
@@ -37,7 +36,6 @@ export default async function RootLayout({ children }) {
         <Entete categories={categories} />
         <div className="contenu">{children}</div>
         <PiedDePage />
-        <BoutonLook />
         <Animations />
         <InviteFavoris />
         <Mesure />

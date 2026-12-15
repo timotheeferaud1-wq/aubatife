@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { lirePanier, ecrirePanier } from "@/lib/panier";
 import { prix } from "@/lib/produits";
+import { Connexion } from "@/app/compte/EspaceClient";
 
 const VIDE = { prenom: "", nom: "", email: "", telephone: "", adresse_rue: "", adresse_complement: "", code_postal: "", ville: "", message: "" };
 
@@ -42,9 +43,15 @@ export default function PanierClient({ produits, paiementEnLigne = false }) {
   }, [etape]);
 
   const valider = () => setEtape(connecte ? "formulaire" : "choix");
-  const seConnecter = () => {
-    try { sessionStorage.setItem("aubatife-valider", "1"); } catch {}
-    window.location.href = "/compte?retour=/panier";
+  const seConnecter = () => setEtape("connexion");
+  // Connectée depuis la fenêtre : on récupère ses coordonnées et on passe à la vérification
+  const apresConnexion = async () => {
+    const { client: c } = await fetch("/api/compte", { cache: "no-store" }).then((r) => r.json()).catch(() => ({}));
+    if (c) {
+      setConnecte(true);
+      setClient((x) => ({ ...x, ...Object.fromEntries(Object.keys(VIDE).filter((k) => k !== "message" && c[k]).map((k) => [k, c[k]])) }));
+    }
+    setEtape("formulaire");
   };
 
   function changer(i, delta) {
@@ -149,7 +156,7 @@ export default function PanierClient({ produits, paiementEnLigne = false }) {
 
           {etape && (
             <div className="commande-voile" onClick={(e) => { if (e.target === e.currentTarget) setEtape(null); }}>
-              <div className="commande-fenetre" role="dialog" aria-modal="true" aria-labelledby="commande-titre">
+              <div className="commande-fenetre" role="dialog" aria-modal="true" aria-labelledby={etape === "connexion" ? "fenetre-titre" : "commande-titre"}>
                 <button className="commande-fermer" onClick={() => setEtape(null)} aria-label="Fermer">×</button>
 
                 {etape === "choix" && (
@@ -167,6 +174,13 @@ export default function PanierClient({ produits, paiementEnLigne = false }) {
                         <button className="bouton bouton-clair" onClick={() => setEtape("formulaire")}>Continuer sans compte</button>
                       </div>
                     </div>
+                  </>
+                )}
+
+                {etape === "connexion" && (
+                  <>
+                    <button type="button" className="lien-souligne bouton-texte commande-retour" onClick={() => setEtape("choix")}>← Retour</button>
+                    <Connexion enFenetre onConnecte={apresConnexion} />
                   </>
                 )}
 

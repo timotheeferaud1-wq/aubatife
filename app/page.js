@@ -46,7 +46,6 @@ export default async function Home() {
           <p>Bloomers et pantalons baggy en velours côtelé, blouses à collerette, du 3 mois au 6 ans. Dès 33 €, livraison offerte.</p>
           <div className="actions">
             <Link href="/boutique" className="bouton bouton-plein">Découvrir la collection</Link>
-            <Link href="/looks" className="bouton bouton-clair">Composer un look</Link>
           </div>
         </div>
         <div className="accueil-hero-images">
@@ -91,7 +90,7 @@ export default async function Home() {
         <section className="section">
           <div className="section-entete anim">
             <h2>Shop the look</h2>
-            <Link href="/lookbook" className="lien-souligne">Tout le lookbook →</Link>
+            <Link href="/lookbook" className="lien-souligne">Toutes mes idées d&apos;associations →</Link>
           </div>
           <p className="offre-ouverture anim">
             À l&apos;occasion de l&apos;ouverture de la boutique Aubatifé, pour 2 produits achetés,
@@ -117,14 +116,6 @@ export default async function Home() {
         </div>
       </section>
 
-      <section className="essayage-teaser anim">
-        <div>
-          <p className="surtitre">Tu hésites ?</p>
-          <h2>On compose le look avec toi</h2>
-          <p>Habille notre petit mannequin, change les couleurs, ou laisse-nous proposer une association qui va bien ensemble.</p>
-          <Link href="/looks" className="bouton bouton-plein">Composer un look</Link>
-        </div>
-      </section>
 
       <section className="newsletter anim">
         <h2>La lettre de l&apos;atelier</h2>

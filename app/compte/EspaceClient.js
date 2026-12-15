@@ -24,7 +24,7 @@ async function appel(url, corps, methode = "POST") {
 
 /* ---------------- Connexion en deux temps ---------------- */
 
-function Connexion({ onConnecte, emailInitial }) {
+export function Connexion({ onConnecte, emailInitial, enFenetre = false }) {
   // etape : email → mot_de_passe (compte déjà activé) ou code (première fois / oubli) → nouveau_mot_de_passe
   const [etape, setEtape] = useState("email");
   const [email, setEmail] = useState(emailInitial || "");
@@ -47,12 +47,14 @@ function Connexion({ onConnecte, emailInitial }) {
   });
 
   return (
-    <main className="page page-etroite compte">
-      <h1>{etape === "nouveau_mot_de_passe" ? "Choisis ton mot de passe" : "Mon espace client"}</h1>
+    <Enveloppe enFenetre={enFenetre}>
+      {enFenetre
+        ? <h2 id="fenetre-titre">{etape === "nouveau_mot_de_passe" ? "Choisissez votre mot de passe" : "Se connecter"}</h2>
+        : <h1>{etape === "nouveau_mot_de_passe" ? "Choisissez votre mot de passe" : "Mon espace client"}</h1>}
 
       {etape === "email" && (
         <form className="formulaire" onSubmit={(e) => { e.preventDefault(); demanderCode(false); }}>
-          <p className="sous-titre">Indique ton e-mail. Si c&apos;est ta première connexion, tu recevras un code pour activer ton compte.</p>
+          <p className="sous-titre">Indiquez votre e-mail. Si c&apos;est votre première connexion, vous recevrez un code pour activer votre compte.</p>
           <label>E-mail<input type="email" autoComplete="email" autoFocus value={email} onChange={(e) => setEmail(e.target.value)} placeholder="camille@exemple.fr" /></label>
           {etat.erreur && <p className="ess-erreur">{etat.erreur}</p>}
           <button className="bouton bouton-plein" disabled={etat.envoi}>{etat.envoi ? "…" : "Continuer"}</button>
@@ -78,7 +80,7 @@ function Connexion({ onConnecte, emailInitial }) {
           </label>
           {etat.erreur && <p className="ess-erreur">{etat.erreur}</p>}
           <button className="bouton bouton-plein" disabled={etat.envoi || code.length !== 6}>{etat.envoi ? "…" : "Valider le code"}</button>
-          <p className="note">Rien reçu ? Regarde dans les indésirables, ou <button type="button" className="lien-souligne bouton-texte" onClick={() => demanderCode(true)}>renvoie un code</button>.</p>
+          <p className="note">Rien reçu ? Regardez dans les indésirables, ou <button type="button" className="lien-souligne bouton-texte" onClick={() => demanderCode(true)}>renvoyez un code</button>.</p>
         </form>
       )}
 
@@ -89,9 +91,9 @@ function Connexion({ onConnecte, emailInitial }) {
           if (nouveau.a !== nouveau.b) return setEtat({ envoi: false, erreur: "Les deux mots de passe ne sont pas identiques.", info: "" });
           lancer(async () => { await appel("/api/compte/mot-de-passe", { motDePasse: nouveau.a, newsletter: lettre }); onConnecte(); });
         }}>
-          <p className="sous-titre">Ton adresse est vérifiée ✓ Choisis le mot de passe que tu utiliseras pour tes prochaines connexions.</p>
+          <p className="sous-titre">Votre adresse est vérifiée ✓ Choisissez le mot de passe que vous utiliserez pour vos prochaines connexions.</p>
           <label>Mot de passe (8 caractères minimum)<input type="password" autoComplete="new-password" autoFocus value={nouveau.a} onChange={(e) => setNouveau({ ...nouveau, a: e.target.value })} /></label>
-          <label>Confirme le mot de passe<input type="password" autoComplete="new-password" value={nouveau.b} onChange={(e) => setNouveau({ ...nouveau, b: e.target.value })} /></label>
+          <label>Confirmez le mot de passe<input type="password" autoComplete="new-password" value={nouveau.b} onChange={(e) => setNouveau({ ...nouveau, b: e.target.value })} /></label>
           <label className="case-a-cocher">
             <input type="checkbox" checked={lettre} onChange={(e) => setLettre(e.target.checked)} />
             <span>Je veux être prévenu·e des nouvelles collections et des ventes privées (la lettre de l&apos;atelier, une fois par mois, désinscription en un clic).</span>
@@ -100,8 +102,13 @@ function Connexion({ onConnecte, emailInitial }) {
           <button className="bouton bouton-plein" disabled={etat.envoi}>{etat.envoi ? "…" : "Enregistrer et accéder à mon espace"}</button>
         </form>
       )}
-    </main>
+    </Enveloppe>
   );
+}
+
+// Page entière, ou contenu d'une fenêtre (icône profil, validation du panier)
+function Enveloppe({ enFenetre, children }) {
+  return enFenetre ? <div className="compte connexion-en-fenetre">{children}</div> : <main className="page page-etroite compte">{children}</main>;
 }
 
 /* ---------------- Espace connecté ---------------- */

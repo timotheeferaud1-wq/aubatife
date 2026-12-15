@@ -135,8 +135,8 @@ export default async function FicheProduit({ params }) {
       {vuDans.length > 0 && (
         <section className="completer anim">
           <div className="completer-entete">
-            <h2>Vu dans le lookbook</h2>
-            <Link href="/lookbook" className="lien-souligne">Tout le lookbook →</Link>
+            <h2>Vu dans mes idées d&apos;associations</h2>
+            <Link href="/lookbook" className="lien-souligne">Toutes les idées →</Link>
           </div>
           <div className="lookbook-grille">
             {vuDans.map((l) => <PhotoLook key={l.id} look={l} produits={produits} />)}

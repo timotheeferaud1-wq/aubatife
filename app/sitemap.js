@@ -4,7 +4,7 @@ import { SITE } from "@/lib/site";
 export const revalidate = 3600;
 
 export default async function sitemap() {
-  const pages = ["", "/boutique", "/lookbook", "/looks", "/qui-suis-je", "/contact", "/cgv", "/mentions-legales"];
+  const pages = ["", "/boutique", "/lookbook", "/qui-suis-je", "/contact", "/cgv", "/mentions-legales"];
   const { produits } = await chargerCatalogue();
   return [
     ...pages.map((p) => ({ url: `${SITE}${p}`, changeFrequency: "weekly", priority: p === "" ? 1 : 0.6 })),

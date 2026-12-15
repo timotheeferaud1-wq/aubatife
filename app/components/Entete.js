@@ -7,12 +7,12 @@ import { nombreArticles } from "@/lib/panier";
 import { lireFavoris } from "@/lib/favoris";
 import Guirlande from "./Guirlande";
 import Logo from "./Logo";
+import FenetreConnexion from "./FenetreConnexion";
 
 const PRINCIPAUX = [
   { href: "/", label: "Accueil" },
   { href: "/boutique", label: "Boutique" },
-  { href: "/lookbook", label: "Lookbook" },
-  { href: "/looks", label: "Composer un look" },
+  { href: "/lookbook", label: "Mes idées d'associations" },
   { href: "/qui-suis-je", label: "Qui suis-je" },
 ];
 
@@ -29,6 +29,14 @@ const COEUR = <path d="M12 20.3s-7.6-4.6-9.3-9.5C1.6 7.6 3.7 4.3 7 4.3c2 0 3.6 1
 const PROFIL = <><circle cx="12" cy="8.5" r="3.5" /><path d="M5 20c1.2-3.5 4-5 7-5s5.8 1.5 7 5" /></>;
 
 export default function Entete({ categories = [] }) {
+  const [connexion, setConnexion] = useState(false);
+  // Icône profil : espace client si la cliente est connectée, sinon fenêtre de connexion sur place
+  const ouvrirCompte = async (e) => {
+    e?.preventDefault();
+    const { client } = await fetch("/api/compte", { cache: "no-store" }).then((r) => r.json()).catch(() => ({}));
+    if (client) window.location.href = "/compte";
+    else setConnexion(true);
+  };
   const familles = categories.filter((c) => !c.parent);
   const typesDe = (id) => categories.filter((c) => c.parent === id);
   const chemin = usePathname();
@@ -104,7 +112,7 @@ export default function Entete({ categories = [] }) {
             <Icone d={COEUR} />
             {favoris > 0 && <span className="compteur compteur-doux" key={favoris}>{favoris}</span>}
           </Link>
-          <Link href="/compte" className="icone-bouton cache-mobile" aria-label="Mon compte"><Icone d={PROFIL} /></Link>
+          <a href="/compte" onClick={ouvrirCompte} className="icone-bouton cache-mobile" aria-label="Mon compte"><Icone d={PROFIL} /></a>
           {panier}
         </nav>
       </header>
@@ -137,11 +145,12 @@ export default function Entete({ categories = [] }) {
         </nav>
         <div className="tiroir-bas">
           <Link href="/favoris" tabIndex={ouvert ? 0 : -1}>Mes favoris {favoris > 0 && `(${favoris})`}</Link>
-          <Link href="/compte" tabIndex={ouvert ? 0 : -1}>Mon compte</Link>
+          <a href="/compte" onClick={(e) => { setOuvert(false); ouvrirCompte(e); }} tabIndex={ouvert ? 0 : -1}>Mon compte</a>
           <Link href="/contact" tabIndex={ouvert ? 0 : -1}>Contact</Link>
           <Link href="/panier" tabIndex={ouvert ? 0 : -1}>Panier {articles > 0 && `(${articles})`}</Link>
         </div>
       </aside>
+      {connexion && <FenetreConnexion onFermer={() => setConnexion(false)} onConnecte={() => { window.location.href = "/compte"; }} />}
     </>
   );
 }
