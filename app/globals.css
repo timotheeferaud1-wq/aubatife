@@ -1156,3 +1156,24 @@ h1, h2, h3, .logo-marque, .lien-nav, .bouton, .surtitre, .carte-prix, .fiche-pri
 .univers-titre span, .merci-demande .merci-manuscrit, .bandeau-valeurs span:hover { color: #ffffff; }
 /* Dans les encadrés clairs, les erreurs restent en rouge foncé */
 :is(.compte-carte, .studio-bloc, .studio-resultat, .essayage-teaser, .perso, .looks-achat, .bulle-produit, .bo, .bo-connexion, .admin-bloc, .invite-favoris) .ess-erreur { color: #a32d2d; }
+
+/* Panier : quantité lisible dans sa pastille claire */
+.quantite, .quantite span, .quantite button { color: var(--encre); }
+.panier-valider { margin-top: 1.6rem; width: 100%; }
+/* Fenêtre « Valider ma commande » : encadré clair, texte brun */
+.commande-voile { position: fixed; inset: 0; z-index: 80; background: rgba(20, 18, 14, 0.6); display: flex; align-items: flex-start; justify-content: center; padding: 4vh 1rem; overflow-y: auto; }
+.commande-fenetre { position: relative; width: min(680px, 100%); background: var(--creme); color: var(--encre); border-radius: 22px; padding: 2rem clamp(1.1rem, 4vw, 2.4rem); box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.6); --gris: #5e4c40; --fond: #f4eee6; }
+.commande-fenetre h2, .commande-fenetre h3, .commande-fenetre label { color: var(--encre); }
+.commande-fenetre h2 { margin: 0 0 1rem; }
+.commande-fermer { position: absolute; top: 0.8rem; right: 1rem; border: none; background: none; font-size: 1.8rem; line-height: 1; cursor: pointer; color: var(--encre); }
+.commande-choix { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; }
+.commande-option { border: 1.5px solid var(--sable); border-radius: 16px; padding: 1.2rem; display: flex; flex-direction: column; gap: 0.6rem; }
+.commande-option h3 { margin: 0; }
+.commande-option p { margin: 0; flex: 1; }
+.commande-fenetre .bouton-plein { background: var(--kaki); border-color: var(--kaki); color: #ffffff; }
+.commande-fenetre .bouton-plein:hover { background: transparent; color: var(--kaki); }
+.commande-fenetre .bouton-clair { color: var(--encre); border-color: var(--encre); }
+.commande-fenetre .bouton-clair:hover { background: var(--encre); color: var(--creme); }
+.commande-fenetre .ess-erreur { color: #a32d2d; }
+.commande-fenetre input[readonly] { opacity: 0.7; }
+.commande-retour { margin-bottom: 0.6rem; }

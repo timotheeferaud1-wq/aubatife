@@ -24,7 +24,7 @@ export async function POST(req) {
   };
   const manquant = [
     [!f.prenom, "ton prénom"], [!f.nom, "ton nom"], [!emailValide(f.email), "un e-mail valide"],
-    [f.telephone.replace(/\D/g, "").length < 10, "un numéro de téléphone"],
+    [f.telephone && f.telephone.replace(/\D/g, "").length < 10, "un numéro de téléphone complet (10 chiffres)"],
     [!f.adresse_rue, "le numéro et la rue"], [!/^\d{5}$/.test(f.code_postal), "un code postal à 5 chiffres"], [!f.ville, "la ville"],
   ].filter(([manque]) => manque).map(([, libelle]) => libelle);
   if (manquant.length) return NextResponse.json({ erreur: `Il manque ${manquant.join(", ")}.` }, { status: 400 });
