@@ -7,12 +7,15 @@ import { prix } from "@/lib/produits";
 
 const VIDE = { prenom: "", nom: "", email: "", telephone: "", adresse_rue: "", adresse_complement: "", code_postal: "", ville: "", message: "" };
 
-export default function PanierClient({ produits }) {
+export default function PanierClient({ produits, paiementEnLigne = false }) {
   const [lignes, setLignes] = useState(null);
   const [client, setClient] = useState(VIDE);
   const [connecte, setConnecte] = useState(false);
   const [etat, setEtat] = useState({ envoi: false, erreur: "", numero: null, compte: null, email: "" });
+  const [annule, setAnnule] = useState(false);
   useEffect(() => setLignes(lirePanier()), []);
+  // Retour depuis Stripe sans payer : le panier est gardé
+  useEffect(() => setAnnule(new URLSearchParams(window.location.search).get("paiement") === "annule"), []);
 
   // Cliente connectée : ses coordonnées sont pré-remplies
   useEffect(() => {
@@ -46,6 +49,8 @@ export default function PanierClient({ produits }) {
     });
     const json = await res.json().catch(() => ({}));
     if (!res.ok) return setEtat({ ...etat, envoi: false, erreur: json.erreur || "La demande n'a pas pu être envoyée. Réessaie, ou écris-moi à contact@aubatife.fr." });
+    // Paiement en ligne : direction la page de paiement sécurisée Stripe (le panier est vidé au retour)
+    if (json.url) { window.location.href = json.url; return; }
     ecrirePanier([]);
     setLignes([]);
     setEtat({ envoi: false, erreur: "", numero: json.numero, compte: json.compte, email: json.email });
@@ -87,6 +92,7 @@ export default function PanierClient({ produits }) {
   return (
     <main className="page page-etroite">
       <h1>Panier</h1>
+      {annule && detail.length > 0 && <p className="ess-erreur">Le paiement n&apos;a pas été effectué. Ton panier est toujours là : tu peux réessayer quand tu veux.</p>}
       {detail.length === 0 ? (
         <div className="vide">
           <p>Ton panier est vide.</p>
@@ -119,7 +125,9 @@ export default function PanierClient({ produits }) {
 
           <form className="formulaire commande" onSubmit={commander}>
             <h2>Tes coordonnées</h2>
-            <p className="note">Rien n&apos;est débité maintenant : tu m&apos;envoies ta demande, je te recontacte par e-mail (ou par téléphone si tu le souhaites) pour confirmer et convenir ensemble du paiement.</p>
+            {paiementEnLigne
+              ? <p className="note">Tu règles ensuite par carte sur la page de paiement sécurisée Stripe. Ta commande part en couture dès le paiement validé.</p>
+              : <p className="note">Rien n&apos;est débité maintenant : tu m&apos;envoies ta demande, je te recontacte par e-mail (ou par téléphone si tu le souhaites) pour confirmer et convenir ensemble du paiement.</p>}
             <div className="champs-duo">
               <label>Prénom *<input autoComplete="given-name" value={client.prenom} onChange={maj("prenom")} placeholder="Camille" /></label>
               <label>Nom *<input autoComplete="family-name" value={client.nom} onChange={maj("nom")} placeholder="Martin" /></label>
@@ -138,7 +146,9 @@ export default function PanierClient({ produits }) {
             <label>Un mot pour l&apos;atelier (facultatif)<textarea rows={2} value={client.message} onChange={maj("message")} placeholder="C'est pour un cadeau de naissance…" /></label>
             {!connecte && <p className="note">Un espace client est créé avec ton e-mail pour suivre ta commande. <Link href="/compte" className="lien-souligne">Déjà un compte ? Se connecter</Link></p>}
             {etat.erreur && <p className="ess-erreur">{etat.erreur}</p>}
-            <button className="bouton bouton-plein" disabled={etat.envoi}>{etat.envoi ? "Envoi…" : `Envoyer ma demande de commande · ${prix(total)}`}</button>
+            <button className="bouton bouton-plein" disabled={etat.envoi}>{etat.envoi
+              ? (paiementEnLigne ? "Ouverture du paiement…" : "Envoi…")
+              : paiementEnLigne ? `Payer ${prix(total)}` : `Envoyer ma demande de commande · ${prix(total)}`}</button>
           </form>
         </>
       )}

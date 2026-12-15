@@ -6,7 +6,7 @@ import { useSearchParams } from "next/navigation";
 
 const STATUTS = {
   nouvelle: ["Demande reçue", "L'atelier te recontacte sous 48 heures."],
-  payee: ["En cours de couture", "Ta commande est validée et en cours de réalisation."],
+  payee: ["En cours de couture", "Ta commande est payée et en cours de réalisation."],
   expediee: ["En route", "Ton colis a été remis au transporteur."],
   livree: ["Livrée", "Ta commande est arrivée. Merci !"],
   annulee: ["Non retenue", "Cette demande n'a pas pu aboutir."],

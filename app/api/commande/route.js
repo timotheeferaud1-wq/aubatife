@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase-admin";
-import { envoyerModele, paramsDemande, MODELES, EMAIL_ATELIER } from "@/lib/email";
+import { SITE_URL } from "@/lib/email";
+import { envoyerMailsCommande } from "@/lib/commandes";
+import { stripeActif, creerSessionPaiement } from "@/lib/stripe";
 import { normaliserEmail, emailValide, trouverOuCreerClient, clientConnecte } from "@/lib/comptes";
 import { PHOTOS_RETIREES } from "@/lib/catalogue";
 
@@ -67,28 +69,61 @@ export async function POST(req) {
     ? { id: connecte.id, nouveau: false, active: true }
     : await trouverOuCreerClient(db, { ...f }).catch(() => null);
 
-  const { data, error } = await db.from("commandes").insert({
-    ...client, lignes, total, client_id: compte?.id || null,
-    date_echeance: plusJours(7), date_livraison_prevue: plusJours(14),
-  }).select("numero").single();
-  if (error) return NextResponse.json({ erreur: error.message }, { status: 500 });
-
-  // Le stock des tailles suivies diminue
-  await Promise.all(lignes.map((l) => db.rpc("decrementer_stock", { p_slug: l.slug, p_taille: l.taille, p_quantite: l.quantite })));
-
-  // Vignette de chaque pièce pour les mails (photo produit en priorité)
+  // Vignette de chaque pièce (photo produit en priorité), pour les mails et la page de paiement
   const imageDe = (slug) => {
     const imgs = (produits.find((p) => p.slug === slug)?.produit_images || []).filter((x) => !PHOTOS_RETIREES.includes(x.url));
     return [...imgs].sort((a, b) => (a.role !== "packshot") - (b.role !== "packshot") || a.ordre - b.ordre)[0]?.url || null;
   };
-  const params = paramsDemande({ numero: data.numero, client, total, lignes: lignes.map((l) => ({ ...l, image: imageDe(l.slug) })) });
+  const lignesImg = lignes.map((l) => ({ ...l, image: imageDe(l.slug) }));
+  const paiementEnLigne = stripeActif();
 
-  // Mails Brevo : une alerte pour l'atelier (modèle 2), un récapitulatif pour la cliente (modèle 1).
-  // Un mail qui échoue ne bloque jamais la demande : elle est déjà dans le tableau de bord.
-  await Promise.allSettled([
-    envoyerModele({ modele: MODELES.alerteAtelier(), a: EMAIL_ATELIER(), params, repondreA: { email: client.email, name: client.nom } }),
-    envoyerModele({ modele: MODELES.recapClient(), a: client.email, nomA: client.nom, params }),
-  ]);
+  const { data, error } = await db.from("commandes").insert({
+    ...client, lignes: lignesImg, total, client_id: compte?.id || null,
+    // Payée en ligne : en attente du paiement jusqu'au retour de Stripe. Sinon : demande à valider par l'atelier.
+    ...(paiementEnLigne ? { statut: "attente_paiement", mode_paiement: "stripe" } : {}),
+    date_echeance: plusJours(7), date_livraison_prevue: plusJours(14),
+  }).select("*").single();
+  if (error) return NextResponse.json({ erreur: error.message }, { status: 500 });
+
+  // Le stock des tailles suivies diminue (rendu si le paiement n'aboutit pas)
+  await Promise.all(lignes.map((l) => db.rpc("decrementer_stock", { p_slug: l.slug, p_taille: l.taille, p_quantite: l.quantite })));
+
+  if (paiementEnLigne) {
+    const origine = req.headers.get("origin") || SITE_URL();
+    const absolue = (url) => (!url ? null : /^https?:\/\//.test(url) ? url : `${SITE_URL()}${url.startsWith("/") ? "" : "/"}${url}`);
+    try {
+      const session = await creerSessionPaiement({
+        mode: "payment",
+        locale: "fr",
+        currency: "eur",
+        customer_email: client.email,
+        client_reference_id: data.id,
+        metadata: { commande_id: data.id, numero: data.numero },
+        payment_intent_data: { description: `Commande Aubatifé n° ${data.numero}`, metadata: { commande_id: data.id, numero: data.numero } },
+        line_items: lignesImg.map((l) => ({
+          quantity: l.quantite,
+          price_data: {
+            currency: "eur",
+            unit_amount: Math.round(l.prix_unitaire * 100),
+            product_data: { name: `${l.nom} · ${l.taille}`, ...(absolue(l.image) ? { images: [absolue(l.image)] } : {}) },
+          },
+        })),
+        expires_at: Math.floor(Date.now() / 1000) + 60 * 60, // la commande se libère après 1 h sans paiement
+        success_url: `${origine}/panier/merci?session_id={CHECKOUT_SESSION_ID}`,
+        cancel_url: `${origine}/panier?paiement=annule`,
+      });
+      await db.from("commandes").update({ stripe_session_id: session.id }).eq("id", data.id);
+      return NextResponse.json({ url: session.url, numero: data.numero });
+    } catch (e) {
+      // Paiement impossible à ouvrir : la commande est mise de côté et le stock rendu
+      await db.from("commandes").update({ statut: "abandonnee" }).eq("id", data.id);
+      await Promise.all(lignes.map((l) => db.rpc("decrementer_stock", { p_slug: l.slug, p_taille: l.taille, p_quantite: -l.quantite })));
+      console.error("[stripe] session non créée :", e.message);
+      return NextResponse.json({ erreur: "Le paiement n'a pas pu s'ouvrir. Réessaie dans un instant, ou écris-moi à contact@aubatife.fr." }, { status: 502 });
+    }
+  }
+
+  await envoyerMailsCommande(data);
 
   return NextResponse.json({ numero: data.numero, total, compte: compte ? { nouveau: compte.nouveau, active: compte.active } : null, email: client.email });
 }

@@ -333,7 +333,7 @@ function Looks({ api }) {
 /* ---------------- Outils communs ---------------- */
 
 // Une demande arrive « en attente de validation ». Validée = paiement reçu et commande confirmée.
-const STATUTS = { nouvelle: "À valider", payee: "En réalisation", expediee: "En livraison", livree: "Livrée", annulee: "Refusée" };
+const STATUTS = { attente_paiement: "Paiement en cours", abandonnee: "Paiement abandonné", nouvelle: "À valider", payee: "En réalisation", expediee: "En livraison", livree: "Livrée", annulee: "Refusée" };
 const VALIDEES = ["payee", "expediee", "livree"];
 const estValidee = (c) => VALIDEES.includes(c.statut);
 const PERIODES = [["7", "7 jours"], ["30", "30 jours"], ["365", "12 mois"], ["tout", "Depuis le début"]];
@@ -348,7 +348,7 @@ const nbArticles = (c) => (c.lignes || []).reduce((s, l) => s + l.quantite, 0);
 function ventesParProduit(commandes) {
   const v = {};
   for (const c of commandes) {
-    if (c.statut === "annulee") continue;
+    if (["annulee", "attente_paiement", "abandonnee"].includes(c.statut)) continue;
     for (const l of c.lignes || []) {
       const x = (v[l.slug] ||= { quantite: 0, ca: 0 });
       x.quantite += l.quantite;
@@ -367,7 +367,7 @@ function Badge({ ton = "neutre", children }) {
   return <span className={`bo-badge bo-badge-${ton}`}>{children}</span>;
 }
 
-const TON_STATUT = { nouvelle: "alerte", payee: "ok", expediee: "info", livree: "ok", annulee: "danger" };
+const TON_STATUT = { attente_paiement: "info", abandonnee: "danger", nouvelle: "alerte", payee: "ok", expediee: "info", livree: "ok", annulee: "danger" };
 
 function EtatStock({ p }) {
   if (!stockSuivi(p)) return <span className="bo-gris">Sur commande</span>;
@@ -800,6 +800,19 @@ function FicheCommande({ c, api, majCommande, demanderTransition, ouvrirClient, 
       {c.statut === "expediee" && <button className="bouton bouton-plein bouton-petit" onClick={() => demanderTransition(c, "livree")}>✓ Marquer comme livrée</button>}
       {erreur && <p className="ess-erreur">{erreur}</p>}
 
+      {(c.mode_paiement === "stripe" || c.stripe_payment_intent) && (
+        <section className="bo-section">
+          <h3>Paiement</h3>
+          {c.payee_le
+            ? <p>Payée par carte (Stripe) le {dateHeure(c.payee_le)}</p>
+            : <p className="bo-gris">{c.statut === "abandonnee" ? "Paiement non abouti : la cliente a quitté la page de paiement." : "En attente du paiement sur Stripe."}</p>}
+          {c.stripe_payment_intent && (
+            <p><a className="lien-souligne" target="_blank" rel="noreferrer"
+              href={`https://dashboard.stripe.com/${String(c.stripe_session_id || "").startsWith("cs_test_") ? "test/" : ""}payments/${c.stripe_payment_intent}`}>Voir le paiement dans Stripe →</a></p>
+          )}
+        </section>
+      )}
+
       <section className="bo-section">
         <h3>Cliente</h3>
         <button className="bo-lien-client" onClick={() => ouvrirClient(cleClient(c))}>
@@ -1008,7 +1021,7 @@ function FicheClient({ x, api, majClient, ouvrirCommande }) {
   const k = x.compte;
   const [erreur, setErreur] = useState("");
   const produits = {};
-  for (const c of x.commandes.filter((c) => c.statut !== "annulee")) for (const l of c.lignes || []) {
+  for (const c of x.commandes.filter((c) => !["annulee", "attente_paiement", "abandonnee"].includes(c.statut))) for (const l of c.lignes || []) {
     const p = (produits[`${l.nom} · ${l.taille}`] ||= { quantite: 0 });
     p.quantite += l.quantite;
   }
