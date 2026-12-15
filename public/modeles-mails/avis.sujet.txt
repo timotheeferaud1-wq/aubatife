@@ -1,0 +1,2 @@
+Avis 5 jours après livraison (cliente)
+Ta commande n° {{ params.numero }} te plaît ?

@@ -6,10 +6,11 @@ import { useSearchParams } from "next/navigation";
 
 const STATUTS = {
   nouvelle: ["Demande reçue", "L'atelier te recontacte sous 48 heures."],
-  payee: ["En cours de couture", "Ta commande est payée et en cours de réalisation."],
+  payee: ["Commande payée", "Ta commande est confirmée : elle va bientôt passer à l'atelier."],
+  preparation: ["En cours de création", "Ta pièce est en train d'être cousue à l'atelier."],
   expediee: ["En route", "Ton colis a été remis au transporteur."],
   livree: ["Livrée", "Ta commande est arrivée. Merci !"],
-  annulee: ["Non retenue", "Cette demande n'a pas pu aboutir."],
+  annulee: ["Annulée", "Cette commande a été annulée."],
 };
 const euros = (n) => Number(n).toLocaleString("fr-FR", { style: "currency", currency: "EUR" });
 const date = (d) => new Date(d.length === 10 ? `${d}T12:00:00` : d).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
@@ -119,7 +120,7 @@ function Commandes({ commandes }) {
               <strong>N° {c.numero}</strong>
               <span className={`compte-statut statut-${c.statut}`}>{libelle}</span>
             </div>
-            <p className="note">Demandée le {date(c.created_at)}{c.statut === "payee" && c.date_livraison_prevue ? ` · livraison prévue vers le ${date(c.date_livraison_prevue)}` : ""}</p>
+            <p className="note">Commandée le {date(c.created_at)}{["payee", "preparation"].includes(c.statut) && c.date_livraison_prevue ? ` · livraison prévue vers le ${date(c.date_livraison_prevue)}` : ""}</p>
             <p>{detail}</p>
             {c.statut === "expediee" && c.numero_suivi && <p>Numéro de suivi : <strong>{c.numero_suivi}</strong></p>}
             <ul className="compte-lignes">

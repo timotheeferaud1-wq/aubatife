@@ -333,8 +333,8 @@ function Looks({ api }) {
 /* ---------------- Outils communs ---------------- */
 
 // Une demande arrive « en attente de validation ». Validée = paiement reçu et commande confirmée.
-const STATUTS = { attente_paiement: "Paiement en cours", abandonnee: "Paiement abandonné", nouvelle: "À valider", payee: "En réalisation", expediee: "En livraison", livree: "Livrée", annulee: "Refusée" };
-const VALIDEES = ["payee", "expediee", "livree"];
+const STATUTS = { attente_paiement: "Paiement en cours", abandonnee: "Paiement abandonné", nouvelle: "Demande sans paiement", payee: "Nouvelle commande", preparation: "En création", expediee: "Expédiée", livree: "Livrée", annulee: "Annulée" };
+const VALIDEES = ["payee", "preparation", "expediee", "livree"];
 const estValidee = (c) => VALIDEES.includes(c.statut);
 const PERIODES = [["7", "7 jours"], ["30", "30 jours"], ["365", "12 mois"], ["tout", "Depuis le début"]];
 const dateCourte = (d) => new Date(d).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" });
@@ -367,7 +367,7 @@ function Badge({ ton = "neutre", children }) {
   return <span className={`bo-badge bo-badge-${ton}`}>{children}</span>;
 }
 
-const TON_STATUT = { attente_paiement: "info", abandonnee: "danger", nouvelle: "alerte", payee: "ok", expediee: "info", livree: "ok", annulee: "danger" };
+const TON_STATUT = { attente_paiement: "neutre", abandonnee: "danger", nouvelle: "alerte", payee: "alerte", preparation: "info", expediee: "info", livree: "ok", annulee: "danger" };
 
 function EtatStock({ p }) {
   if (!stockSuivi(p)) return <span className="bo-gris">Sur commande</span>;
@@ -424,9 +424,10 @@ function VueEnsemble({ produits, commandes, messages, aller, ouvrirProduit, ouvr
     .slice(0, 5);
 
   const aTraiter = [
-    { n: commandes.filter((c) => c.statut === "nouvelle").length, libelle: ["demande à valider", "demandes à valider"], aller: "commandes" },
-    { n: commandes.filter((c) => c.statut === "payee").length, libelle: ["commande en réalisation", "commandes en réalisation"], aller: "commandes" },
-    { n: commandes.filter((c) => c.statut === "payee" && c.date_echeance && c.date_echeance < new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Paris" })).length, libelle: ["commande en retard", "commandes en retard"], aller: "commandes" },
+    { n: commandes.filter((c) => c.statut === "nouvelle").length, libelle: ["demande sans paiement", "demandes sans paiement"], aller: "commandes" },
+    { n: commandes.filter((c) => c.statut === "payee").length, libelle: ["nouvelle commande à lancer", "nouvelles commandes à lancer"], aller: "commandes" },
+    { n: commandes.filter((c) => c.statut === "preparation").length, libelle: ["commande en création", "commandes en création"], aller: "commandes" },
+    { n: commandes.filter((c) => ["payee", "preparation"].includes(c.statut) && c.date_echeance && c.date_echeance < new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Paris" })).length, libelle: ["commande en retard", "commandes en retard"], aller: "commandes" },
     { n: messages.filter((m) => !m.traite).length, libelle: ["message non lu", "messages non lus"], aller: "messages" },
     { n: produits.filter(enRupture).length, libelle: ["produit en rupture", "produits en rupture"], aller: "produits" },
   ];
@@ -621,14 +622,17 @@ function Tiroir({ titre, sousTitre, onFermer, children }) {
 
 /* ---------------- Commandes : Kanban ---------------- */
 
+// Chaque passage à l'étape suivante peut envoyer un mail à la cliente (création, expédition) ;
+// l'avis est demandé automatiquement 5 jours après la livraison.
 const COLONNES = [
-  ["nouvelle", "À valider", "Demandes reçues, à confirmer avec la cliente"],
-  ["payee", "En cours de réalisation", "Payées, à coudre avant l'échéance"],
-  ["expediee", "En cours de livraison", "Colis remis au transporteur"],
-  ["livree", "Livrées", ""],
-  ["annulee", "Refusées", ""],
+  ["nouvelle", "Demandes sans paiement", "Anciennes demandes, avant le paiement en ligne"],
+  ["payee", "Nouvelles commandes", "Payées, à lancer en création"],
+  ["preparation", "En création", "Pièces en cours de couture"],
+  ["expediee", "Expédiées", "Colis remis au transporteur"],
+  ["livree", "Livrées", "Avis demandé 5 jours après"],
 ];
-const ORDRE_ETAPES = COLONNES.map(([id]) => id);
+const ETAPES_DEPLACEMENT = [...COLONNES.filter(([id]) => id !== "nouvelle"), ["annulee", "Annulée"]];
+const ORDRE_ETAPES = ["nouvelle", "payee", "preparation", "expediee", "livree", "annulee"];
 const TRANSPORTEURS = [["colissimo", "Colissimo"], ["lettre_suivie", "La Poste (lettre suivie)"], ["mondial_relay", "Mondial Relay"], ["autre", "Autre"]];
 const LIENS_SUIVI = {
   colissimo: (n) => `https://www.laposte.fr/outils/suivre-vos-envois?code=${encodeURIComponent(n)}`,
@@ -643,10 +647,10 @@ const villeDe = (c) => (c.code_postal ? `${c.code_postal} ${c.ville || ""}` : (c
 const cleClient = (c) => String(c.email || "").toLowerCase();
 
 function Echeance({ c }) {
-  if (c.statut !== "payee" || !c.date_echeance) return null;
+  if (!["payee", "preparation"].includes(c.statut) || !c.date_echeance) return null;
   const j = joursAvant(c.date_echeance);
   const ton = j < 0 ? "danger" : j <= 2 ? "alerte" : "neutre";
-  const texte = j < 0 ? `En retard de ${-j} j` : j === 0 ? "À finir aujourd'hui" : `Échéance ${dateJour(c.date_echeance)} · J-${j}`;
+  const texte = j < 0 ? `En retard de ${-j} j` : j === 0 ? "À expédier aujourd'hui" : `Expédition ${dateJour(c.date_echeance)} · J-${j}`;
   return <Badge ton={ton}>{texte}</Badge>;
 }
 
@@ -668,49 +672,49 @@ function Modale({ titre, onFermer, children }) {
 
 // Toute la logique des garde-fous : chaque changement d'étape passe par cette fenêtre.
 function ModaleTransition({ cmd, vers, api, onFait, onAnnuler }) {
-  const [paye, setPaye] = useState(false);
   const [echeance, setEcheance] = useState(cmd.date_echeance || plusJours(aujourdhui(), 7));
-  const [livraison, setLivraison] = useState(cmd.date_livraison_prevue || plusJours(aujourdhui(), 14));
+  const [livraison, setLivraison] = useState(cmd.date_livraison_prevue || plusJours(aujourdhui(), 10));
   const [suivi, setSuivi] = useState(cmd.numero_suivi || "");
   const [transporteur, setTransporteur] = useState(cmd.transporteur || "colissimo");
   const [envoyerMail, setEnvoyerMail] = useState(true);
   const [etat, setEtat] = useState({ envoi: false, erreur: "" });
   const de = STATUTS[cmd.statut], a = STATUTS[vers];
   const recule = ORDRE_ETAPES.indexOf(vers) < ORDRE_ETAPES.indexOf(cmd.statut) && vers !== "annulee";
-
-  const peutValider =
-    vers === "payee" && cmd.statut === "nouvelle" ? paye && echeance && livraison
-    : vers === "expediee" ? suivi.trim().length >= 6
-    : true;
+  const prenom = cmd.prenom || cmd.nom.split(" ")[0];
+  const peutValider = vers === "expediee" ? suivi.trim().length >= 6 : true;
 
   async function valider(e) {
     e.preventDefault();
     if (!peutValider) return;
     setEtat({ envoi: true, erreur: "" });
     const corps = { id: cmd.id, statut: vers };
-    if (vers === "payee") Object.assign(corps, { date_echeance: echeance, date_livraison_prevue: livraison });
-    if (vers === "expediee") Object.assign(corps, { numero_suivi: suivi.trim(), transporteur, envoyerMail, date_livraison_prevue: livraison });
+    if (vers === "preparation") Object.assign(corps, { date_echeance: echeance, date_livraison_prevue: livraison, envoyerMail: envoyerMail && !recule });
+    if (vers === "expediee") Object.assign(corps, { numero_suivi: suivi.trim(), transporteur, envoyerMail: envoyerMail && !recule, date_livraison_prevue: livraison });
     try {
       const r = await api("/api/admin/commandes", { methode: "PATCH", corps });
       onFait(r.commande, r.mail);
     } catch (err) { setEtat({ envoi: false, erreur: err.message }); }
   }
 
-  const titres = { payee: "Valider la commande", expediee: "Passer en livraison", annulee: "Refuser la demande", livree: "Marquer comme livrée", nouvelle: "Remettre à valider" };
+  const titres = {
+    nouvelle: "Remettre en demande", payee: "Remettre en nouvelle commande", preparation: "Lancer la création",
+    expediee: "Expédier la commande", livree: "Marquer comme livrée", annulee: "Annuler la commande",
+  };
   return (
     <Modale titre={`${titres[vers]} · #${cmd.numero}`} onFermer={onAnnuler}>
       <form className="bo-modale-corps" onSubmit={valider}>
         <p className="bo-gris">{cmd.nom} · {euros(cmd.total)} · {de} → <strong>{a}</strong></p>
 
-        {vers === "payee" && cmd.statut === "nouvelle" && (
+        {vers === "preparation" && (
           <>
-            <label className="bo-coche"><input type="checkbox" checked={paye} onChange={(e) => setPaye(e.target.checked)} />
-              J&apos;ai reçu le paiement et tout est confirmé avec {cmd.prenom || cmd.nom.split(" ")[0]}</label>
             <div className="bo-grille-2">
-              <label className="bo-champ">Échéance de couture<input type="date" value={echeance} onChange={(e) => setEcheance(e.target.value)} /></label>
-              <label className="bo-champ">Livraison prévue chez la cliente<input type="date" value={livraison} onChange={(e) => setLivraison(e.target.value)} /></label>
+              <label className="bo-champ">Expédition prévue<input type="date" value={echeance} onChange={(e) => setEcheance(e.target.value)} /></label>
+              <label className="bo-champ">Livraison prévue<input type="date" value={livraison} onChange={(e) => setLivraison(e.target.value)} /></label>
             </div>
-            <p className="bo-aide">Par défaut : 1 semaine de couture, puis 1 semaine de transport après la demande.</p>
+            {!recule && (
+              <label className="bo-coche"><input type="checkbox" checked={envoyerMail} onChange={(e) => setEnvoyerMail(e.target.checked)} />
+                Envoyer à {prenom} le mail « Ta pièce est en cours de création » (avec la date d&apos;expédition prévue)</label>
+            )}
           </>
         )}
 
@@ -723,22 +727,27 @@ function ModaleTransition({ cmd, vers, api, onFait, onAnnuler }) {
               </label>
               <label className="bo-champ">Livraison prévue<input type="date" value={livraison} onChange={(e) => setLivraison(e.target.value)} /></label>
             </div>
-            <label className="bo-coche"><input type="checkbox" checked={envoyerMail} onChange={(e) => setEnvoyerMail(e.target.checked)} />
-              Envoyer à {cmd.email} le mail « Ta commande est en route » avec ce numéro de suivi</label>
-            {!peutValider && <p className="bo-aide">Le numéro de suivi est obligatoire pour passer en livraison.</p>}
+            {!recule && (
+              <label className="bo-coche"><input type="checkbox" checked={envoyerMail} onChange={(e) => setEnvoyerMail(e.target.checked)} />
+                Envoyer à {prenom} le mail « Ta commande a été expédiée » avec le lien de suivi</label>
+            )}
+            {!peutValider && <p className="bo-aide">Le numéro de suivi est obligatoire pour expédier.</p>}
           </>
         )}
 
-        {vers === "annulee" && <p>La demande sera classée « Refusée » et ses pièces seront remises en stock. Pense à prévenir la cliente.</p>}
-        {vers === "livree" && <p>Le colis est bien arrivé chez {cmd.nom} ?</p>}
-        {recule && <p className="bo-aide">Tu ramènes la commande à une étape précédente.</p>}
+        {vers === "livree" && <p>Le colis est bien arrivé chez {cmd.nom} ? Un mail lui demandant son avis partira automatiquement dans 5 jours.</p>}
+        {vers === "annulee" && (
+          <p>La commande sera annulée et ses pièces remises en stock. Aucun mail n&apos;est envoyé : préviens {prenom}
+            {cmd.payee_le ? " et rembourse-la depuis Stripe (lien dans la fiche de la commande)." : "."}</p>
+        )}
+        {recule && <p className="bo-aide">Tu ramènes la commande à une étape précédente : aucun mail n&apos;est envoyé.</p>}
 
         {etat.erreur && <p className="ess-erreur">{etat.erreur}</p>}
         <div className="admin-ligne">
           <button className={`bouton bouton-petit ${vers === "annulee" ? "bouton-danger" : "bouton-plein"}`} disabled={!peutValider || etat.envoi}>
             {etat.envoi ? "…" : titres[vers]}
           </button>
-          <button type="button" className="bouton bouton-clair bouton-petit" onClick={onAnnuler}>Annuler</button>
+          <button type="button" className="bouton bouton-clair bouton-petit" onClick={onAnnuler}>Fermer</button>
         </div>
       </form>
     </Modale>
@@ -777,7 +786,10 @@ function FicheCommande({ c, api, majCommande, demanderTransition, ouvrirClient, 
     catch (e) { majCommande(c.id, avant); setErreur(e.message); }
   };
   const lien = c.numero_suivi && LIENS_SUIVI[c.transporteur]?.(c.numero_suivi);
-  const etapes = [["Demande reçue", c.created_at], ["Validée", c.validee_le], ["Expédiée", c.expediee_le], ["Livrée", c.livree_le]];
+  const etapes = [
+    ["Commande reçue", c.created_at], ["Payée", c.payee_le], ["En création", c.preparation_le], ["Mail « en création »", c.mail_preparation_le],
+    ["Expédiée", c.expediee_le], ["Mail d'expédition", c.mail_expedition_le], ["Livrée", c.livree_le], ["Mail d'avis", c.avis_envoye_le],
+  ].filter(([l, d]) => d || !l.startsWith("Mail"));
 
   return (
     <>
@@ -786,17 +798,12 @@ function FicheCommande({ c, api, majCommande, demanderTransition, ouvrirClient, 
         <label className="bo-champ bo-champ-ligne">Déplacer vers
           <select value="" onChange={(e) => e.target.value && demanderTransition(c, e.target.value)}>
             <option value="">Choisir une étape…</option>
-            {COLONNES.filter(([id]) => id !== c.statut).map(([id, l]) => <option key={id} value={id}>{l}</option>)}
+            {ETAPES_DEPLACEMENT.filter(([id]) => id !== c.statut).map(([id, l]) => <option key={id} value={id}>{l}</option>)}
           </select>
         </label>
       </div>
-      {c.statut === "nouvelle" && (
-        <div className="admin-ligne">
-          <button className="bouton bouton-plein bouton-petit" onClick={() => demanderTransition(c, "payee")}>✓ Valider la commande</button>
-          <button className="bouton bouton-clair bouton-petit" onClick={() => demanderTransition(c, "annulee")}>✕ Refuser</button>
-        </div>
-      )}
-      {c.statut === "payee" && <button className="bouton bouton-plein bouton-petit" onClick={() => demanderTransition(c, "expediee")}>📦 Expédier (numéro de suivi)</button>}
+      {["nouvelle", "payee"].includes(c.statut) && <button className="bouton bouton-plein bouton-petit" onClick={() => demanderTransition(c, "preparation")}>✂ Lancer la création (mail à la cliente)</button>}
+      {c.statut === "preparation" && <button className="bouton bouton-plein bouton-petit" onClick={() => demanderTransition(c, "expediee")}>📦 Expédier (numéro de suivi)</button>}
       {c.statut === "expediee" && <button className="bouton bouton-plein bouton-petit" onClick={() => demanderTransition(c, "livree")}>✓ Marquer comme livrée</button>}
       {erreur && <p className="ess-erreur">{erreur}</p>}
 
@@ -899,7 +906,7 @@ function Commandes({ commandes, api, majCommande, ouverte, setOuverte, ouvrirCli
     if (cmd) demanderTransition(cmd, vers);
   };
   // Tri : échéance la plus proche d'abord en réalisation, les plus récentes ailleurs
-  const trier = (col, xs) => col === "payee"
+  const trier = (col, xs) => ["payee", "preparation"].includes(col)
     ? [...xs].sort((a, b) => String(a.date_echeance).localeCompare(String(b.date_echeance)))
     : xs;
 
@@ -916,7 +923,7 @@ function Commandes({ commandes, api, majCommande, ouverte, setOuverte, ouvrirCli
 
       {vue === "kanban" ? (
         <div className="bo-kanban">
-          {COLONNES.map(([id, titre, aide]) => {
+          {COLONNES.filter(([id]) => id !== "nouvelle" || liste.some((x) => x.statut === "nouvelle")).map(([id, titre, aide]) => {
             const cartes = trier(id, liste.filter((x) => x.statut === id));
             const somme = cartes.reduce((s, x) => s + Number(x.total), 0);
             return (
@@ -949,7 +956,7 @@ function Commandes({ commandes, api, majCommande, ouverte, setOuverte, ouvrirCli
                     <td>{dateHeure(x.created_at)}</td>
                     <td>{x.nom}<span className="bo-gris bo-bloc">{villeDe(x)}</span></td>
                     <td>{nbArticles(x)}</td>
-                    <td>{x.statut === "payee" ? <Echeance c={x} /> : <span className="bo-gris">—</span>}</td>
+                    <td>{["payee", "preparation"].includes(x.statut) ? <Echeance c={x} /> : <span className="bo-gris">—</span>}</td>
                     <td><Badge ton={TON_STATUT[x.statut]}>{STATUTS[x.statut]}</Badge></td>
                     <td className="droite">{euros(x.total)}</td>
                   </tr>
@@ -962,7 +969,7 @@ function Commandes({ commandes, api, majCommande, ouverte, setOuverte, ouvrirCli
       )}
 
       {c && (
-        <Tiroir titre={`${c.statut === "nouvelle" ? "Demande" : "Commande"} #${c.numero}`} sousTitre={`Reçue le ${dateHeure(c.created_at)}`} onFermer={() => setOuverte(null)}>
+        <Tiroir titre={`Commande #${c.numero}`} sousTitre={`Reçue le ${dateHeure(c.created_at)}`} onFermer={() => setOuverte(null)}>
           <FicheCommande key={c.id} c={c} api={api} majCommande={majCommande} demanderTransition={demanderTransition}
             ouvrirClient={ouvrirClient} nbCommandesClient={parClient[cleClient(c)] || 1} />
         </Tiroir>
@@ -973,8 +980,9 @@ function Commandes({ commandes, api, majCommande, ouverte, setOuverte, ouvrirCli
           onFait={(cmd, mail) => {
             majCommande(cmd.id, cmd);
             setTransition(null);
-            setInfo(mail === "envoye" ? `#${cmd.numero} est en livraison : le mail de suivi est parti chez ${cmd.email}.`
-              : mail === "echec" ? `#${cmd.numero} est en livraison, mais le mail de suivi n'a pas pu partir. Préviens la cliente à la main.`
+            setInfo(mail === "envoye" ? `#${cmd.numero} → ${STATUTS[cmd.statut]} : le mail est parti chez ${cmd.email}.`
+              : mail === "echec" ? `#${cmd.numero} → ${STATUTS[cmd.statut]}, mais le mail n'a pas pu partir. Préviens la cliente à la main.`
+              : cmd.statut === "livree" ? `#${cmd.numero} est livrée : le mail d'avis partira dans 5 jours.`
               : `#${cmd.numero} → ${STATUTS[cmd.statut]}`);
           }} />
       )}
@@ -1338,7 +1346,7 @@ function Back({ api, deconnecter }) {
 
   const p = donnees?.produits.find((x) => x.slug === produitOuvert);
   const badges = donnees ? {
-    commandes: donnees.commandes.filter((c) => c.statut === "nouvelle").length,
+    commandes: donnees.commandes.filter((c) => ["nouvelle", "payee"].includes(c.statut)).length,
     messages: donnees.messages.filter((m) => !m.traite).length,
   } : {};
 

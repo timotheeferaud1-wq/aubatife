@@ -1,0 +1,2 @@
+Commande expédiée (cliente)
+Ta commande n° {{ params.numero }} a été expédiée

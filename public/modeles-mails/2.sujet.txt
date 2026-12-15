@@ -1,0 +1,2 @@
+Nouvelle commande (atelier)
+Nouvelle commande n° {{ params.numero }} · {{ params.total }}

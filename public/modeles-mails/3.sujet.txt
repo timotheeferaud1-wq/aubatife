@@ -1,0 +1,2 @@
+Code de vérification (espace client)
+Ton code Aubatifé : {{ params.code }}

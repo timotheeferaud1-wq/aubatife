@@ -1,12 +1,5 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
-  "redirects": [
-    {
-      "source": "/:chemin*",
-      "has": [{ "type": "host", "value": "aubatife-alpha.vercel.app" }],
-      "destination": "https://www.aubatife.fr/:chemin*",
-      "permanent": true
-    }
-  ]
+  "crons": [{ "path": "/api/cron/avis", "schedule": "0 8 * * *" }]
 }

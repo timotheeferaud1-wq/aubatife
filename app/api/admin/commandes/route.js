@@ -4,8 +4,9 @@ import { refusAdmin } from "@/lib/admin";
 import { envoyerModele, MODELES, TRANSPORTEURS, lienSuivi, dateLongue, paramsDemande } from "@/lib/email";
 
 const non = (msg, status = 400) => NextResponse.json({ erreur: msg }, { status });
-// nouvelle = à valider · payee = en cours de réalisation · expediee = en cours de livraison · livree · annulee = refusée
-const STATUTS = ["nouvelle", "payee", "expediee", "livree", "annulee"];
+// payee = nouvelle commande payée · preparation = en cours de création · expediee · livree · annulee
+// (nouvelle = ancienne demande sans paiement en ligne ; attente_paiement / abandonnee = gérées par Stripe)
+const STATUTS = ["nouvelle", "payee", "preparation", "expediee", "livree", "annulee"];
 const dateValide = (v) => /^\d{4}-\d{2}-\d{2}$/.test(String(v || ""));
 const texte = (v, max) => String(v ?? "").trim().slice(0, max);
 
@@ -44,7 +45,8 @@ export async function PATCH(req) {
     maj.statut = statut;
     const maintenant = new Date().toISOString();
     if (statut === "payee" && !avant.validee_le) maj.validee_le = maintenant;
-    if (statut === "livree") maj.livree_le = maintenant;
+    if (statut === "preparation" && !avant.preparation_le) maj.preparation_le = maintenant;
+    if (statut === "livree") { maj.livree_le = maintenant; maj.avis_envoye_le = null; } // le mail d'avis part 5 jours après
     if (statut === "expediee") {
       const numero = texte(corps.numero_suivi, 60);
       if (numero.length < 6) return non("Le numéro de suivi est obligatoire pour passer la commande en livraison.");
@@ -66,22 +68,28 @@ export async function PATCH(req) {
     }
   }
 
-  // Mail « ton colis est en route » avec le numéro de suivi
+  // Mails à la cliente : « ta pièce est en cours de création » et « ta commande est en route »
   let mail = null;
-  if (changeEtape && statut === "expediee" && corps.envoyerMail !== false) {
+  if (changeEtape && ["preparation", "expediee"].includes(statut) && corps.envoyerMail !== false) {
     const apres = { ...avant, ...maj };
-    const base = paramsDemande({ numero: apres.numero, client: apres, total: apres.total, lignes: apres.lignes || [] });
-    const r = await envoyerModele({
-      modele: MODELES.expedition(), a: apres.email, nomA: apres.nom,
-      params: {
-        ...base,
-        numero_suivi: apres.numero_suivi,
-        transporteur: TRANSPORTEURS[apres.transporteur]?.nom || "Transporteur",
-        lien_suivi: lienSuivi(apres.transporteur, apres.numero_suivi),
-        date_livraison: dateLongue(apres.date_livraison_prevue),
-      },
-    });
+    const base = paramsDemande({ numero: apres.numero, client: apres, total: apres.total, lignes: apres.lignes || [], date: apres.created_at });
+    const r = statut === "preparation"
+      ? await envoyerModele({
+        modele: MODELES.preparation(), a: apres.email, nomA: apres.nom,
+        params: { ...base, ...(apres.date_echeance ? { date_expedition: dateLongue(apres.date_echeance) } : {}) },
+      })
+      : await envoyerModele({
+        modele: MODELES.expedition(), a: apres.email, nomA: apres.nom,
+        params: {
+          ...base,
+          numero_suivi: apres.numero_suivi,
+          transporteur: TRANSPORTEURS[apres.transporteur]?.nom || "Transporteur",
+          lien_suivi: lienSuivi(apres.transporteur, apres.numero_suivi),
+          date_livraison: dateLongue(apres.date_livraison_prevue),
+        },
+      });
     mail = r.envoye ? "envoye" : "echec";
+    if (r.envoye) await db.from("commandes").update({ [statut === "preparation" ? "mail_preparation_le" : "mail_expedition_le"]: new Date().toISOString() }).eq("id", id);
   }
 
   return NextResponse.json({ ok: true, commande: { ...avant, ...maj }, mail });

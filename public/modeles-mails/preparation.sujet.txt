@@ -1,0 +1,2 @@
+Commande en cours de création (cliente)
+Ta commande n° {{ params.numero }} est en cours de création

@@ -843,7 +843,7 @@ h1, h2, h3, .accueil-hero-texte h1, .page h1, .qsj-texte h1 { color: var(--rose-
 .compte-carte { background: var(--creme); color: var(--encre); border-radius: var(--rayon); padding: 1.1rem 1.3rem; display: flex; flex-direction: column; gap: 0.35rem; --gris: #5e4c40; }
 .compte-carte-haut { display: flex; justify-content: space-between; align-items: center; gap: 1rem; font-family: var(--titre); }
 .compte-statut { font-size: 0.78rem; padding: 0.2rem 0.65rem; border-radius: 999px; background: #efe3cf; font-family: "DM Sans", sans-serif; }
-.compte-statut.statut-payee { background: #e3ecd5; }
+.compte-statut.statut-payee, .compte-statut.statut-preparation { background: #e3ecd5; }
 .compte-statut.statut-expediee { background: #dbe6f3; }
 .compte-statut.statut-livree { background: #d9eadf; }
 .compte-statut.statut-annulee { background: #eedada; }
@@ -866,6 +866,7 @@ h1, h2, h3, .accueil-hero-texte h1, .page h1, .qsj-texte h1 { color: var(--rose-
 .bo-kanban-col header p { font-size: 0.76rem; }
 .bo-kanban-col.col-nouvelle header h2::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: #d08a1e; }
 .bo-kanban-col.col-payee header h2::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: #a3305b; }
+.bo-kanban-col.col-preparation header h2::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: #7a5bb0; }
 .bo-kanban-col.col-expediee header h2::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: #3f6fb5; }
 .bo-kanban-col.col-livree header h2::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: #3d8a5a; }
 .bo-kanban-col.col-annulee header h2::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: #9a9188; }
@@ -876,6 +877,7 @@ h1, h2, h3, .accueil-hero-texte h1, .page h1, .qsj-texte h1 { color: var(--rose-
 .bo-kanban-carte:active { cursor: grabbing; }
 .bo-kanban-carte.nouvelle { border-left-color: #d08a1e; }
 .bo-kanban-carte.payee { border-left-color: #a3305b; }
+.bo-kanban-carte.preparation { border-left-color: #7a5bb0; }
 .bo-kanban-carte.expediee { border-left-color: #3f6fb5; }
 .bo-kanban-carte.annulee, .bo-kanban-carte.livree { opacity: 0.75; }
 .bo-kanban-carte-haut { display: flex; justify-content: space-between; gap: 0.5rem; }

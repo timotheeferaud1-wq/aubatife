@@ -1,0 +1,2 @@
+Confirmation de commande (cliente)
+Confirmation de ta commande n° {{ params.numero }}
