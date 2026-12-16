@@ -251,7 +251,7 @@ h1, h2, h3, .logo { font-family: var(--titre); font-weight: 500; letter-spacing:
   .logo { font-size: 1.6rem; }
   .annonce { font-size: 0.72rem; }
   .grille { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 0.9rem; }
-  .accueil-hero { grid-template-columns: 1fr; padding: 2rem 1.2rem; gap: 2rem; }
+  .accueil-hero { grid-template-columns: minmax(0, 1fr); padding: 2rem 1.2rem; gap: 2rem; }
   .accueil-hero-images { height: 380px; }
   .bandeau-valeurs { gap: 0.6rem 1.4rem; font-size: 0.82rem; }
   .section { padding: 3rem 1.2rem 0; }
@@ -260,12 +260,12 @@ h1, h2, h3, .logo { font-family: var(--titre); font-weight: 500; letter-spacing:
   .univers::-webkit-scrollbar { display: none; }
   .univers-carte { flex: 0 0 72%; scroll-snap-align: start; }
   .univers-titre { font-size: 1.05rem; }
-  .histoire { grid-template-columns: 1fr; gap: 2rem; padding: 0 1.2rem; margin-top: 3.5rem; }
+  .histoire { grid-template-columns: minmax(0, 1fr); gap: 2rem; padding: 0 1.2rem; margin-top: 3.5rem; }
   .essayage-teaser { margin: 3.5rem 1.2rem 0; padding: 3rem 1.5rem; }
   .page { padding: 1.5rem 1.2rem 4rem; }
-  .fiche, .qsj { grid-template-columns: 1fr; gap: 2rem; }
+  .fiche, .qsj { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
   .galerie { position: static; }
-  .valeurs { grid-template-columns: 1fr; padding: 2rem 1.5rem; margin: 3rem 0; }
+  .valeurs { grid-template-columns: minmax(0, 1fr); padding: 2rem 1.5rem; margin: 3rem 0; }
   .barre-outils { flex-direction: column; align-items: flex-start; }
   .panier li { grid-template-columns: 56px 1fr auto; }
   .panier li > span:last-child { grid-column: 2 / -1; text-align: right; }
@@ -374,7 +374,7 @@ a:hover .logo-marque::after { animation: couture 1.2s linear infinite; }
 .studio-ref small { color: var(--gris); font-size: 0.65rem; }
 .studio-etapes { padding-left: 1.2rem; font-size: 0.86rem; color: var(--gris); display: flex; flex-direction: column; gap: 0.3rem; }
 @media (max-width: 900px) {
-  .studio-grille { grid-template-columns: 1fr; gap: 1.5rem; }
+  .studio-grille { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
   .studio-resultat { position: static; }
   .studio-pieces { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .studio-bloc { padding: 1.1rem; }
@@ -437,7 +437,7 @@ a:hover .logo-marque::after { animation: couture 1.2s linear infinite; }
 .fiche-look:hover { background: var(--creme); }
 
 @media (max-width: 900px) {
-  .looks-grille { grid-template-columns: 1fr; gap: 1.2rem; }
+  .looks-grille { grid-template-columns: minmax(0, 1fr); gap: 1.2rem; }
   .looks-scene { padding: 1.2rem 1rem 1rem; border-radius: 22px; }
   .looks-mannequin { max-width: 260px; }
   .bouton-look-flottant { right: 0.9rem; bottom: 0.9rem; padding: 0.7rem 1rem; font-size: 0.85rem; }
@@ -457,7 +457,7 @@ a:hover .logo-marque::after { animation: couture 1.2s linear infinite; }
 .accueil-look { max-width: 560px; margin: 0 auto; }
 .looks-entete .lien-souligne { display: inline-block; margin-top: -1rem; margin-bottom: 1.5rem; }
 @media (max-width: 900px) {
-  .lookbook-grille { grid-template-columns: 1fr; gap: 2.5rem; }
+  .lookbook-grille { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; }
 }
 
 /* ---------- Personnalisation du mannequin ---------- */
@@ -491,7 +491,7 @@ a:hover .logo-marque::after { animation: couture 1.2s linear infinite; }
 .ep-vignettes button.actif { border-color: var(--accent); }
 .ep-origine { display: flex !important; align-items: center; justify-content: center; text-align: center; aspect-ratio: 4 / 5; background: var(--doux); border-radius: 10px; color: var(--gris); }
 @media (max-width: 900px) {
-  .ep-grille { grid-template-columns: 1fr; gap: 1.2rem; }
+  .ep-grille { grid-template-columns: minmax(0, 1fr); gap: 1.2rem; }
   .ep-vignettes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 .studio-astuce { background: var(--creme); border-radius: 12px; padding: 0.8rem 1rem; font-size: 0.88rem; border-left: 3px solid var(--accent); }
@@ -623,7 +623,7 @@ h1, h2, h3, .logo { font-weight: 700; letter-spacing: 0; }
 .admin-points li { display: flex; justify-content: space-between; align-items: center; background: var(--doux); border-radius: 10px; padding: 0.1rem 0.7rem; }
 .admin-points li.actif { outline: 2px solid var(--accent); }
 .admin-points .bouton-texte { margin: 0; padding: 0.3rem 0; text-align: left; }
-@media (max-width: 760px) { .admin-look { grid-template-columns: 1fr; } }
+@media (max-width: 760px) { .admin-look { grid-template-columns: minmax(0, 1fr); } }
 
 /* ================= Back-office boutique (/admin) ================= */
 body:has(.bo) .annonce, body:has(.bo) .entete, body:has(.bo) .pied, body:has(.bo) .bouton-look-flottant,
@@ -746,10 +746,10 @@ th.droite .bo-tri { flex-direction: row; }
 
 @media (max-width: 960px) {
   .bo-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .bo-deux { grid-template-columns: 1fr; }
+  .bo-deux { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 760px) {
-  .bo { grid-template-columns: 1fr; }
+  .bo { grid-template-columns: minmax(0, 1fr); }
   .bo-menu { position: sticky; top: 0; height: auto; z-index: 20; padding: 0.7rem 0.8rem; gap: 0; border-right: none; border-bottom: 1px solid var(--bo-bord); }
   .bo-burger { display: block; }
   .bo-menu nav, .bo-menu-bas { display: none; }
@@ -830,7 +830,7 @@ h1, h2, h3, .accueil-hero-texte h1, .page h1, .qsj-texte h1 { color: var(--rose-
 .champs-duo { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
 .champs-cp { grid-template-columns: 9rem 1fr; }
 .formulaire-sous-titre { font-size: 1.05rem; margin-top: 0.4rem; }
-@media (max-width: 560px) { .champs-duo, .champs-cp { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .champs-duo, .champs-cp { grid-template-columns: minmax(0, 1fr); } }
 .merci-demande .merci-compte { display: flex; flex-direction: column; align-items: center; gap: 0.9rem; }
 
 /* ---------- Espace client ---------- */
@@ -896,7 +896,7 @@ h1, h2, h3, .accueil-hero-texte h1, .page h1, .qsj-texte h1 { color: var(--rose-
 .bo-coche { display: flex; gap: 0.6rem; align-items: flex-start; font-size: 0.9rem; cursor: pointer; }
 .bo-coche input { margin-top: 0.25rem; accent-color: #a3305b; width: 16px; height: 16px; }
 .bo-grille-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
-@media (max-width: 520px) { .bo-grille-2 { grid-template-columns: 1fr; } }
+@media (max-width: 520px) { .bo-grille-2 { grid-template-columns: minmax(0, 1fr); } }
 .bo-aide { font-size: 0.8rem; color: #7a6f66; }
 
 /* Fiches commande et client */
@@ -1190,3 +1190,23 @@ h1, h2, h3, .logo-marque, .lien-nav, .bouton, .surtitre, .carte-prix, .fiche-pri
 :is(input, select, textarea):focus-visible { outline: 2px solid var(--or-clair); outline-offset: 2px; }
 .commande-fenetre :is(input, select, textarea):focus-visible { outline-color: var(--kaki); }
 :is(.bo, .bo-connexion, .admin) :is(input, select, textarea) { border-color: var(--bo-bord, var(--sable)); }
+
+/* ---------- Garde-fous responsive ---------- */
+/* Rien ne doit élargir la page au-delà de l'écran (la page ne glisse plus de côté sur mobile). */
+html, body { max-width: 100%; overflow-x: clip; }
+.fiche > *, .fiche-texte, .galerie { min-width: 0; }
+.fil, .fiche-texte h1, .carte-titre, .accordeons p { overflow-wrap: anywhere; }
+/* Vignettes de la galerie : défilent horizontalement au lieu d'élargir la fiche */
+.galerie-vignettes { overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; padding-bottom: 2px; }
+.galerie-vignettes::-webkit-scrollbar { display: none; }
+.galerie-vignettes button { flex: 0 0 auto; scroll-snap-align: start; }
+.pastilles-grandes { flex-wrap: wrap; padding: 5px; margin: -5px; }
+.guide { table-layout: fixed; }
+/* Petits téléphones : l'en-tête tient sur la largeur (le panier restait hors de l'écran sous 360 px) */
+@media (max-width: 420px) {
+  .entete { grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 0.25rem; padding-left: 0.5rem; padding-right: 0.5rem; }
+  .entete .logo { justify-self: center; min-width: 0; }
+  .entete .logo-marque { font-size: clamp(1.15rem, 6.4vw, 1.45rem); }
+  .nav-droite { gap: 0 !important; }
+  .nav-droite .icone-bouton { width: 36px; height: 36px; }
+}
