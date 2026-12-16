@@ -10,7 +10,7 @@ const ROBOTS = /bot|crawl|spider|slurp|preview|fetch|curl|wget|python|headless|l
 function source(referent) {
   try {
     const hote = new URL(referent).hostname.replace(/^www\./, "");
-    if (/aubatife|ohbatife|vercel\.app$/.test(hote)) return null; // navigation interne
+    if (/aubatife|vercel\.app$/.test(hote)) return null; // navigation interne
     if (hote.includes("instagram")) return "instagram";
     if (hote.includes("facebook") || hote === "fb.com" || hote.startsWith("fb.")) return "facebook";
     if (hote.includes("google")) return "google";

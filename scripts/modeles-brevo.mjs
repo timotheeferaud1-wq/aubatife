@@ -7,7 +7,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const racine = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 // lib/email.js est un module ES chargé par Next : copie temporaire en .mjs pour Node
-const copie = path.join(os.tmpdir(), "gabarit-ohbatife.mjs");
+const copie = path.join(os.tmpdir(), "gabarit-aubatife.mjs");
 fs.copyFileSync(path.join(racine, "lib/email.js"), copie);
 process.env.SITE_URL ||= "https://www.aubatife.fr";
 const SITE = process.env.SITE_URL.replace(/\/$/, "");
