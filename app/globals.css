@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&family=DM+Sans:wght@400;500&family=Parisienne&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Parisienne&display=swap");
 
 :root {
   /* Charte Accueil boutique */
@@ -935,14 +935,18 @@ body { background-image: none; }
 /* Offre d'ouverture sous « Shop the look » */
 .offre-ouverture { color: #ffffff; font-size: 0.88rem; margin: -1rem 0 1.4rem; letter-spacing: 0.01em; }
 
-/* ---------- Police du logo (Cormorant Garamond) sur toute la boutique ---------- */
-:root { --titre: "Cormorant Garamond", Garamond, Georgia, serif; }
+/* ---------- Typographie : Cormorant Garamond pour le logo et les titres, DM Sans pour tout le reste ---------- */
+:root { --titre: "Cormorant Garamond", Garamond, Georgia, serif; --texte: "DM Sans", system-ui, sans-serif; }
 html { font-size: 112.5%; }
-body, .carte-titre, button, input, select, textarea { font-family: "Cormorant Garamond", Garamond, Georgia, serif; }
-h1, h2, h3, .logo { font-weight: 600; letter-spacing: 0.01em; }
-.surtitre { font-weight: 600; letter-spacing: 0.22em; }
-.bouton, .lien-nav { font-weight: 600; letter-spacing: 0.04em; }
-.annonce, .bandeau-valeurs { letter-spacing: 0.08em; }
+body, .carte-titre, button, input, select, textarea { font-family: var(--texte); }
+h1, h2, h3, .logo { font-family: var(--titre); font-weight: 600; letter-spacing: 0.01em; }
+/* Petits textes, prix, boutons et bandeaux : en DM Sans, plus lisible que Cormorant en petit */
+.annonce, .bandeau-valeurs, .surtitre, .bouton, .lien-nav, .carte-prix, .fiche-prix, .panier-total,
+.compte-carte-haut, .compte-total, .champ-code, .merci-demande .merci-carte strong, .invite-favoris strong,
+.tb-mot-surtitre, .tb-mot-idee span, .tb-rang, .atelier-bilan strong { font-family: var(--texte); }
+.surtitre { font-weight: 600; letter-spacing: 0.14em; }
+.bouton, .lien-nav { font-weight: 600; letter-spacing: 0.01em; }
+.annonce, .bandeau-valeurs { font-weight: 500; letter-spacing: 0.02em; }
 /* Nom de la boutique : capitales espacées, comme le logo */
 .logo-marque { font-style: normal; font-weight: 600; letter-spacing: 0.16em; padding-left: 0.16em; }
 .logo-marque::before, .logo-marque::after { display: none; }
@@ -973,8 +977,9 @@ h1, h2, h3, .logo { font-weight: 600; letter-spacing: 0.01em; }
   --gris: #f1ece4;         /* texte secondaire */
   --kaki: #36332a;         /* bandeaux, un kaki plus sombre */
 }
-body { background-color: var(--fond); color: var(--rose-texte); font-weight: 600; }
-h1, h2, h3, .logo-marque, .lien-nav, .bouton, .surtitre, .carte-prix, .fiche-prix { font-weight: 700; }
+body { background-color: var(--fond); color: var(--rose-texte); font-weight: 400; }
+h1, h2, h3, .logo-marque { font-weight: 700; }
+.lien-nav, .bouton, .surtitre, .carte-prix, .fiche-prix { font-weight: 600; }
 .annonce, .bandeau-valeurs { background: var(--kaki); color: #ffffff; }
 .bouton, .bouton-plein { background: #ffffff; border-color: #ffffff; color: var(--kaki); }
 .bouton:hover, .bouton-plein:hover { background: transparent; color: #ffffff; border-color: #ffffff; }
