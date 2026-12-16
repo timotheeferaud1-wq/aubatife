@@ -1,8 +1,10 @@
 import Link from "next/link";
+import Sceau from "./Sceau";
 
 export default function PiedDePage() {
   return (
     <footer className="pied">
+      <Sceau id="sceau-pied" className="pied-sceau" />
       <nav>
         <Link href="/boutique">Boutique</Link>
         <Link href="/qui-suis-je">Qui suis-je</Link>

@@ -1190,3 +1190,12 @@ h1, h2, h3, .logo-marque, .lien-nav, .bouton, .surtitre, .carte-prix, .fiche-pri
 :is(input, select, textarea):focus-visible { outline: 2px solid var(--or-clair); outline-offset: 2px; }
 .commande-fenetre :is(input, select, textarea):focus-visible { outline-color: var(--kaki); }
 :is(.bo, .bo-connexion, .admin) :is(input, select, textarea) { border-color: var(--bo-bord, var(--sable)); }
+
+/* Sceau ABTF */
+.sceau { display: block; color: currentColor; overflow: visible; }
+.sceau-texte { font-family: var(--titre); font-weight: 600; }
+.logo-marque { display: inline-flex; align-items: center; gap: 0.38em; }
+.logo-sceau { width: 1.35em; height: 1.35em; flex: none; }
+.pied-sceau { width: 150px; height: 150px; margin: 0 auto 1.6rem; }
+.qsj-sceau { width: min(220px, 60vw); height: auto; margin: 2rem 0 0; }
+@media (max-width: 700px) { .logo-sceau { width: 1.15em; height: 1.15em; } .pied-sceau { width: 120px; height: 120px; } }

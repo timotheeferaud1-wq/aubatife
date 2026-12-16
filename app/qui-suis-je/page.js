@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Sceau from "@/app/components/Sceau";
 
 export const metadata = {
   title: "Qui suis-je : l'atelier derrière Aubatifé",
@@ -40,6 +41,7 @@ export default function QuiSuisJe() {
             atelier, en petites séries ou à la commande. Pas de stock qui dort,
             pas de gaspillage : juste le temps qu&apos;il faut pour bien faire.
           </p>
+          <Sceau id="sceau-histoire" className="qsj-sceau" />
         </div>
       </section>
 
@@ -54,7 +56,7 @@ export default function QuiSuisJe() {
         </div>
         <div>
           <h2>À la commande</h2>
-          <p>Je fabrique quand tu commandes : moins de stock, moins de gaspillage.</p>
+          <p>Je fabrique quand vous commandez : moins de stock, moins de gaspillage.</p>
         </div>
       </section>
 
