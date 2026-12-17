@@ -5,6 +5,12 @@ import Link from "next/link";
 import { lirePanier, ecrirePanier } from "@/lib/panier";
 import { prix } from "@/lib/produits";
 import { Connexion } from "@/app/compte/EspaceClient";
+import EnteteFenetre from "@/app/components/EnteteFenetre";
+
+// Libellé court au-dessus du champ ; astérisque pour les champs obligatoires
+function Champ({ libelle, requis, children }) {
+  return <label className="champ"><span>{libelle}{requis && <span className="requis" aria-hidden="true">*</span>}</span>{children}</label>;
+}
 
 const VIDE = { prenom: "", nom: "", email: "", telephone: "", adresse_rue: "", adresse_complement: "", code_postal: "", ville: "", message: "" };
 
@@ -16,6 +22,8 @@ export default function PanierClient({ produits, paiementEnLigne = false }) {
   const [annule, setAnnule] = useState(false);
   // Fenêtre de validation : null (fermée), "choix" (se connecter ou continuer sans compte), "formulaire"
   const [etape, setEtape] = useState(null);
+  const [avecMessage, setAvecMessage] = useState(false);
+  const fermer = () => setEtape(null);
   useEffect(() => setLignes(lirePanier()), []);
   // Retour depuis Stripe sans payer : le panier est gardé
   useEffect(() => setAnnule(new URLSearchParams(window.location.search).get("paiement") === "annule"), []);
@@ -64,11 +72,10 @@ export default function PanierClient({ produits, paiementEnLigne = false }) {
 
   async function commander(e) {
     e.preventDefault();
-    const manque = !client.prenom.trim() || !client.nom.trim() || !/^\S+@\S+\.\S+$/.test(client.email)
-      || (client.telephone.trim() && client.telephone.replace(/\D/g, "").length < 10) || !client.adresse_rue.trim() || !/^\d{5}$/.test(client.code_postal.trim()) || !client.ville.trim();
-    if (manque) {
-      return setEtat({ ...etat, erreur: "Merci de remplir tous les champs obligatoires (le code postal contient 5 chiffres, le téléphone 10 chiffres s'il est indiqué)." });
-    }
+    const obligatoiresOk = client.prenom.trim() && client.nom.trim() && /^\S+@\S+\.\S+$/.test(client.email)
+      && client.adresse_rue.trim() && /^\d{5}$/.test(client.code_postal.trim()) && client.ville.trim();
+    if (!obligatoiresOk) return setEtat({ ...etat, erreur: "Complétez les champs marqués d'un * (code postal à 5 chiffres)." });
+    if (client.telephone.trim() && client.telephone.replace(/\D/g, "").length < 10) return setEtat({ ...etat, erreur: "Le téléphone doit contenir 10 chiffres." });
     setEtat({ ...etat, envoi: true, erreur: "" });
     const res = await fetch("/api/commande", {
       method: "POST",
@@ -157,62 +164,55 @@ export default function PanierClient({ produits, paiementEnLigne = false }) {
           {etape && (
             <div className="commande-voile" onClick={(e) => { if (e.target === e.currentTarget) setEtape(null); }}>
               <div className="commande-fenetre" role="dialog" aria-modal="true" aria-labelledby={etape === "connexion" ? "fenetre-titre" : "commande-titre"}>
-                <button className="commande-fermer" onClick={() => setEtape(null)} aria-label="Fermer">×</button>
 
                 {etape === "choix" && (
                   <>
-                    <h2 id="commande-titre">Valider ma commande</h2>
+                    <EnteteFenetre id="commande-titre" titre="Valider ma commande" onFermer={fermer} />
                     <div className="commande-choix">
-                      <div className="commande-option">
-                        <h3>Déjà cliente ?</h3>
-                        <p>Connectez-vous : vos coordonnées seront déjà remplies, vous n&apos;aurez qu&apos;à les vérifier.</p>
-                        <button className="bouton bouton-plein" onClick={seConnecter} autoFocus>Se connecter</button>
-                      </div>
-                      <div className="commande-option">
-                        <h3>Pas encore de compte ?</h3>
-                        <p>Indiquez simplement votre adresse de livraison. Un espace client sera créé avec votre e-mail pour suivre votre commande.</p>
-                        <button className="bouton bouton-clair" onClick={() => setEtape("formulaire")}>Continuer sans compte</button>
-                      </div>
+                      <button className="bouton bouton-plein" onClick={seConnecter} autoFocus>Se connecter</button>
+                      <p className="commande-aide">Vos coordonnées seront déjà remplies.</p>
+                      <span className="commande-ou">ou</span>
+                      <button className="bouton bouton-clair" onClick={() => setEtape("formulaire")}>Continuer sans compte</button>
+                      <p className="commande-aide">Un espace client sera créé avec votre e-mail pour suivre la commande.</p>
                     </div>
                   </>
                 )}
 
                 {etape === "connexion" && (
-                  <>
-                    <button type="button" className="lien-souligne bouton-texte commande-retour" onClick={() => setEtape("choix")}>← Retour</button>
-                    <Connexion enFenetre onConnecte={apresConnexion} />
-                  </>
+                  <Connexion enFenetre onConnecte={apresConnexion} onRetour={() => setEtape("choix")} onFermer={fermer} />
                 )}
 
                 {etape === "formulaire" && (
-                  <form className="formulaire commande" onSubmit={commander}>
-                    <h2 id="commande-titre">{connecte ? "Vérifiez vos informations" : "Vos coordonnées"}</h2>
-                    {connecte
-                      ? <p className="note">Voici les informations de votre compte. Vérifiez que tout est juste avant de valider : vous pouvez corriger chaque champ ici.</p>
-                      : <button type="button" className="lien-souligne bouton-texte commande-retour" onClick={() => setEtape("choix")}>← Retour</button>}
+                  <form className="formulaire commande-formulaire" onSubmit={commander} noValidate>
+                    <EnteteFenetre id="commande-titre" titre={connecte ? "Vérifiez vos informations" : "Vos coordonnées"}
+                      onRetour={connecte ? null : () => setEtape("choix")} onFermer={fermer} />
+                    {connecte && <p className="commande-aide">Informations de votre compte : corrigez si besoin.</p>}
                     <div className="champs-duo">
-                      <label>Prénom *<input autoComplete="given-name" value={client.prenom} onChange={maj("prenom")} placeholder="Camille" autoFocus={!connecte} /></label>
-                      <label>Nom *<input autoComplete="family-name" value={client.nom} onChange={maj("nom")} placeholder="Martin" /></label>
+                      <Champ libelle="Prénom" requis><input autoComplete="given-name" value={client.prenom} onChange={maj("prenom")} autoFocus={!connecte} aria-required="true" /></Champ>
+                      <Champ libelle="Nom" requis><input autoComplete="family-name" value={client.nom} onChange={maj("nom")} aria-required="true" /></Champ>
                     </div>
-                    <div className="champs-duo">
-                      <label>E-mail *<input type="email" autoComplete="email" value={client.email} onChange={maj("email")} placeholder="camille@exemple.fr" readOnly={connecte} /></label>
-                      <label>Téléphone (facultatif)<input type="tel" autoComplete="tel" value={client.telephone} onChange={maj("telephone")} placeholder="06 12 34 56 78" /></label>
+                    <div className="champs-duo champs-empiles">
+                      <Champ libelle="E-mail" requis><input type="email" autoComplete="email" value={client.email} onChange={maj("email")} readOnly={connecte} aria-required="true" /></Champ>
+                      <Champ libelle="Téléphone"><input type="tel" autoComplete="tel" value={client.telephone} onChange={maj("telephone")} /></Champ>
                     </div>
-                    <h3 className="formulaire-sous-titre">Adresse de livraison</h3>
-                    <label>Numéro et voie *<input autoComplete="address-line1" value={client.adresse_rue} onChange={maj("adresse_rue")} placeholder="12 rue des Lilas" /></label>
-                    <label>Complément (bâtiment, étage, digicode…)<input autoComplete="address-line2" value={client.adresse_complement} onChange={maj("adresse_complement")} placeholder="Bât. B, 3e étage" /></label>
+                    <p className="commande-section">Livraison</p>
+                    <Champ libelle="Adresse" requis><input autoComplete="address-line1" value={client.adresse_rue} onChange={maj("adresse_rue")} aria-required="true" /></Champ>
+                    <Champ libelle="Complément"><input autoComplete="address-line2" value={client.adresse_complement} onChange={maj("adresse_complement")} placeholder="Bâtiment, étage, digicode" /></Champ>
                     <div className="champs-duo champs-cp">
-                      <label>Code postal *<input inputMode="numeric" autoComplete="postal-code" maxLength={5} value={client.code_postal} onChange={maj("code_postal")} placeholder="75011" /></label>
-                      <label>Ville *<input autoComplete="address-level2" value={client.ville} onChange={maj("ville")} placeholder="Paris" /></label>
+                      <Champ libelle="Code postal" requis><input inputMode="numeric" autoComplete="postal-code" maxLength={5} value={client.code_postal} onChange={maj("code_postal")} aria-required="true" /></Champ>
+                      <Champ libelle="Ville" requis><input autoComplete="address-level2" value={client.ville} onChange={maj("ville")} aria-required="true" /></Champ>
                     </div>
-                    <label>Message supplémentaire (facultatif)<textarea rows={2} value={client.message} onChange={maj("message")} placeholder="C'est pour un cadeau de naissance…" /></label>
-                    {paiementEnLigne
-                      ? <p className="note">Vous réglez ensuite par carte sur la page de paiement sécurisée Stripe. Votre commande part en couture dès le paiement validé.</p>
-                      : <p className="note">Rien n&apos;est débité maintenant : je vous recontacte par e-mail pour confirmer et convenir ensemble du paiement.</p>}
+                    {avecMessage || client.message
+                      ? <Champ libelle="Message"><textarea rows={2} value={client.message} onChange={maj("message")} autoFocus={avecMessage && !client.message} /></Champ>
+                      : <button type="button" className="commande-lien" onClick={() => setAvecMessage(true)}>+ Ajouter un message</button>}
                     {etat.erreur && <p className="ess-erreur">{etat.erreur}</p>}
                     <button className="bouton bouton-plein" disabled={etat.envoi}>{etat.envoi
                       ? (paiementEnLigne ? "Ouverture du paiement…" : "Envoi…")
-                      : paiementEnLigne ? `${connecte ? "Tout est juste, payer" : "Payer"} ${prix(total)}` : `Envoyer ma commande · ${prix(total)}`}</button>
+                      : paiementEnLigne ? `Payer ${prix(total)}` : `Envoyer ma commande · ${prix(total)}`}</button>
+                    <p className="commande-pied">
+                      <span>* obligatoire</span>
+                      <span>{paiementEnLigne ? "Paiement sécurisé par Stripe" : "Rien n'est débité maintenant"}</span>
+                    </p>
                   </form>
                 )}
               </div>

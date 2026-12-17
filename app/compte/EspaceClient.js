@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import EnteteFenetre from "@/app/components/EnteteFenetre";
 
 const STATUTS = {
   nouvelle: ["Demande reçue", "L'atelier te recontacte sous 48 heures."],
@@ -24,7 +25,7 @@ async function appel(url, corps, methode = "POST") {
 
 /* ---------------- Connexion en deux temps ---------------- */
 
-export function Connexion({ onConnecte, emailInitial, enFenetre = false }) {
+export function Connexion({ onConnecte, emailInitial, enFenetre = false, onRetour, onFermer }) {
   // etape : email → mot_de_passe (compte déjà activé) ou code (première fois / oubli) → nouveau_mot_de_passe
   const [etape, setEtape] = useState("email");
   const [email, setEmail] = useState(emailInitial || "");
@@ -49,7 +50,7 @@ export function Connexion({ onConnecte, emailInitial, enFenetre = false }) {
   return (
     <Enveloppe enFenetre={enFenetre}>
       {enFenetre
-        ? <h2 id="fenetre-titre">{etape === "nouveau_mot_de_passe" ? "Choisissez votre mot de passe" : "Se connecter"}</h2>
+        ? <EnteteFenetre id="fenetre-titre" titre={etape === "nouveau_mot_de_passe" ? "Votre mot de passe" : "Se connecter"} onRetour={onRetour} onFermer={onFermer} />
         : <h1>{etape === "nouveau_mot_de_passe" ? "Choisissez votre mot de passe" : "Mon espace client"}</h1>}
 
       {etape === "email" && (

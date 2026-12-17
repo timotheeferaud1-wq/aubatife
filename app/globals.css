@@ -1215,3 +1215,54 @@ html, body { max-width: 100%; overflow-x: clip; }
   .nav-droite { gap: 0 !important; }
   .nav-droite .icone-bouton { width: 36px; height: 36px; }
 }
+
+/* ---------- Fenêtres commande et connexion : version épurée ---------- */
+.commande-fenetre { width: min(500px, 100%); border-radius: 18px; padding: 1.1rem 1.6rem 1.5rem; }
+.fenetre-entete { display: grid; grid-template-columns: 32px minmax(0, 1fr) 32px; align-items: center; gap: 0.5rem; margin: 0 -0.6rem 1.1rem; }
+.fenetre-entete h2 { margin: 0 !important; font-size: 1.35rem; text-align: center; line-height: 1.2; }
+.fenetre-icone { width: 32px; height: 32px; border: none; border-radius: 50%; background: none; color: var(--encre); font-size: 1.25rem; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background .2s; }
+.fenetre-icone:hover { background: rgba(58, 45, 37, 0.08); }
+.fenetre-icone-vide { width: 32px; }
+
+/* Champs compacts : libellé court au-dessus, astérisque pour les obligatoires */
+.commande-fenetre .formulaire { gap: 0.7rem; }
+.commande-fenetre .formulaire label { gap: 0.25rem; font-size: 0.78rem; color: var(--gris); letter-spacing: 0.01em; }
+.commande-fenetre .formulaire :is(input, select, textarea) { padding: 0.55rem 0.75rem; font-size: 0.95rem; border-width: 1px; border-radius: 10px; background: #fbf8f4; color: var(--encre); }
+.commande-fenetre .formulaire textarea { resize: vertical; min-height: 3.2rem; }
+.commande-fenetre .champs-duo { gap: 0.7rem; }
+.commande-fenetre .champs-cp { grid-template-columns: 7rem minmax(0, 1fr); }
+.requis { color: var(--accent); margin-left: 0.15em; }
+.commande-section { font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gris); margin-top: 0.4rem; padding-top: 0.8rem; border-top: 1px solid rgba(58, 45, 37, 0.15); }
+.commande-lien { align-self: flex-start; border: none; background: none; padding: 0; font: inherit; font-size: 0.85rem; color: var(--gris); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.commande-lien:hover { color: var(--encre); }
+.commande-fenetre .formulaire .bouton { align-self: stretch; margin-top: 0.4rem; padding: 0.75rem 1.2rem; }
+.commande-pied { display: flex; justify-content: space-between; gap: 1rem; font-size: 0.75rem; color: var(--gris); margin-top: -0.2rem; }
+.commande-aide { font-size: 0.82rem; color: var(--gris); margin: 0; text-align: center; }
+.commande-formulaire > .commande-aide { text-align: left; margin-top: -0.6rem; }
+
+/* Choix : se connecter ou continuer sans compte */
+.commande-choix { display: flex; flex-direction: column; gap: 0.45rem; }
+.commande-choix .bouton { width: 100%; padding: 0.75rem 1.2rem; }
+.commande-ou { display: flex; align-items: center; gap: 0.8rem; font-size: 0.78rem; color: var(--gris); margin: 0.6rem 0 0.2rem; }
+.commande-ou::before, .commande-ou::after { content: ""; flex: 1; height: 1px; background: rgba(58, 45, 37, 0.15); }
+
+/* Connexion dans la fenêtre */
+.connexion-en-fenetre .sous-titre { font-size: 0.85rem; margin-bottom: 0.2rem; }
+.connexion-en-fenetre .formulaire { max-width: none; }
+.connexion-en-fenetre .champ-code { max-width: none; }
+@media (max-width: 560px) {
+  .commande-fenetre { padding: 0.9rem 1.1rem 1.2rem; }
+  .commande-fenetre .champs-duo:not(.champs-cp) { grid-template-columns: minmax(0, 1fr); }
+}
+.commande-fenetre .champs-duo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.commande-fenetre .champs-cp { grid-template-columns: 7rem minmax(0, 1fr); }
+.commande-fenetre .formulaire :is(input, textarea) { width: 100%; min-width: 0; }
+.commande-fenetre .ess-erreur { font-size: 0.82rem; font-weight: 500; margin: 0; }
+@media (max-width: 560px) { .commande-fenetre .champs-duo:not(.champs-cp) { grid-template-columns: minmax(0, 1fr); } }
+.commande-fenetre .formulaire .bouton { white-space: nowrap; }
+@media (max-width: 560px) {
+  .commande-fenetre .champs-duo:not(.champs-cp) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .commande-fenetre .champs-duo.champs-empiles { grid-template-columns: minmax(0, 1fr); }
+  .commande-fenetre .champs-cp { grid-template-columns: 6.5rem minmax(0, 1fr); }
+  .commande-fenetre .formulaire :is(input, select, textarea) { font-size: 16px; } /* évite le zoom automatique sur iPhone */
+}

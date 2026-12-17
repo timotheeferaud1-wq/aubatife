@@ -15,8 +15,7 @@ export default function FenetreConnexion({ onFermer, onConnecte }) {
   return (
     <div className="commande-voile" onClick={(e) => { if (e.target === e.currentTarget) onFermer(); }}>
       <div className="commande-fenetre fenetre-connexion" role="dialog" aria-modal="true" aria-labelledby="fenetre-titre">
-        <button className="commande-fermer" onClick={onFermer} aria-label="Fermer">×</button>
-        <Connexion enFenetre onConnecte={onConnecte} />
+        <Connexion enFenetre onConnecte={onConnecte} onFermer={onFermer} />
       </div>
     </div>
   );
