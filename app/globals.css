@@ -1266,3 +1266,12 @@ html, body { max-width: 100%; overflow-x: clip; }
   .commande-fenetre .champs-cp { grid-template-columns: 6.5rem minmax(0, 1fr); }
   .commande-fenetre .formulaire :is(input, select, textarea) { font-size: 16px; } /* évite le zoom automatique sur iPhone */
 }
+
+/* Choix « Se connecter » / « Continuer sans se connecter » : deux vignettes photo */
+.commande-choix { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.8rem; }
+.choix-image { position: relative; aspect-ratio: 3 / 4; border: none; padding: 0; border-radius: 14px; overflow: hidden; cursor: pointer; background: var(--doux); font: inherit; }
+.choix-image img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s cubic-bezier(.2,.7,.2,1); }
+.choix-image::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(30, 24, 20, 0.72), rgba(30, 24, 20, 0) 55%); }
+.choix-image span { position: absolute; left: 0.9rem; right: 0.9rem; bottom: 0.9rem; z-index: 1; color: #fff; font-size: 0.95rem; font-weight: 500; line-height: 1.25; text-align: left; }
+.choix-image:hover img, .choix-image:focus-visible img { transform: scale(1.05); }
+.choix-image:focus-visible { outline: 2px solid var(--kaki); outline-offset: 3px; }

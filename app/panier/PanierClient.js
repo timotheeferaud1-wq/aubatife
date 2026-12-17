@@ -169,11 +169,14 @@ export default function PanierClient({ produits, paiementEnLigne = false }) {
                   <>
                     <EnteteFenetre id="commande-titre" titre="Valider ma commande" onFermer={fermer} />
                     <div className="commande-choix">
-                      <button className="bouton bouton-plein" onClick={seConnecter} autoFocus>Se connecter</button>
-                      <p className="commande-aide">Vos coordonnées seront déjà remplies.</p>
-                      <span className="commande-ou">ou</span>
-                      <button className="bouton bouton-clair" onClick={() => setEtape("formulaire")}>Continuer sans compte</button>
-                      <p className="commande-aide">Un espace client sera créé avec votre e-mail pour suivre la commande.</p>
+                      <button type="button" className="choix-image" onClick={seConnecter} autoFocus>
+                        <img src="/ambiance/tout-rose-biais.jpg" alt="" />
+                        <span>Se connecter</span>
+                      </button>
+                      <button type="button" className="choix-image" onClick={() => setEtape("formulaire")}>
+                        <img src="/ambiance/ambiance-pantalon-caramel.jpg" alt="" />
+                        <span>Continuer sans se connecter</span>
+                      </button>
                     </div>
                   </>
                 )}
