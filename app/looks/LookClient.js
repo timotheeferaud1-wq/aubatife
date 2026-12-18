@@ -128,7 +128,7 @@ export default function LookClient({ produits, lookInitial, profils = [] }) {
               <div key={s.id} className={`slot ${actif === s.id ? "actif" : ""}`}>
                 <button className="slot-fleche" onClick={() => changer(s.id, -1)} aria-label={`${s.label} précédent`}>‹</button>
                 <button className="slot-centre" onClick={() => p && setActif(s.id)}>
-                  {p ? <img src={p.images[0]} alt="" /> : <span className="slot-vide">—</span>}
+                  {p ? <img src={p.images[0]} alt={p.nomComplet} /> : <span className="slot-vide">—</span>}
                   <span>
                     <span className="slot-label">{s.label}</span>
                     <span className="slot-nom">{p ? p.nomComplet : "Sans"}</span>

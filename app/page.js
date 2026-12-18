@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { offreNoelActive } from "@/lib/site";
 import CarteProduit from "./components/CarteProduit";
 import NewsletterForm from "./components/NewsletterForm";
 import { memeModele } from "@/lib/produits";
@@ -79,7 +80,7 @@ export default async function Home() {
         <div className="univers">
           {UNIVERS.map((u) => (
             <Link key={u.titre} href={u.lien} className="univers-carte anim">
-              <span className="univers-photo"><img src={u.image} alt="" loading="lazy" /></span>
+              <span className="univers-photo"><img src={u.image} alt={u.titre} loading="lazy" /></span>
               <span className="univers-titre">{u.titre} <span aria-hidden="true">→</span></span>
             </Link>
           ))}
@@ -92,10 +93,12 @@ export default async function Home() {
             <h2>Shop the look</h2>
             <Link href="/lookbook" className="lien-souligne">Toutes mes idées d&apos;associations →</Link>
           </div>
-          <p className="offre-ouverture anim">
-            À l&apos;occasion de l&apos;ouverture de la boutique Aubatifé, pour 2 produits achetés,
-            un foulard t&apos;est offert, jusqu&apos;à fin décembre.
-          </p>
+          {offreNoelActive() && (
+            <p className="offre-ouverture anim">
+              À l&apos;occasion de l&apos;ouverture de la boutique Aubatifé, pour 2 produits achetés,
+              un foulard vous est offert, jusqu&apos;à fin décembre.
+            </p>
+          )}
           <div className="accueil-look anim">
             <PhotoLook look={looks[0]} produits={produits} />
           </div>

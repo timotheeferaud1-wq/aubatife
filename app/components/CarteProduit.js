@@ -8,7 +8,7 @@ export default function CarteProduit({ p, couleurs = [] }) {
     <Link href={`/boutique/${p.slug}`} className="carte anim">
       <div className="carte-image">
         <img src={p.images[0]} alt={p.nomComplet} loading="lazy" />
-        {p.images[1] && <img className="carte-image-survol" src={p.images[1]} alt="" loading="lazy" />}
+        {p.images[1] && <img className="carte-image-survol" src={p.images[1]} alt={`${p.nomComplet}, autre vue`} loading="lazy" />}
         {p.nouveau && <span className="badge">Nouveau</span>}
         <BoutonFavori slug={p.slug} nom={p.nomComplet} />
       </div>

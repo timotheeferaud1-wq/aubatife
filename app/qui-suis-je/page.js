@@ -50,7 +50,7 @@ export default function QuiSuisJe() {
         </div>
         <div>
           <h2>Matières choisies</h2>
-          <p>Coton bio, lin, double gaze : des tissus doux pour les peaux délicates.</p>
+          <p>Velours côtelé, flanelle, lin épais et double gaze de coton : des tissus doux et solides pour les peaux délicates.</p>
         </div>
         <div>
           <h2>À la commande</h2>

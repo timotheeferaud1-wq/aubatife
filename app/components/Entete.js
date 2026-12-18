@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { offreNoelActive } from "@/lib/site";
 import { usePathname } from "next/navigation";
 import { nombreArticles } from "@/lib/panier";
 import { lireFavoris } from "@/lib/favoris";
@@ -91,7 +92,9 @@ export default function Entete({ categories = [] }) {
 
   return (
     <>
-      <div className="annonce">Un foulard offert pour 2 pièces achetées, jusqu&apos;au 31 décembre · Livraison offerte</div>
+      <div className="annonce">{offreNoelActive()
+        ? <>Un foulard offert pour 2 pièces achetées, jusqu&apos;au 31 décembre · Livraison offerte</>
+        : <>Cousu main à la commande · Livraison offerte · Retour sous 14 jours</>}</div>
       <header className={`entete ${defile ? "defile" : ""}`}>
         <Guirlande />
         <button className={`burger ${ouvert ? "ouvert" : ""}`} onClick={() => setOuvert(!ouvert)} aria-label={ouvert ? "Fermer le menu" : "Ouvrir le menu"} aria-expanded={ouvert}>

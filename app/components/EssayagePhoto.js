@@ -42,7 +42,7 @@ export default function EssayagePhoto({ profils, produits }) {
         </button>
         {poses.map((x) => (
           <button key={x.slug} type="button" className={choix[zone] === x.slug ? "actif" : ""} onClick={() => { setChoix({ ...choix, [zone]: x.slug }); setActif(null); }}>
-            <img src={x.p.images[0]} alt="" />
+            <img src={x.p.images[0]} alt={x.p.nomComplet} />
             <span>{x.p.nomComplet}</span>
           </button>
         ))}

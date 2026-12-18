@@ -59,10 +59,21 @@ export default async function FicheProduit({ params }) {
       shippingDetails: { "@type": "OfferShippingDetails", shippingRate: { "@type": "MonetaryAmount", value: 0, currency: "EUR" }, shippingDestination: { "@type": "DefinedRegion", addressCountry: "FR" } },
     },
   };
+  const ariane = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Boutique", item: `${SITE}/boutique` },
+      ...(fam ? [{ "@type": "ListItem", position: 2, name: fam.nom, item: `${SITE}/boutique?famille=${fam.id}` }] : []),
+      ...(fam && typ ? [{ "@type": "ListItem", position: 3, name: typ.nom, item: `${SITE}/boutique?famille=${fam.id}&type=${typ.id}` }] : []),
+      { "@type": "ListItem", position: fam ? (typ ? 4 : 3) : 2, name: p.nomComplet, item: `${SITE}/boutique/${p.slug}` },
+    ],
+  };
 
   return (
     <main className="page">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(donnees).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ariane).replace(/</g, "\\u003c") }} />
       <nav className="fil">
         <Link href="/boutique">Boutique</Link>
         {fam && <> / <Link href={`/boutique?famille=${fam.id}`}>{fam.nom}</Link></>}
@@ -75,7 +86,7 @@ export default async function FicheProduit({ params }) {
 
         <div className="fiche-texte">
           {p.nouveau && <span className="badge badge-inline">Nouveau</span>}
-          <h1>{p.nom}</h1>
+          <h1>{p.nomComplet.charAt(0).toUpperCase() + p.nomComplet.slice(1)}</h1>
           <p className="fiche-prix">{prix(p.prix)}</p>
           <p className="fiche-accroche">{p.accroche}</p>
 
@@ -93,6 +104,7 @@ export default async function FicheProduit({ params }) {
 
           <AjoutPanier slug={p.slug} tailles={p.tailles} stock={p.stock} surCommande={p.surCommande} />
           <BoutonFavori slug={p.slug} nom={p.nomComplet} avecTexte />
+          <p className="note fiche-rassurance">Livraison offerte · Retour ou échange sous 14 jours (voir les <Link href="/cgv" className="lien-souligne">conditions</Link>)</p>
 
           <Link href={`/looks?avec=${p.slug}`} className="fiche-look">✨ Avec quoi l&apos;associer ? <span>Voir des looks sur le mannequin →</span></Link>
 
