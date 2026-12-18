@@ -247,7 +247,6 @@ export default function TableauDeBord({ api, produits, vignette, aller }) {
   const p = d.periode, a = d.avant, r = d.records;
   const s = (cle) => d.serie.map((x) => x[cle]);
   const pctEtape = (i) => (i >= 2 && d.entonnoir[0].valeur && d.entonnoir[i].valeur ? `${Math.round((d.entonnoir[i].valeur / d.entonnoir[0].valeur) * 100)} %` : null);
-  const mobile = d.appareils.find((x) => x.nom === "mobile");
 
   return (
     <div className={`tb ${rafraichit ? "tb-rafraichit" : ""}`}>
@@ -267,52 +266,32 @@ export default function TableauDeBord({ api, produits, vignette, aller }) {
 
       <p className="tb-periode">Sur les {periode === "7 jours" ? "7 derniers jours" : "4 dernières semaines"}, comparé aux {periode} d&apos;avant</p>
       <div className="tb-tuiles">
-        <Tuile libelle="Visiteurs" valeur={nombre(p.visiteurs)} sous={`${nombre(p.pages_vues)} pages vues`} maintenant={p.visiteurs} avant={a.visiteurs} periode={periode} serie={s("visiteurs")} />
-        <Tuile libelle="Fiches produits vues" valeur={nombre(p.vues_produits)} maintenant={p.vues_produits} avant={a.vues_produits} periode={periode} serie={s("vues_produits")} />
         <Tuile libelle="Coups de cœur ♡" valeur={nombre(p.favoris)} sous="mises en favoris" maintenant={p.favoris} avant={a.favoris} periode={periode} serie={s("favoris")} />
         <Tuile libelle="Ajouts au panier" valeur={nombre(p.ajouts)} sous={p.paniers ? `${p.paniers} panier${p.paniers > 1 ? "s" : ""}` : null} maintenant={p.ajouts} avant={a.ajouts} periode={periode} serie={s("ajouts")} />
         <Tuile libelle="Demandes de commande" valeur={nombre(p.demandes)} sous={p.montant_demandes ? euros(p.montant_demandes) : null} maintenant={p.demandes} avant={a.demandes} periode={periode} serie={s("demandes")} />
         <Tuile libelle="Abonné·es à la lettre" valeur={`+${nombre(p.abonnes)}`} sous={`${r.abonnes_total} au total`} maintenant={p.abonnes} avant={a.abonnes} periode={periode} serie={s("abonnes")} />
       </div>
 
-      <Graphique serie={d.serie} semaine={semaine} />
 
       <div className="tb-deux">
         <section className="tb-carte">
           <h2>Le chemin vers la commande</h2>
           <p className="tb-gris tb-sous">Combien de personnes passent chaque étape, sur les {periode === "7 jours" ? "7 derniers jours" : "4 dernières semaines"}</p>
-          <Barres lignes={d.entonnoir.map((e, i) => ({ nom: e.etape, valeur: e.valeur, note: pctEtape(i) ? `${pctEtape(i)} des visiteurs` : null }))} />
+          <Barres lignes={d.entonnoir.map((e, i) => ({ nom: e.etape, valeur: e.valeur, note: null }))} />
           <p className="tb-astuce">Chaque demande de commande est une famille qui a choisi tes créations parmi toutes les autres. ✶</p>
         </section>
 
         <section className="tb-carte">
-          <h2>D&apos;où viennent tes visiteurs</h2>
-          <p className="tb-gris tb-sous">Premier site d&apos;où ils arrivent</p>
-          {d.sources.length ? <Barres lignes={d.sources.map((x) => ({ nom: x.nom, valeur: x.valeur, note: `${Math.round(x.part * 100)} %` }))} /> : <p className="bo-vide">Pas encore de visite sur la période.</p>}
-          {d.appareils.length > 0 && (
-            <>
-              <h3 className="tb-h3">Sur quel écran</h3>
-              <div className="tb-segments" role="img" aria-label={d.appareils.map((x) => `${x.nom} ${Math.round(x.part * 100)} %`).join(", ")}>
-                {d.appareils.map((x) => <span key={x.nom} className={`tb-segment tb-segment-${x.nom}`} style={{ flexGrow: x.valeur }}>{x.part >= 0.15 ? `${Math.round(x.part * 100)} %` : ""}</span>)}
-              </div>
-              <p className="tb-legende">
-                {d.appareils.map((x) => <span key={x.nom}><span className={`tb-cle tb-cle-${x.nom}`} /> {x.nom[0].toUpperCase() + x.nom.slice(1)} </span>)}
-              </p>
-              {mobile && mobile.part >= 0.4 && <p className="tb-astuce">{Math.round(mobile.part * 100)} % regardent sur téléphone : de belles photos verticales font toute la différence.</p>}
-            </>
-          )}
-          {(d.villes.length > 0 || d.pays.length > 0) && (
-            <div className="tb-puces">
-              {(d.villes.length ? d.villes : d.pays).map((x) => <span key={x.cle} className="tb-puce">{nomPays(x.cle)} · {x.valeur}</span>)}
-            </div>
-          )}
+          <h2>Les visites</h2>
+          <p className="tb-gris tb-sous">Le nombre de visiteurs, les pages vues, Instagram, le téléphone ou l&apos;ordinateur : tout est dans Vercel Analytics.</p>
+          <a className="bouton bouton-plein" href="https://vercel.com/timotheeferaud1-wqs-projects/aubatife/analytics" target="_blank" rel="noreferrer">Voir les visites sur Vercel →</a>
         </section>
       </div>
 
       <div className="tb-deux">
         <section className="tb-carte">
           <h2>Les pièces qui font craquer</h2>
-          <p className="tb-gris tb-sous">Les plus regardées et ajoutées au panier</p>
+          <p className="tb-gris tb-sous">Les plus mises en favoris et ajoutées au panier</p>
           {d.pieces.length ? (
             <ul className="tb-pieces">
               {d.pieces.map((x, i) => {
@@ -322,7 +301,7 @@ export default function TableauDeBord({ api, produits, vignette, aller }) {
                     <span className="tb-rang">{i + 1}</span>
                     {pr ? vignette(pr) : <span className="bo-vignette" />}
                     <span className="tb-pieces-nom"><strong>{pr ? pr.nom : x.nom}</strong><span className="tb-gris">{pr ? pr.couleur_label : ""}</span></span>
-                    <span className="tb-pieces-chiffres"><span title="Vues de la fiche">◉ {x.vues}</span><span title="Mises en favoris" className={x.favoris ? "tb-fort" : ""}>♥ {x.favoris}</span><span title="Ajouts au panier" className={x.ajouts ? "tb-fort" : ""}>⊕ {x.ajouts}</span></span>
+                    <span className="tb-pieces-chiffres"><span title="Mises en favoris" className={x.favoris ? "tb-fort" : ""}>♥ {x.favoris}</span><span title="Ajouts au panier" className={x.ajouts ? "tb-fort" : ""}>⊕ {x.ajouts}</span></span>
                   </li>
                 );
               })}
@@ -332,12 +311,8 @@ export default function TableauDeBord({ api, produits, vignette, aller }) {
 
         <section className="tb-carte tb-jalons">
           <h2>Tes jalons depuis l&apos;ouverture</h2>
-          <div className="tb-heros">
-            <strong>{nombre(r.visiteurs_total)}</strong>
-            <span>visites depuis le {dateCourte(r.ouverture)}</span>
-          </div>
+          <p className="tb-gris tb-sous">Depuis le {dateCourte(r.ouverture)}</p>
           <ul>
-            {r.meilleur_jour && <li><span className="tb-jalon-icone">☀</span><span>Meilleure journée</span><strong>{r.meilleur_jour.visiteurs} visiteurs · {dateCourte(r.meilleur_jour.jour)}</strong></li>}
             <li><span className="tb-jalon-icone">✶</span><span>Demandes de commande</span><strong>{r.demandes_total ? `${r.demandes_total} · ${euros(r.montant_demandes_total)}` : "la première arrive ✶"}</strong></li>
             {r.pieces_demandees > 0 && <li><span className="tb-jalon-icone">✂</span><span>Pièces demandées</span><strong>{r.pieces_demandees}</strong></li>}
             <li><span className="tb-jalon-icone">♥</span><span>Coups de cœur</span><strong>{r.favoris_total || "bientôt"}</strong></li>
@@ -365,7 +340,7 @@ export default function TableauDeBord({ api, produits, vignette, aller }) {
         ) : <p className="bo-vide">Les prochaines bonnes nouvelles s&apos;afficheront ici.</p>}
       </section>
 
-      <p className="tb-note">Visites : Vercel Web Analytics jusqu&apos;au 9 décembre, puis mesure du site (sans cookie, tes propres visites ne sont pas comptées). Paniers, demandes et abonné·es : base de la boutique. Certains visiteurs étrangers peuvent être des robots.</p>
+      <p className="tb-note">Visites : dans Vercel Analytics (tes propres visites et celles de l&apos;admin n&apos;y sont pas comptées). Favoris, paniers, demandes et abonné·es : base de la boutique.</p>
     </div>
   );
 }

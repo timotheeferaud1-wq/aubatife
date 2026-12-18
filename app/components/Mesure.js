@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 
 const CLE_EXCLU = "aubatife-sans-stats";
 
@@ -14,11 +13,9 @@ export function horsStats(chemin) {
   try { return Boolean(localStorage.getItem("aubatife-admin") || localStorage.getItem(CLE_EXCLU)); } catch { return false; }
 }
 
-// Compte les pages vues pour le tableau de bord de l'atelier (sans cookie).
+// Les visites sont comptées par Vercel Analytics (StatsVercel.js), qui s'appuie sur horsStats ci-dessus.
 // Lien aubatife.fr/?sans-stats : cet appareil n'est plus compté (famille). ?avec-stats : il l'est à nouveau.
 export default function Mesure() {
-  const chemin = usePathname();
-  const premiere = useRef(true);
   const [annonce, setAnnonce] = useState("");
 
   useEffect(() => {
@@ -34,17 +31,6 @@ export default function Mesure() {
       setTimeout(() => setAnnonce(""), 4000);
     }
   }, []);
-
-  useEffect(() => {
-    if (!chemin || horsStats(chemin)) return;
-    const corps = JSON.stringify({ chemin, referent: premiere.current ? document.referrer : "", premiere: premiere.current });
-    premiere.current = false;
-    try {
-      if (!navigator.sendBeacon?.("/api/visite", new Blob([corps], { type: "text/plain" }))) {
-        fetch("/api/visite", { method: "POST", body: corps, keepalive: true }).catch(() => {});
-      }
-    } catch {}
-  }, [chemin]);
 
   return annonce ? <div className="annonce-stats" role="status">{annonce}</div> : null;
 }
