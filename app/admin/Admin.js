@@ -1557,7 +1557,7 @@ function Back({ api, deconnecter }) {
       <main className="bo-contenu">
         {erreur ? <p className="ess-erreur">{erreur}</p> : !donnees ? <p className="bo-gris">Chargement…</p> : (
           <>
-            {section === "tableau" && <TableauDeBord api={api} produits={donnees.produits} aller={aller} vignette={(pr) => <Vignette p={pr} />} />}
+            {section === "tableau" && <TableauDeBord api={api} produits={donnees.produits} commandes={donnees.commandes} ouvrirCommande={ouvrirCommande} aller={aller} vignette={(pr) => <Vignette p={pr} />} />}
             {section === "accueil" && <VueEnsemble {...donnees} aller={aller} ouvrirProduit={ouvrirProduit} ouvrirCommande={ouvrirCommande} />}
             {section === "produits" && <TableProduits {...donnees} api={api} majProduit={majProduit} ouvrir={setProduitOuvert} />}
             {section === "commandes" && <Commandes commandes={donnees.commandes} api={api} majCommande={(id, v) => majListe("commandes", id, "id")(v)}

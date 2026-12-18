@@ -56,7 +56,7 @@ function Tuile({ libelle, valeur, sous, maintenant, avant, periode, serie }) {
         <Evolution maintenant={maintenant} avant={avant} periode={periode} />
         {sous && <span className="tb-gris">{sous}</span>}
       </div>
-      <Etincelle valeurs={serie} />
+      {serie && <Etincelle valeurs={serie} />}
     </div>
   );
 }
@@ -222,7 +222,10 @@ function MotDeLAtelier({ api, granularite }) {
 }
 
 /* ---------- Page ---------- */
-export default function TableauDeBord({ api, produits, vignette, aller }) {
+const ETAPES_CMD = { nouvelle: ["Demande", "alerte"], payee: ["À lancer", "alerte"], preparation: ["En création", "info"], expediee: ["Expédiée", "info"], livree: ["Livrée", "ok"], annulee: ["Annulée", "danger"] };
+const ACTIVES = ["nouvelle", "payee", "preparation", "expediee", "livree"];
+
+export default function TableauDeBord({ api, produits, vignette, aller, commandes = [], ouvrirCommande }) {
   const [granularite, setGranularite] = useState("jour");
   const [d, setD] = useState(null);
   const [erreur, setErreur] = useState("");
@@ -239,108 +242,117 @@ export default function TableauDeBord({ api, produits, vignette, aller }) {
   }, [api, granularite]);
 
   const produit = useMemo(() => Object.fromEntries((produits || []).map((p) => [p.slug, p])), [produits]);
+  const semaine = granularite === "semaine";
+  const jours = semaine ? 28 : 7;
+  // Commandes réelles (sans les essais ni les paiements non aboutis), sur la période et celle d'avant
+  const ventes = useMemo(() => {
+    const reelles = commandes.filter((c) => !c.est_test && ACTIVES.includes(c.statut));
+    const depuis = (n) => Date.now() - n * 864e5;
+    const dans = (c, de, a) => { const t = new Date(c.payee_le || c.created_at).getTime(); return t >= de && t < a; };
+    const maintenant = reelles.filter((c) => dans(c, depuis(jours), Infinity));
+    const avant = reelles.filter((c) => dans(c, depuis(2 * jours), depuis(jours)));
+    const somme = (xs) => xs.reduce((t, c) => t + Number(c.total || 0), 0);
+    return {
+      n: maintenant.length, nAvant: avant.length, ca: somme(maintenant), caAvant: somme(avant),
+      aLancer: reelles.filter((c) => ["nouvelle", "payee"].includes(c.statut)).length,
+      dernieres: reelles.slice(0, 5),
+    };
+  }, [commandes, jours]);
+
   if (erreur && !d) return <p className="ess-erreur">{erreur}</p>;
   if (!d) return <p className="bo-gris">Chargement du tableau de bord…</p>;
 
-  const semaine = d.granularite === "semaine";
   const periode = semaine ? "4 semaines" : "7 jours";
   const p = d.periode, a = d.avant, r = d.records;
-  const s = (cle) => d.serie.map((x) => x[cle]);
-  const pctEtape = (i) => (i >= 2 && d.entonnoir[0].valeur && d.entonnoir[i].valeur ? `${Math.round((d.entonnoir[i].valeur / d.entonnoir[0].valeur) * 100)} %` : null);
 
   return (
-    <div className={`tb ${rafraichit ? "tb-rafraichit" : ""}`}>
+    <div className={`tb tb-epure ${rafraichit ? "tb-rafraichit" : ""}`}>
       <div className="tb-entete">
         <div>
-          <h1>Bonjour {PRENOM} <span className="tb-or">✶</span></h1>
-          <p className="tb-gris">{dateLongue(d.aujourdhui)} · ta boutique est ouverte depuis {r.jours_ouverture} jour{r.jours_ouverture > 1 ? "s" : ""}</p>
+          <p className="tb-date">{dateLongue(d.aujourdhui)} · ouverte depuis {r.jours_ouverture} jour{r.jours_ouverture > 1 ? "s" : ""}</p>
+          <h1>Bonjour {PRENOM}</h1>
         </div>
-        <div className="tb-bascule" role="tablist" aria-label="Regrouper les chiffres">
-          {[["jour", "Jour par jour"], ["semaine", "Semaine par semaine"]].map(([id, l]) => (
-            <button key={id} role="tab" aria-selected={granularite === id} className={granularite === id ? "actif" : ""} onClick={() => setGranularite(id)}>{l}</button>
-          ))}
+        <div className="tb-entete-droite">
+          <a className="tb-lien" href="https://vercel.com/timotheeferaud1-wqs-projects/aubatife/analytics" target="_blank" rel="noreferrer">Visites sur Vercel ↗</a>
+          <div className="tb-bascule" role="tablist" aria-label="Période">
+            {[["jour", "7 jours"], ["semaine", "4 semaines"]].map(([id, l]) => (
+              <button key={id} role="tab" aria-selected={granularite === id} className={granularite === id ? "actif" : ""} onClick={() => setGranularite(id)}>{l}</button>
+            ))}
+          </div>
         </div>
       </div>
 
       <MotDeLAtelier api={api} granularite={granularite} />
 
-      <p className="tb-periode">Sur les {periode === "7 jours" ? "7 derniers jours" : "4 dernières semaines"}, comparé aux {periode} d&apos;avant</p>
-      <div className="tb-tuiles">
-        <Tuile libelle="Coups de cœur ♡" valeur={nombre(p.favoris)} sous="mises en favoris" maintenant={p.favoris} avant={a.favoris} periode={periode} serie={s("favoris")} />
-        <Tuile libelle="Ajouts au panier" valeur={nombre(p.ajouts)} sous={p.paniers ? `${p.paniers} panier${p.paniers > 1 ? "s" : ""}` : null} maintenant={p.ajouts} avant={a.ajouts} periode={periode} serie={s("ajouts")} />
-        <Tuile libelle="Demandes de commande" valeur={nombre(p.demandes)} sous={p.montant_demandes ? euros(p.montant_demandes) : null} maintenant={p.demandes} avant={a.demandes} periode={periode} serie={s("demandes")} />
-        <Tuile libelle="Abonné·es à la lettre" valeur={`+${nombre(p.abonnes)}`} sous={`${r.abonnes_total} au total`} maintenant={p.abonnes} avant={a.abonnes} periode={periode} serie={s("abonnes")} />
+      <div className="tb-tuiles tb-tuiles-4">
+        <Tuile libelle="Commandes" valeur={nombre(ventes.n)} sous={ventes.aLancer ? `dont ${ventes.aLancer} à lancer` : null} maintenant={ventes.n} avant={ventes.nAvant} periode={periode} />
+        <Tuile libelle="Chiffre d'affaires" valeur={euros(ventes.ca)} maintenant={ventes.ca} avant={ventes.caAvant} periode={periode} />
+        <Tuile libelle="Ajouts au panier" valeur={nombre(p.ajouts)} sous={p.paniers ? `${p.paniers} panier${p.paniers > 1 ? "s" : ""}` : null} maintenant={p.ajouts} avant={a.ajouts} periode={periode} />
+        <Tuile libelle="Favoris" valeur={nombre(p.favoris)} sous={d.pieces[0] && produit[d.pieces[0].slug] ? `${produit[d.pieces[0].slug].nom} en tête` : null} maintenant={p.favoris} avant={a.favoris} periode={periode} />
       </div>
 
+      <section className="tb-carte">
+        <div className="tb-carte-tete">
+          <h2>Dernières commandes</h2>
+          <button className="tb-lien" onClick={() => aller("commandes")}>Toutes les commandes →</button>
+        </div>
+        {ventes.dernieres.length ? (
+          <div className="bo-defile">
+            <table className="bo-table tb-commandes">
+              <thead><tr><th>N°</th><th>Cliente</th><th>Pièces</th><th>Étape</th><th className="droite">Total</th></tr></thead>
+              <tbody>
+                {ventes.dernieres.map((c) => {
+                  const [etape, ton] = ETAPES_CMD[c.statut] || [c.statut, "neutre"];
+                  const lignes = c.lignes || [];
+                  return (
+                    <tr key={c.id} className="cliquable" onClick={() => ouvrirCommande?.(c.id)}>
+                      <td><strong>#{c.numero}</strong></td>
+                      <td>{c.nom}</td>
+                      <td className="tb-gris">{lignes[0] ? `${lignes[0].nom} · ${lignes[0].taille}` : ""}{lignes.length > 1 ? ` + ${lignes.length - 1}` : ""}</td>
+                      <td><span className={`bo-badge bo-badge-${ton}`}>{etape}</span></td>
+                      <td className="droite">{euros(c.total)}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        ) : <p className="bo-vide">Les commandes s&apos;afficheront ici dès la première.</p>}
+      </section>
 
       <div className="tb-deux">
         <section className="tb-carte">
-          <h2>Le chemin vers la commande</h2>
-          <p className="tb-gris tb-sous">Combien de personnes passent chaque étape, sur les {periode === "7 jours" ? "7 derniers jours" : "4 dernières semaines"}</p>
-          <Barres lignes={d.entonnoir.map((e, i) => ({ nom: e.etape, valeur: e.valeur, note: null }))} />
-          <p className="tb-astuce">Chaque demande de commande est une famille qui a choisi tes créations parmi toutes les autres. ✶</p>
-        </section>
-
-        <section className="tb-carte">
-          <h2>Les visites</h2>
-          <p className="tb-gris tb-sous">Le nombre de visiteurs, les pages vues, Instagram, le téléphone ou l&apos;ordinateur : tout est dans Vercel Analytics.</p>
-          <a className="bouton bouton-plein" href="https://vercel.com/timotheeferaud1-wqs-projects/aubatife/analytics" target="_blank" rel="noreferrer">Voir les visites sur Vercel →</a>
-        </section>
-      </div>
-
-      <div className="tb-deux">
-        <section className="tb-carte">
-          <h2>Les pièces qui font craquer</h2>
-          <p className="tb-gris tb-sous">Les plus mises en favoris et ajoutées au panier</p>
+          <h2>Les pièces qui plaisent</h2>
+          <p className="tb-gris tb-sous">Les plus mises en favoris et au panier</p>
           {d.pieces.length ? (
             <ul className="tb-pieces">
-              {d.pieces.map((x, i) => {
+              {d.pieces.slice(0, 5).map((x, i) => {
                 const pr = produit[x.slug];
                 return (
                   <li key={x.slug}>
                     <span className="tb-rang">{i + 1}</span>
                     {pr ? vignette(pr) : <span className="bo-vignette" />}
                     <span className="tb-pieces-nom"><strong>{pr ? pr.nom : x.nom}</strong><span className="tb-gris">{pr ? pr.couleur_label : ""}</span></span>
-                    <span className="tb-pieces-chiffres"><span title="Mises en favoris" className={x.favoris ? "tb-fort" : ""}>♥ {x.favoris}</span><span title="Ajouts au panier" className={x.ajouts ? "tb-fort" : ""}>⊕ {x.ajouts}</span></span>
+                    <span className="tb-pieces-chiffres"><span title="Mises en favoris">♡ {x.favoris}</span><span title="Ajouts au panier">+ {x.ajouts}</span></span>
                   </li>
                 );
               })}
             </ul>
-          ) : <p className="bo-vide">Les pièces regardées apparaîtront ici.</p>}
+          ) : <p className="bo-vide">Les pièces les plus aimées apparaîtront ici.</p>}
         </section>
 
         <section className="tb-carte tb-jalons">
-          <h2>Tes jalons depuis l&apos;ouverture</h2>
-          <p className="tb-gris tb-sous">Depuis le {dateCourte(r.ouverture)}</p>
+          <h2>Depuis l&apos;ouverture</h2>
+          <p className="tb-gris tb-sous">Le {dateCourte(r.ouverture)}</p>
           <ul>
-            <li><span className="tb-jalon-icone">✶</span><span>Demandes de commande</span><strong>{r.demandes_total ? `${r.demandes_total} · ${euros(r.montant_demandes_total)}` : "la première arrive ✶"}</strong></li>
-            {r.pieces_demandees > 0 && <li><span className="tb-jalon-icone">✂</span><span>Pièces demandées</span><strong>{r.pieces_demandees}</strong></li>}
-            <li><span className="tb-jalon-icone">♥</span><span>Coups de cœur</span><strong>{r.favoris_total || "bientôt"}</strong></li>
-            <li><span className="tb-jalon-icone">♡</span><span>Ajouts au panier</span><strong>{r.ajouts_total || "bientôt"}</strong></li>
-            <li><span className="tb-jalon-icone">✉</span><span>Abonné·es à la lettre</span><strong>{r.abonnes_total || "bientôt"}</strong></li>
+            <li><span>Commandes et demandes</span><strong>{r.demandes_total ? `${r.demandes_total} · ${euros(r.montant_demandes_total)}` : "la première arrive"}</strong></li>
+            {r.pieces_demandees > 0 && <li><span>Pièces commandées</span><strong>{r.pieces_demandees}</strong></li>}
+            <li><span>Favoris</span><strong>{r.favoris_total || "—"}</strong></li>
+            <li><span>Ajouts au panier</span><strong>{r.ajouts_total || "—"}</strong></li>
+            <li><span>Abonnées à la lettre</span><strong>{r.abonnes_total || "—"}</strong></li>
           </ul>
-          {r.ca_valide_total === 0 && r.demandes_total > 0 && (
-            <button className="tb-appel" onClick={() => aller("commandes")}>{r.demandes_total} demande{r.demandes_total > 1 ? "s" : ""} attend{r.demandes_total > 1 ? "ent" : ""} ta réponse →</button>
-          )}
         </section>
       </div>
-
-      <section className="tb-carte">
-        <h2>Les dernières bonnes nouvelles</h2>
-        {d.fil.length ? (
-          <ul className="tb-fil">
-            {d.fil.map((e, i) => (
-              <li key={i} className={`tb-fil-${e.type}`}>
-                <span className="tb-fil-icone" aria-hidden="true">{e.type === "demande" ? "✶" : e.type === "abonne" ? "✉" : e.type === "favori" ? "♥" : "♡"}</span>
-                <span className="tb-fil-texte">{e.texte}{e.montant ? <strong> · {euros(e.montant)}</strong> : null}</span>
-                <span className="tb-gris tb-fil-quand">{ilYa(e.quand)}</span>
-              </li>
-            ))}
-          </ul>
-        ) : <p className="bo-vide">Les prochaines bonnes nouvelles s&apos;afficheront ici.</p>}
-      </section>
-
-      <p className="tb-note">Visites : dans Vercel Analytics (tes propres visites et celles de l&apos;admin n&apos;y sont pas comptées). Favoris, paniers, demandes et abonné·es : base de la boutique.</p>
     </div>
   );
 }

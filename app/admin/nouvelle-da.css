@@ -131,3 +131,22 @@ body:has(.bo), body:has(.bo-connexion) { background: #f7f6f3; }
   .bo .bo-contenu { padding: 1.4rem 1.1rem 4rem; }
   .bo h1, .bo .tb-entete h1 { font-size: 1.9rem; }
 }
+
+/* Tableau de bord épuré */
+.bo .tb-epure .tb-entete { align-items: flex-end; }
+.bo .tb-date { margin: 0 0 0.3rem; color: var(--da-doux); font-size: 0.84rem; first-letter: uppercase; }
+.bo .tb-date::first-letter { text-transform: uppercase; }
+.bo .tb-epure .tb-entete h1 { font-size: 2.6rem; }
+.bo .tb-entete-droite { display: flex; align-items: center; gap: 1.2rem; flex-wrap: wrap; }
+.bo .tb-tuiles-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.bo .tb-epure .tb-tuile { padding: 1.3rem 1.4rem 1.2rem; gap: 0.4rem; }
+.bo .tb-epure .tb-tuile-pied { font-size: 0.78rem; }
+.bo .tb-commandes td { padding-left: 0.9rem; }
+.bo .tb-commandes th:first-child, .bo .tb-commandes td:first-child { padding-left: 0; }
+.bo .tb-commandes th:last-child, .bo .tb-commandes td:last-child { padding-right: 0; }
+.bo .tb-pieces-chiffres { color: var(--da-doux); font-variant-numeric: tabular-nums; }
+.bo .tb-jalons ul { list-style: none; margin: 0; padding: 0; }
+.bo .tb-jalons li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.7rem 0; border-bottom: 1px solid #f3f2ee; }
+.bo .tb-jalons li:last-child { border-bottom: none; }
+.bo .tb-jalons li strong { font-weight: 600; font-variant-numeric: tabular-nums; }
+@media (max-width: 900px) { .bo .tb-tuiles-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
