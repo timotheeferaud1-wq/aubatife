@@ -6,9 +6,11 @@ import { usePathname } from "next/navigation";
 const CLE_EXCLU = "aubatife-sans-stats";
 
 // Vrai si cette page ou cet appareil ne doit pas compter dans les statistiques :
-// pages de l'admin, appareil de l'atelier (code admin enregistré) ou appareil exclu par le lien ?sans-stats.
+// autre adresse qu'aubatife.fr, pages de l'admin, appareil de l'atelier (code admin enregistré) ou appareil exclu par le lien ?sans-stats.
 export function horsStats(chemin) {
   if (/^\/(admin|atelier|studio)/.test(chemin || "")) return true;
+  // Seul le vrai site compte : pas les adresses de test …vercel.app, ni localhost
+  if (typeof window !== "undefined" && !/(^|\.)aubatife\.fr$/.test(window.location.hostname)) return true;
   try { return Boolean(localStorage.getItem("aubatife-admin") || localStorage.getItem(CLE_EXCLU)); } catch { return false; }
 }
 

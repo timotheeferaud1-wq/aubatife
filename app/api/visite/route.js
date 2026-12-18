@@ -25,6 +25,8 @@ function source(referent) {
 export async function POST(req) {
   const ua = req.headers.get("user-agent") || "";
   if (!ua || ROBOTS.test(ua)) return NextResponse.json({ ok: true });
+  const hote = (req.headers.get("x-forwarded-host") || req.headers.get("host") || "").split(":")[0];
+  if (!/(^|\.)aubatife\.fr$/.test(hote)) return NextResponse.json({ ok: true }); // seulement aubatife.fr
   const corps = await req.json().catch(() => ({}));
   const chemin = String(corps.chemin || "").split("?")[0].slice(0, 200);
   if (!chemin.startsWith("/") || /^\/(admin|atelier|studio|api)\b/.test(chemin)) return NextResponse.json({ ok: true });
