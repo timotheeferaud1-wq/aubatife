@@ -20,7 +20,8 @@ def gabarit(contenu, apercu=""):
 <tr><td align="center" style="padding:28px 12px;">
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:600px;background:#ffffff;border:1px solid {FILET};">
 <tr><td align="center" style="padding:26px 32px 22px;border-bottom:1px solid {FILET};">
-<a href="{SITE}" style="font-family:{POLICE};font-size:22px;font-weight:bold;letter-spacing:3px;color:{ENCRE};text-decoration:none;">AUBATIFÉ</a>
+<a href="{SITE}" style="text-decoration:none;"><img src="{SITE}/mails/sceau.png" width="96" height="96" alt="Aubatifé, Augustin, Baptiste, Timothée et Félix" style="display:block;width:96px;height:96px;border:0;margin:0 auto 12px;"></a>
+<a href="{SITE}" style="font-family:{POLICE};font-size:16px;font-weight:bold;letter-spacing:4px;color:{ENCRE};text-decoration:none;">AUBATIFÉ</a>
 </td></tr>
 <tr><td style="padding:30px 32px 32px;font-family:{POLICE};font-size:15px;line-height:1.6;color:{ENCRE};">
 {contenu}
