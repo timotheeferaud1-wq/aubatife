@@ -1,10 +1,10 @@
 import "./globals.css";
-import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import Entete from "./components/Entete";
 import PiedDePage from "./components/PiedDePage";
 import Animations from "./components/Animations";
 import Mesure from "./components/Mesure";
+import StatsVercel from "./components/StatsVercel";
 import InviteFavoris from "./components/InviteFavoris";
 import { chargerCatalogue } from "@/lib/catalogue";
 import { SITE } from "@/lib/site";
@@ -39,7 +39,7 @@ export default async function RootLayout({ children }) {
         <Animations />
         <InviteFavoris />
         <Mesure />
-        <Analytics />
+        <StatsVercel />
         <SpeedInsights />
       </body>
     </html>

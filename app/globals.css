@@ -1272,3 +1272,6 @@ html, body { max-width: 100%; overflow-x: clip; }
 .choix-texte { width: min(100%, 300px); padding: 0.75rem 1.2rem; border: 1px solid var(--encre); border-radius: 999px; background: transparent; color: var(--encre); font: inherit; font-size: 0.95rem; cursor: pointer; transition: background .2s, color .2s; }
 .choix-texte:hover { background: var(--encre); color: var(--creme); }
 .choix-texte:focus-visible { outline: 2px solid var(--kaki); outline-offset: 3px; }
+
+/* Confirmation du lien ?sans-stats */
+.annonce-stats { position: fixed; left: 50%; bottom: 1.2rem; transform: translateX(-50%); z-index: 200; max-width: calc(100% - 2rem); padding: 0.7rem 1.1rem; border-radius: 999px; background: var(--encre); color: var(--creme); font-size: 0.88rem; box-shadow: 0 8px 24px rgba(0,0,0,.18); }

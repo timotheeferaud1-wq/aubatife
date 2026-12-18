@@ -1,16 +1,40 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 
-// Compte les pages vues pour le tableau de bord de l'atelier (sans cookie, rien n'est gardé dans le navigateur).
-// Les visites de l'atelier lui-même (code admin enregistré sur cet appareil) ne sont pas comptées.
+const CLE_EXCLU = "aubatife-sans-stats";
+
+// Vrai si cette page ou cet appareil ne doit pas compter dans les statistiques :
+// pages de l'admin, appareil de l'atelier (code admin enregistré) ou appareil exclu par le lien ?sans-stats.
+export function horsStats(chemin) {
+  if (/^\/(admin|atelier|studio)/.test(chemin || "")) return true;
+  try { return Boolean(localStorage.getItem("aubatife-admin") || localStorage.getItem(CLE_EXCLU)); } catch { return false; }
+}
+
+// Compte les pages vues pour le tableau de bord de l'atelier (sans cookie).
+// Lien aubatife.fr/?sans-stats : cet appareil n'est plus compté (famille). ?avec-stats : il l'est à nouveau.
 export default function Mesure() {
   const chemin = usePathname();
   const premiere = useRef(true);
+  const [annonce, setAnnonce] = useState("");
+
   useEffect(() => {
-    if (!chemin || /^\/(admin|atelier|studio)/.test(chemin)) return;
-    try { if (localStorage.getItem("aubatife-admin")) return; } catch {}
+    const params = new URLSearchParams(window.location.search);
+    if (params.has("sans-stats") || params.has("avec-stats")) {
+      try {
+        if (params.has("sans-stats")) { localStorage.setItem(CLE_EXCLU, "1"); setAnnonce("Cet appareil n'est plus compté dans les statistiques."); }
+        else { localStorage.removeItem(CLE_EXCLU); setAnnonce("Cet appareil est de nouveau compté dans les statistiques."); }
+      } catch {}
+      params.delete("sans-stats"); params.delete("avec-stats");
+      const reste = params.toString();
+      window.history.replaceState(null, "", window.location.pathname + (reste ? `?${reste}` : "") + window.location.hash);
+      setTimeout(() => setAnnonce(""), 4000);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!chemin || horsStats(chemin)) return;
     const corps = JSON.stringify({ chemin, referent: premiere.current ? document.referrer : "", premiere: premiere.current });
     premiere.current = false;
     try {
@@ -19,5 +43,6 @@ export default function Mesure() {
       }
     } catch {}
   }, [chemin]);
-  return null;
+
+  return annonce ? <div className="annonce-stats" role="status">{annonce}</div> : null;
 }
