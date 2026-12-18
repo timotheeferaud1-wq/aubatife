@@ -1275,3 +1275,67 @@ html, body { max-width: 100%; overflow-x: clip; }
 
 /* Confirmation du lien ?sans-stats */
 .annonce-stats { position: fixed; left: 50%; bottom: 1.2rem; transform: translateX(-50%); z-index: 200; max-width: calc(100% - 2rem); padding: 0.7rem 1.1rem; border-radius: 999px; background: var(--encre); color: var(--creme); font-size: 0.88rem; box-shadow: 0 8px 24px rgba(0,0,0,.18); }
+
+/* Admin : fenêtre de commande */
+.bo-cmd-fond { align-items: center; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.bo-cmd { --bo-bord: #e4e1dd; --bo-gris: #6f6a65; background: #fff; color: #1f1b18; width: min(960px, 100%); max-height: calc(100dvh - 2rem); overflow-y: auto; border-radius: 20px; box-shadow: 0 40px 100px -30px rgba(0,0,0,.55); font-family: "DM Sans", system-ui, sans-serif; font-size: 0.92rem; animation: bo-cmd-entree .22s cubic-bezier(.2,.8,.2,1); }
+@keyframes bo-cmd-entree { from { opacity: 0; transform: translateY(10px) scale(.985); } }
+.bo-cmd h2, .bo-cmd h3 { font-family: "DM Sans", system-ui, sans-serif; }
+.bo-cmd h3 { font-size: 0.74rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; color: var(--bo-gris); margin: 0 0 0.6rem; }
+.bo-cmd-entete { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; padding: 1.5rem 1.8rem 1rem; position: sticky; top: 0; background: #fff; z-index: 2; border-bottom: 1px solid #f0eeeb; }
+.bo-cmd-sur { margin: 0 0 0.2rem; color: var(--bo-gris); font-size: 0.82rem; }
+.bo-cmd-entete h2 { margin: 0 0 0.55rem; font-size: 1.5rem; font-weight: 600; letter-spacing: -0.01em; }
+.bo-cmd-puces { display: flex; align-items: center; gap: 0.7rem; flex-wrap: wrap; }
+.bo-cmd-total { font-size: 1.05rem; font-weight: 600; }
+.bo-frise { list-style: none; display: grid; grid-template-columns: repeat(5, 1fr); margin: 0; padding: 1.2rem 1.8rem 0.4rem; counter-reset: none; }
+.bo-frise li { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0.2rem; color: #a59f99; font-size: 0.8rem; }
+.bo-frise li::before { content: ""; position: absolute; top: 14px; left: -50%; right: 50%; height: 2px; background: #ebe8e4; z-index: 0; }
+.bo-frise li:first-child::before { display: none; }
+.bo-frise li.fait::before, .bo-frise li.actuel::before { background: #4a4637; }
+.bo-frise-point { position: relative; z-index: 1; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: #fff; border: 2px solid #ebe8e4; font-weight: 600; font-size: 0.8rem; }
+.bo-frise li.fait .bo-frise-point { background: #4a4637; border-color: #4a4637; color: #fff; }
+.bo-frise li.actuel .bo-frise-point { border-color: #4a4637; color: #4a4637; box-shadow: 0 0 0 4px rgba(74,70,55,.12); }
+.bo-frise li.fait, .bo-frise li.actuel { color: #1f1b18; }
+.bo-frise li.actuel .bo-frise-nom { font-weight: 600; }
+.bo-frise-date { color: var(--bo-gris); font-size: 0.74rem; min-height: 1em; }
+.bo-cmd-annulee { margin: 1rem 1.8rem 0; padding: 0.8rem 1rem; border-radius: 12px; background: #fbe4e4; color: #8a2424; }
+.bo-cmd-actions { display: flex; align-items: center; gap: 0.7rem; flex-wrap: wrap; padding: 1rem 1.8rem; margin: 0.6rem 0 0; border-bottom: 1px solid #f0eeeb; }
+.bo-cmd-actions .bouton-plein { background: #4a4637; border-color: #4a4637; color: #fff; }
+.bo-cmd-espace { flex: 1; }
+.bo-cmd-deplacer { display: flex; align-items: center; gap: 0.4rem; font-size: 0.84rem; }
+.bo-cmd-deplacer select { padding: 0.35rem 0.6rem; border: 1px solid var(--bo-bord); border-radius: 8px; background: #fff; font: inherit; }
+.bo-cmd-refuser { color: #9b2c2c !important; border-color: #e7c4c4 !important; }
+.bo-cmd-refuser:hover { background: #9b2c2c !important; color: #fff !important; border-color: #9b2c2c !important; }
+.bo-cmd-supprimer { background: none; border: none; font: inherit; font-size: 0.84rem; color: var(--bo-gris); text-decoration: underline; cursor: pointer; padding: 0.3rem; }
+.bo-cmd-supprimer:hover { color: #9b2c2c; }
+.bo-cmd-erreur { margin: 0.6rem 1.8rem 0; }
+.bo-cmd-corps { display: grid; grid-template-columns: 1.15fr 1fr; gap: 1.2rem; padding: 1.3rem 1.8rem 1.8rem; }
+.bo-cmd-col { display: flex; flex-direction: column; gap: 1.2rem; min-width: 0; }
+.bo-cmd-bloc { background: #faf9f7; border: 1px solid #efedea; border-radius: 14px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: 0.35rem; }
+.bo-cmd-bloc p { margin: 0; }
+.bo-cmd-articles { list-style: none; margin: 0; padding: 0; }
+.bo-cmd-articles li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.6rem 0; border-bottom: 1px dashed #e4e1dd; }
+.bo-cmd-somme { display: flex; justify-content: space-between; padding-top: 0.6rem; font-size: 1rem; }
+.bo-cmd .bo-lien-client { background: #fff; }
+.bo-cmd .bo-note { width: 100%; background: #fff; }
+.bo-cmd-histo summary { list-style: none; cursor: pointer; }
+.bo-cmd-histo summary h3 { display: inline; margin: 0; }
+.bo-cmd-histo summary::after { content: " +"; color: var(--bo-gris); }
+.bo-cmd-histo[open] summary::after { content: " −"; }
+.bo-cmd-histo ul { list-style: none; margin: 0.6rem 0 0; padding: 0; }
+.bo-cmd-histo li { display: flex; justify-content: space-between; padding: 0.25rem 0; }
+.bo-refus-paiement { background: #f4f1ec; border-radius: 12px; padding: 0.8rem 1rem; display: flex; flex-direction: column; gap: 0.5rem; }
+.bo-refus-paiement p { margin: 0; }
+.bo-refus-montant span { display: flex; align-items: center; gap: 0.4rem; }
+.bo-refus-montant input { width: 8rem; }
+.bo-refus textarea { width: 100%; font: inherit; line-height: 1.5; }
+.bo-avertissement { background: #fbe4e4; color: #8a2424; border-radius: 10px; padding: 0.7rem 0.9rem; margin: 0; }
+.bo-modale:has(.bo-refus) { width: min(600px, 100%); }
+.bo-modale-fond:has(.bo-refus) { z-index: 90; }
+.bo-kanban-suite { margin: 0.2rem 0 0; font-size: 0.78rem; font-weight: 600; color: #4a4637; }
+@media (max-width: 760px) {
+  .bo-cmd-corps { grid-template-columns: 1fr; padding: 1rem; }
+  .bo-cmd-entete, .bo-cmd-actions { padding-left: 1rem; padding-right: 1rem; }
+  .bo-frise { padding: 1rem 0.5rem 0.2rem; }
+  .bo-frise-nom { font-size: 0.72rem; }
+}

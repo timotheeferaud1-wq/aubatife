@@ -754,6 +754,8 @@ function ModaleTransition({ cmd, vers, api, onFait, onAnnuler }) {
   );
 }
 
+const SUITE = { nouvelle: "à lancer en création", payee: "à lancer en création", preparation: "à expédier", expediee: "à marquer livrée" };
+
 function CarteCommande({ c, onOuvrir, onGlisser }) {
   const lignes = c.lignes || [];
   return (
@@ -765,6 +767,7 @@ function CarteCommande({ c, onOuvrir, onGlisser }) {
         {lignes.slice(0, 3).map((l, i) => <li key={i}>{l.quantite}× {l.nom} <span className="bo-gris">· {l.taille}</span></li>)}
         {lignes.length > 3 && <li className="bo-gris">+ {lignes.length - 3} autre(s)</li>}
       </ul>
+      {SUITE[c.statut] && <p className="bo-kanban-suite">→ {SUITE[c.statut]}</p>}
       <div className="bo-kanban-carte-bas">
         <Echeance c={c} />
         {c.statut === "nouvelle" && <span className="bo-gris">{dateCourte(c.created_at)}</span>}
@@ -775,9 +778,18 @@ function CarteCommande({ c, onOuvrir, onGlisser }) {
   );
 }
 
-function FicheCommande({ c, api, majCommande, demanderTransition, ouvrirClient, nbCommandesClient }) {
+// Fenêtre de commande : en-tête, frise des étapes, action principale, puis le détail en deux colonnes.
+const FRISE = [["Reçue", "created_at", ["nouvelle", "attente_paiement"]], ["Payée", "payee_le", ["payee"]], ["En création", "preparation_le", ["preparation"]], ["Expédiée", "expediee_le", ["expediee"]], ["Livrée", "livree_le", ["livree"]]];
+
+function ModaleCommande({ c, api, majCommande, demanderTransition, demanderRefus, ouvrirClient, nbCommandesClient, onFermer }) {
   const [note, setNote] = useState(c.note_atelier || "");
   const [erreur, setErreur] = useState("");
+  useEffect(() => {
+    const k = (e) => e.key === "Escape" && onFermer();
+    window.addEventListener("keydown", k);
+    document.body.style.overflow = "hidden";
+    return () => { window.removeEventListener("keydown", k); document.body.style.overflow = ""; };
+  }, [onFermer]);
   const enregistrer = async (champs) => {
     setErreur("");
     const avant = Object.fromEntries(Object.keys(champs).map((k) => [k, c[k]]));
@@ -786,108 +798,245 @@ function FicheCommande({ c, api, majCommande, demanderTransition, ouvrirClient, 
     catch (e) { majCommande(c.id, avant); setErreur(e.message); }
   };
   const lien = c.numero_suivi && LIENS_SUIVI[c.transporteur]?.(c.numero_suivi);
-  const etapes = [
-    ["Commande reçue", c.created_at], ["Payée", c.payee_le], ["En création", c.preparation_le], ["Mail « en création »", c.mail_preparation_le],
-    ["Expédiée", c.expediee_le], ["Mail d'expédition", c.mail_expedition_le], ["Livrée", c.livree_le], ["Mail d'avis", c.avis_envoye_le],
-  ].filter(([l, d]) => d || !l.startsWith("Mail"));
+  const annulee = ["annulee", "abandonnee"].includes(c.statut);
+  const rangActuel = FRISE.findIndex(([, , st]) => st.includes(c.statut));
+  const suivante = { nouvelle: ["preparation", "✂ Lancer la création"], payee: ["preparation", "✂ Lancer la création"], preparation: ["expediee", "📦 Expédier"], expediee: ["livree", "✓ Marquer comme livrée"] }[c.statut];
+  const paye = c.mode_paiement === "stripe" || c.stripe_payment_intent;
 
   return (
-    <>
-      <div className="bo-fiche-entete">
-        <Badge ton={TON_STATUT[c.statut]}>{STATUTS[c.statut]}</Badge>
-        <label className="bo-champ bo-champ-ligne">Déplacer vers
-          <select value="" onChange={(e) => e.target.value && demanderTransition(c, e.target.value)}>
-            <option value="">Choisir une étape…</option>
-            {ETAPES_DEPLACEMENT.filter(([id]) => id !== c.statut).map(([id, l]) => <option key={id} value={id}>{l}</option>)}
-          </select>
-        </label>
-      </div>
-      {["nouvelle", "payee"].includes(c.statut) && <button className="bouton bouton-plein bouton-petit" onClick={() => demanderTransition(c, "preparation")}>✂ Lancer la création (mail à la cliente)</button>}
-      {c.statut === "preparation" && <button className="bouton bouton-plein bouton-petit" onClick={() => demanderTransition(c, "expediee")}>📦 Expédier (numéro de suivi)</button>}
-      {c.statut === "expediee" && <button className="bouton bouton-plein bouton-petit" onClick={() => demanderTransition(c, "livree")}>✓ Marquer comme livrée</button>}
-      {erreur && <p className="ess-erreur">{erreur}</p>}
+    <div className="bo-modale-fond bo-cmd-fond" onClick={onFermer}>
+      <div className="bo-cmd" role="dialog" aria-label={`Commande ${c.numero}`} onClick={(e) => e.stopPropagation()}>
+        <header className="bo-cmd-entete">
+          <div>
+            <p className="bo-cmd-sur">Commande #{c.numero} · reçue le {dateHeure(c.created_at)}</p>
+            <h2>{c.nom}</h2>
+            <div className="bo-cmd-puces">
+              <Badge ton={TON_STATUT[c.statut]}>{STATUTS[c.statut]}</Badge>
+              <span className="bo-cmd-total">{euros(c.total)}</span>
+              {c.payee_le && <span className="bo-gris">payée par carte</span>}
+              {Number(c.rembourse_montant) > 0 && <Badge ton="neutre">Remboursée {euros(c.rembourse_montant)}</Badge>}
+            </div>
+          </div>
+          <button className="bo-fermer" onClick={onFermer} aria-label="Fermer">×</button>
+        </header>
 
-      {(c.mode_paiement === "stripe" || c.stripe_payment_intent) && (
-        <section className="bo-section">
-          <h3>Paiement</h3>
-          {c.payee_le
-            ? <p>Payée par carte (Stripe) le {dateHeure(c.payee_le)}</p>
-            : <p className="bo-gris">{c.statut === "abandonnee" ? "Paiement non abouti : la cliente a quitté la page de paiement." : "En attente du paiement sur Stripe."}</p>}
-          {c.stripe_payment_intent && (
-            <p><a className="lien-souligne" target="_blank" rel="noreferrer"
-              href={`https://dashboard.stripe.com/${String(c.stripe_session_id || "").startsWith("cs_test_") ? "test/" : ""}payments/${c.stripe_payment_intent}`}>Voir le paiement dans Stripe →</a></p>
-          )}
-        </section>
-      )}
-
-      <section className="bo-section">
-        <h3>Cliente</h3>
-        <button className="bo-lien-client" onClick={() => ouvrirClient(cleClient(c))}>
-          <strong>{c.nom}</strong><span>{nbCommandesClient > 1 ? `${nbCommandesClient} commandes · ` : ""}Voir sa fiche →</span>
-        </button>
-        <p><a href={`mailto:${c.email}?subject=${encodeURIComponent(`Ta demande de commande n° ${c.numero}`)}`} className="lien-souligne">{c.email}</a></p>
-        {c.telephone && <p><a href={`tel:${c.telephone}`}>{c.telephone}</a></p>}
-      </section>
-
-      <section className="bo-section">
-        <h3>Adresse de livraison</h3>
-        <p className="bo-preformate">{c.adresse}</p>
-      </section>
-
-      <section className="bo-section">
-        <h3>Délais</h3>
-        <div className="bo-grille-2">
-          <label className="bo-champ">Échéance de couture<input type="date" value={c.date_echeance || ""} onChange={(e) => e.target.value && enregistrer({ date_echeance: e.target.value })} /></label>
-          <label className="bo-champ">Livraison prévue<input type="date" value={c.date_livraison_prevue || ""} onChange={(e) => e.target.value && enregistrer({ date_livraison_prevue: e.target.value })} /></label>
-        </div>
-        <Echeance c={c} />
-        {c.numero_suivi && (
-          <p>Suivi {TRANSPORTEURS.find(([id]) => id === c.transporteur)?.[1] || ""} : {lien ? <a href={lien} target="_blank" rel="noreferrer" className="lien-souligne">{c.numero_suivi} ↗</a> : <strong>{c.numero_suivi}</strong>}</p>
-        )}
-      </section>
-
-      <section className="bo-section">
-        <h3>Articles</h3>
-        <table className="bo-table">
-          <thead><tr><th>Produit</th><th>Taille</th><th className="droite">Qté</th><th className="droite">Total</th></tr></thead>
-          <tbody>
-            {(c.lignes || []).map((l, i) => (
-              <tr key={i}>
-                <td><Link href={`/boutique/${l.slug}`} target="_blank" className="lien-souligne">{l.nom}</Link></td>
-                <td>{l.taille}</td>
-                <td className="droite">{l.quantite}</td>
-                <td className="droite">{euros(l.prix_unitaire * l.quantite)}</td>
-              </tr>
+        {!annulee && (
+          <ol className="bo-frise">
+            {FRISE.map(([l, champ], i) => (
+              <li key={l} className={i < rangActuel ? "fait" : i === rangActuel ? "actuel" : ""}>
+                <span className="bo-frise-point" aria-hidden="true">{i < rangActuel ? "✓" : i + 1}</span>
+                <span className="bo-frise-nom">{l}</span>
+                <span className="bo-frise-date">{c[champ] ? dateCourte(c[champ]) : ""}</span>
+              </li>
             ))}
-          </tbody>
-          <tfoot><tr><td colSpan={3}><strong>Total</strong></td><td className="droite"><strong>{euros(c.total)}</strong></td></tr></tfoot>
-        </table>
-      </section>
+          </ol>
+        )}
+        {annulee && (
+          <p className="bo-cmd-annulee">
+            {c.statut === "abandonnee" ? "Paiement non abouti : la cliente a quitté la page de paiement." : `Commande annulée${c.annulee_le ? ` le ${dateHeure(c.annulee_le)}` : ""}${c.motif_annulation ? ` · ${c.motif_annulation}` : ""}.`}
+            {c.mail_annulation_le && " La cliente a été prévenue par mail."}
+          </p>
+        )}
 
-      {c.message && <section className="bo-section"><h3>Son mot pour l&apos;atelier</h3><p className="bo-preformate bo-citation">{c.message}</p></section>}
+        <div className="bo-cmd-actions">
+          {suivante && <button className="bouton bouton-plein" onClick={() => demanderTransition(c, suivante[0])}>{suivante[1]}</button>}
+          {!annulee && <Echeance c={c} />}
+          <span className="bo-cmd-espace" />
+          <label className="bo-cmd-deplacer">
+            <span className="bo-gris">Déplacer vers</span>
+            <select value="" onChange={(e) => e.target.value && demanderTransition(c, e.target.value)}>
+              <option value="">…</option>
+              {ETAPES_DEPLACEMENT.filter(([id]) => id !== c.statut && id !== "annulee").map(([id, l]) => <option key={id} value={id}>{l}</option>)}
+            </select>
+          </label>
+          {!annulee && <button className="bouton bouton-clair bouton-petit bo-cmd-refuser" onClick={() => demanderRefus(c, "refuser")}>Refuser</button>}
+          <button className="bo-cmd-supprimer" onClick={() => demanderRefus(c, "supprimer")}>Supprimer</button>
+        </div>
+        {erreur && <p className="ess-erreur bo-cmd-erreur">{erreur}</p>}
 
-      <section className="bo-section">
-        <h3>Note interne (visible seulement ici)</h3>
-        <textarea className="bo-note" rows={3} value={note} onChange={(e) => setNote(e.target.value)}
-          onBlur={() => note !== (c.note_atelier || "") && enregistrer({ note_atelier: note })} placeholder="Tissu à commander, détail de broderie…" />
-      </section>
+        <div className="bo-cmd-corps">
+          <div className="bo-cmd-col">
+            <section className="bo-cmd-bloc">
+              <h3>Articles</h3>
+              <ul className="bo-cmd-articles">
+                {(c.lignes || []).map((l, i) => (
+                  <li key={i}>
+                    <span><Link href={`/boutique/${l.slug}`} target="_blank" className="lien-souligne">{l.nom}</Link><span className="bo-gris bo-bloc">Taille {l.taille} · {l.quantite} pièce{l.quantite > 1 ? "s" : ""}</span></span>
+                    <strong>{euros(l.prix_unitaire * l.quantite)}</strong>
+                  </li>
+                ))}
+              </ul>
+              <p className="bo-cmd-somme"><span>Total, port inclus</span><strong>{euros(c.total)}</strong></p>
+            </section>
+            {c.message && <section className="bo-cmd-bloc"><h3>Son mot pour l&apos;atelier</h3><p className="bo-preformate bo-citation">{c.message}</p></section>}
+            <section className="bo-cmd-bloc">
+              <h3>Note interne</h3>
+              <textarea className="bo-note" rows={3} value={note} onChange={(e) => setNote(e.target.value)}
+                onBlur={() => note !== (c.note_atelier || "") && enregistrer({ note_atelier: note })} placeholder="Tissu à commander, détail de broderie…" />
+            </section>
+          </div>
 
-      <section className="bo-section">
-        <h3>Historique</h3>
-        <ol className="bo-historique">
-          {etapes.map(([l, d]) => <li key={l} className={d ? "fait" : ""}><span>{l}</span><span className="bo-gris">{d ? dateHeure(d) : "—"}</span></li>)}
-        </ol>
-      </section>
-    </>
+          <div className="bo-cmd-col">
+            <section className="bo-cmd-bloc">
+              <h3>Cliente</h3>
+              <button className="bo-lien-client" onClick={() => ouvrirClient(cleClient(c))}>
+                <strong>{c.nom}</strong><span>{nbCommandesClient > 1 ? `${nbCommandesClient} commandes · ` : ""}Sa fiche →</span>
+              </button>
+              <p><a href={`mailto:${c.email}?subject=${encodeURIComponent(`Votre commande n° ${c.numero}`)}`} className="lien-souligne">{c.email}</a></p>
+              {c.telephone && <p><a href={`tel:${c.telephone}`}>{c.telephone}</a></p>}
+              <p className="bo-preformate bo-gris">{c.adresse}</p>
+            </section>
+
+            {paye && (
+              <section className="bo-cmd-bloc">
+                <h3>Paiement</h3>
+                {c.payee_le ? <p>Carte bancaire (Stripe), le {dateHeure(c.payee_le)}</p> : <p className="bo-gris">En attente du paiement sur Stripe.</p>}
+                {Number(c.rembourse_montant) > 0 && <p>Remboursé : <strong>{euros(c.rembourse_montant)}</strong>{c.rembourse_le ? ` le ${dateHeure(c.rembourse_le)}` : ""}</p>}
+                {c.stripe_payment_intent && (
+                  <p><a className="lien-souligne" target="_blank" rel="noreferrer"
+                    href={`https://dashboard.stripe.com/${String(c.stripe_session_id || "").startsWith("cs_test_") ? "test/" : ""}payments/${c.stripe_payment_intent}`}>Voir dans Stripe ↗</a></p>
+                )}
+              </section>
+            )}
+
+            {!annulee && (
+              <section className="bo-cmd-bloc">
+                <h3>Délais</h3>
+                <div className="bo-grille-2">
+                  <label className="bo-champ">Fin de couture<input type="date" value={c.date_echeance || ""} onChange={(e) => e.target.value && enregistrer({ date_echeance: e.target.value })} /></label>
+                  <label className="bo-champ">Livraison prévue<input type="date" value={c.date_livraison_prevue || ""} onChange={(e) => e.target.value && enregistrer({ date_livraison_prevue: e.target.value })} /></label>
+                </div>
+                {c.numero_suivi && (
+                  <p>Suivi {TRANSPORTEURS.find(([id]) => id === c.transporteur)?.[1] || ""} : {lien ? <a href={lien} target="_blank" rel="noreferrer" className="lien-souligne">{c.numero_suivi} ↗</a> : <strong>{c.numero_suivi}</strong>}</p>
+                )}
+              </section>
+            )}
+
+            <details className="bo-cmd-bloc bo-cmd-histo">
+              <summary><h3>Mails envoyés</h3></summary>
+              <ul>
+                {[["« En création »", c.mail_preparation_le], ["Expédition", c.mail_expedition_le], ["Demande d'avis", c.avis_envoye_le], ["Annulation", c.mail_annulation_le]]
+                  .map(([l, d]) => <li key={l}><span>{l}</span><span className="bo-gris">{d ? dateHeure(d) : "—"}</span></li>)}
+              </ul>
+            </details>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }
 
-function Commandes({ commandes, api, majCommande, ouverte, setOuverte, ouvrirClient }) {
+// Refuser ou supprimer une commande : mail à la cliente et remboursement Stripe proposés.
+const MOTIFS = ["Pièce ou tissu indisponible", "Taille impossible à réaliser", "Délai impossible à tenir", "Demande de la cliente", "Autre raison"];
+function messageRefus(c, motif) {
+  const prenom = c.prenom || String(c.nom || "").split(" ")[0];
+  const raison = {
+    "Pièce ou tissu indisponible": "le tissu nécessaire à votre pièce n'est malheureusement plus disponible",
+    "Taille impossible à réaliser": "je ne suis malheureusement pas en mesure de réaliser cette pièce dans la taille demandée",
+    "Délai impossible à tenir": "je ne pourrai malheureusement pas tenir le délai de fabrication de votre commande",
+    "Demande de la cliente": "comme vous me l'avez demandé, votre commande est annulée",
+  }[motif];
+  return `Bonjour ${prenom},\n\n${raison ? `Je suis désolée : ${raison}. ` : ""}Je dois donc annuler votre commande n° ${c.numero}.\n\nSi vous le souhaitez, je serai ravie de vous proposer une autre pièce ou une autre couleur : il suffit de répondre à ce mail.\n\nBelle journée,\nAubatifé`;
+}
+
+function ModaleRefus({ cmd, action, api, onFait, onAnnuler }) {
+  const supprimer = action === "supprimer";
+  const dejaAnnulee = ["annulee", "abandonnee"].includes(cmd.statut);
+  const [motif, setMotif] = useState(MOTIFS[0]);
+  const [message, setMessage] = useState(() => messageRefus(cmd, MOTIFS[0]));
+  const [messageTouche, setMessageTouche] = useState(false);
+  const [envoyerMail, setEnvoyerMail] = useState(!dejaAnnulee);
+  const [paiement, setPaiement] = useState(cmd.stripe_payment_intent ? "chargement" : null);
+  const [rembourser, setRembourser] = useState(false);
+  const [montant, setMontant] = useState("");
+  const [etat, setEtat] = useState({ envoi: false, erreur: "" });
+
+  useEffect(() => {
+    if (!cmd.stripe_payment_intent) return;
+    api(`/api/admin/commandes/paiement?id=${cmd.id}`).then((r) => {
+      setPaiement(r.paiement);
+      if (r.paiement?.restant > 0) { setRembourser(true); setMontant(String(r.paiement.restant).replace(".", ",")); }
+    }).catch((e) => setPaiement({ erreur: e.message }));
+  }, [api, cmd.id, cmd.stripe_payment_intent]);
+  useEffect(() => { if (!messageTouche) setMessage(messageRefus(cmd, motif)); }, [motif, messageTouche, cmd]);
+
+  const somme = Number(String(montant).replace(",", ".")) || 0;
+  const restant = paiement && typeof paiement === "object" && !paiement.erreur ? paiement.restant : 0;
+  const montantFaux = rembourser && (somme <= 0 || somme > restant);
+  const resume = [supprimer ? "Supprimer" : "Refuser", rembourser && somme > 0 ? `rembourser ${euros(somme)}` : null, envoyerMail ? "envoyer le mail" : null].filter(Boolean);
+  const libelle = resume.length > 1 ? `${resume.slice(0, -1).join(", ")} et ${resume.at(-1)}` : resume[0];
+
+  async function valider(e) {
+    e.preventDefault();
+    if (montantFaux || paiement === "chargement") return;
+    setEtat({ envoi: true, erreur: "" });
+    try {
+      const r = await api("/api/admin/commandes/annuler", { methode: "POST", corps: { id: cmd.id, action, motif, message, envoyerMail, rembourser: rembourser ? somme : 0 } });
+      onFait(r);
+    } catch (err) { setEtat({ envoi: false, erreur: err.message }); }
+  }
+
+  return (
+    <Modale titre={`${supprimer ? "Supprimer" : "Refuser"} la commande #${cmd.numero}`} onFermer={onAnnuler}>
+      <form className="bo-modale-corps bo-refus" onSubmit={valider}>
+        <p className="bo-gris">{cmd.nom} · {euros(cmd.total)} · {STATUTS[cmd.statut]}</p>
+        {supprimer
+          ? <p className="bo-avertissement">La commande disparaîtra définitivement de l&apos;admin et des statistiques. {dejaAnnulee ? "" : "Ses pièces reviennent en stock."}</p>
+          : <p>La commande passe en « Annulée » et reste visible dans la liste. Ses pièces reviennent en stock.</p>}
+
+        {paiement && (
+          <div className="bo-refus-paiement">
+            {paiement === "chargement" ? <p className="bo-gris">Lecture du paiement Stripe…</p>
+              : paiement.erreur ? <p className="ess-erreur">{paiement.erreur}</p>
+              : (
+                <>
+                  <p><strong>{euros(paiement.paye)}</strong> payés par carte{paiement.rembourse > 0 ? `, dont ${euros(paiement.rembourse)} déjà remboursés` : ""}.</p>
+                  {paiement.restant > 0 ? (
+                    <>
+                      <label className="bo-coche"><input type="checkbox" checked={rembourser} onChange={(e) => setRembourser(e.target.checked)} /> Rembourser la cliente par Stripe</label>
+                      {rembourser && (
+                        <label className="bo-champ bo-refus-montant">Montant à rembourser (au plus {euros(paiement.restant)})
+                          <span><input inputMode="decimal" value={montant} onChange={(e) => setMontant(e.target.value)} /> €</span>
+                        </label>
+                      )}
+                      {montantFaux && <p className="bo-aide">Le montant doit être entre 0 et {euros(paiement.restant)}.</p>}
+                    </>
+                  ) : <p className="bo-gris">Tout est déjà remboursé.</p>}
+                </>
+              )}
+          </div>
+        )}
+
+        {!supprimer && (
+          <label className="bo-champ">Raison
+            <select value={motif} onChange={(e) => setMotif(e.target.value)}>{MOTIFS.map((m) => <option key={m}>{m}</option>)}</select>
+          </label>
+        )}
+        <label className="bo-coche"><input type="checkbox" checked={envoyerMail} onChange={(e) => setEnvoyerMail(e.target.checked)} /> Prévenir la cliente par mail ({cmd.email})</label>
+        {envoyerMail && (
+          <label className="bo-champ">Message
+            <textarea rows={9} value={message} onChange={(e) => { setMessage(e.target.value); setMessageTouche(true); }} />
+            {rembourser && somme > 0 && <span className="bo-aide">Une phrase sur le remboursement de {euros(somme)} est ajoutée sous votre message.</span>}
+          </label>
+        )}
+
+        {etat.erreur && <p className="ess-erreur">{etat.erreur}</p>}
+        <div className="admin-ligne">
+          <button className="bouton bouton-danger bouton-petit" disabled={etat.envoi || montantFaux || paiement === "chargement"}>{etat.envoi ? "…" : libelle}</button>
+          <button type="button" className="bouton bouton-clair bouton-petit" onClick={onAnnuler}>Annuler</button>
+        </div>
+      </form>
+    </Modale>
+  );
+}
+
+function Commandes({ commandes, api, majCommande, retirerCommande, ouverte, setOuverte, ouvrirClient }) {
   const [vue, setVue] = useState("kanban");
   const [recherche, setRecherche] = useState("");
   const [glisse, setGlisse] = useState(null);
   const [survol, setSurvol] = useState(null);
   const [transition, setTransition] = useState(null);
+  const [refus, setRefus] = useState(null);
   const [info, setInfo] = useState("");
 
   const q = recherche.trim().toLowerCase();
@@ -899,7 +1048,7 @@ function Commandes({ commandes, api, majCommande, ouverte, setOuverte, ouvrirCli
     return n;
   }, [commandes]);
 
-  const demanderTransition = (cmd, vers) => cmd.statut !== vers && setTransition({ cmd, vers });
+  const demanderTransition = (cmd, vers) => cmd.statut !== vers && (vers === "annulee" ? setRefus({ cmd, action: "refuser" }) : setTransition({ cmd, vers }));
   const deposer = (vers) => (e) => {
     e.preventDefault(); setSurvol(null);
     const cmd = commandes.find((x) => String(x.id) === e.dataTransfer.getData("text/plain"));
@@ -969,10 +1118,22 @@ function Commandes({ commandes, api, majCommande, ouverte, setOuverte, ouvrirCli
       )}
 
       {c && (
-        <Tiroir titre={`Commande #${c.numero}`} sousTitre={`Reçue le ${dateHeure(c.created_at)}`} onFermer={() => setOuverte(null)}>
-          <FicheCommande key={c.id} c={c} api={api} majCommande={majCommande} demanderTransition={demanderTransition}
-            ouvrirClient={ouvrirClient} nbCommandesClient={parClient[cleClient(c)] || 1} />
-        </Tiroir>
+        <ModaleCommande key={c.id} c={c} api={api} majCommande={majCommande} demanderTransition={demanderTransition}
+          demanderRefus={(cmd, action) => setRefus({ cmd, action })} onFermer={() => setOuverte(null)}
+          ouvrirClient={ouvrirClient} nbCommandesClient={parClient[cleClient(c)] || 1} />
+      )}
+
+      {refus && (
+        <ModaleRefus {...refus} api={api} onAnnuler={() => setRefus(null)}
+          onFait={(r) => {
+            const { cmd } = refus;
+            setRefus(null);
+            if (r.supprimee) { setOuverte(null); retirerCommande(cmd.id); } else majCommande(cmd.id, r.commande);
+            const bouts = [r.supprimee ? `#${cmd.numero} supprimée` : `#${cmd.numero} refusée`,
+              r.rembourse ? `${euros(r.rembourse)} remboursés` : null,
+              r.mail === "envoye" ? `mail envoyé à ${cmd.email}` : r.mail === "echec" ? "le mail n'a pas pu partir, prévenez la cliente à la main" : null];
+            setInfo(bouts.filter(Boolean).join(" · "));
+          }} />
       )}
 
       {transition && (
@@ -1379,6 +1540,7 @@ function Back({ api, deconnecter }) {
             {section === "accueil" && <VueEnsemble {...donnees} aller={aller} ouvrirProduit={ouvrirProduit} ouvrirCommande={ouvrirCommande} />}
             {section === "produits" && <TableProduits {...donnees} api={api} majProduit={majProduit} ouvrir={setProduitOuvert} />}
             {section === "commandes" && <Commandes commandes={donnees.commandes} api={api} majCommande={(id, v) => majListe("commandes", id, "id")(v)}
+              retirerCommande={(id) => setDonnees((d) => ({ ...d, commandes: d.commandes.filter((x) => x.id !== id) }))}
               ouverte={commandeOuverte} setOuverte={setCommandeOuverte} ouvrirClient={ouvrirClient} />}
             {section === "clients" && <Clients clients={donnees.clients} commandes={donnees.commandes} messages={donnees.messages} api={api}
               majClient={(id, v) => majListe("clients", id, "id")(v)} ouvert={clientOuvert} setOuvert={setClientOuvert} ouvrirCommande={ouvrirCommande} />}
