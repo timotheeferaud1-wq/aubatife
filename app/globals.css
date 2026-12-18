@@ -1339,3 +1339,18 @@ html, body { max-width: 100%; overflow-x: clip; }
   .bo-frise { padding: 1rem 0.5rem 0.2rem; }
   .bo-frise-nom { font-size: 0.72rem; }
 }
+
+/* Admin · looks : réglages alignés, interrupteur, position */
+.admin-look-reglages { display: flex; align-items: center; flex-wrap: wrap; gap: 0.8rem 1.2rem; padding: 0.7rem 0.9rem; background: rgba(255,255,255,0.6); border-radius: 12px; }
+.admin-look-reglages .bouton { margin-left: auto; }
+.interrupteur { display: inline-flex !important; flex-direction: row !important; align-items: center; gap: 0.6rem; cursor: pointer; font-weight: 600; color: var(--encre); }
+.interrupteur input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.interrupteur-piste { position: relative; width: 44px; height: 26px; border-radius: 999px; background: #cfc8bd; transition: background .2s; flex: none; }
+.interrupteur-piste span { position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .2s; }
+.interrupteur input:checked + .interrupteur-piste { background: #4a4637; }
+.interrupteur input:checked + .interrupteur-piste span { transform: translateX(18px); }
+.interrupteur input:focus-visible + .interrupteur-piste { outline: 2px solid #4a4637; outline-offset: 2px; }
+.admin-position { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--encre); }
+.admin-position button { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--kaki); background: #fff; color: var(--kaki); font-size: 1rem; line-height: 1; cursor: pointer; }
+.admin-position button:hover:not(:disabled) { background: var(--kaki); color: #fff; }
+.admin-position button:disabled { opacity: 0.3; cursor: default; }

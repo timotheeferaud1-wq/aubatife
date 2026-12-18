@@ -201,8 +201,8 @@ function FicheProduit({ p, categories, api, onMaj, onCopie }) {
 
 /* ---------------- Looks ---------------- */
 
-function EditeurLook({ look, produits, api, onMaj }) {
-  const [f, setF] = useState({ titre: look.titre, description: look.description || "", actif: look.actif, ordre: look.ordre });
+function EditeurLook({ look, produits, api, onMaj, position, total, onMonter, onDescendre }) {
+  const [f, setF] = useState({ titre: look.titre, description: look.description || "", actif: look.actif });
   const [choix, setChoix] = useState("");
   const [selection, setSelection] = useState(null);
   const [etat, setEtat] = useState("");
@@ -249,9 +249,17 @@ function EditeurLook({ look, produits, api, onMaj }) {
       <div className="admin-look-outils">
         <label>Titre<input value={f.titre} onChange={(e) => setF({ ...f, titre: e.target.value })} /></label>
         <label>Description<textarea rows={2} value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} /></label>
-        <div className="admin-ligne">
-          <label className="admin-case"><input type="checkbox" checked={f.actif} onChange={(e) => setF({ ...f, actif: e.target.checked })} /> Visible</label>
-          <label className="admin-mini">Ordre<input type="number" value={f.ordre} onChange={(e) => setF({ ...f, ordre: e.target.value })} /></label>
+        <div className="admin-look-reglages">
+          <label className="interrupteur">
+            <input type="checkbox" role="switch" checked={f.actif} onChange={(e) => setF({ ...f, actif: e.target.checked })} />
+            <span className="interrupteur-piste" aria-hidden="true"><span /></span>
+            <span>{f.actif ? "Visible sur le site" : "Masqué"}</span>
+          </label>
+          <div className="admin-position" aria-label="Position">
+            <button type="button" onClick={onMonter} disabled={position === 1} aria-label="Monter">↑</button>
+            <span>Position <strong>{position}</strong> / {total}</span>
+            <button type="button" onClick={onDescendre} disabled={position === total} aria-label="Descendre">↓</button>
+          </div>
           <button className="bouton bouton-plein bouton-petit" onClick={enregistrer}>Enregistrer</button>
         </div>
 
@@ -306,6 +314,18 @@ function Looks({ api }) {
     setEnvoi(false);
   }
 
+  // Monter ou descendre un look d'un cran : les positions sont renumérotées 1, 2, 3…
+  async function deplacer(i, sens) {
+    const j = i + sens;
+    if (j < 0 || j >= looks.length) return;
+    const avant = looks;
+    const apres = [...looks];
+    [apres[i], apres[j]] = [apres[j], apres[i]];
+    setLooks(apres.map((x, k) => ({ ...x, ordre: k + 1 })));
+    try { await api("/api/admin/looks", { methode: "PATCH", corps: { action: "reordonner", ids: apres.map((x) => x.id) } }); }
+    catch (e) { setLooks(avant); setErreur(e.message); }
+  }
+
   if (!looks) return erreur ? <p className="ess-erreur">{erreur}</p> : <p className="note">Chargement…</p>;
   return (
     <>
@@ -322,8 +342,9 @@ function Looks({ api }) {
         </div>
         {erreur && <p className="ess-erreur">{erreur}</p>}
       </form>
-      {looks.map((l) => (
-        <EditeurLook key={l.id} look={l} produits={produits} api={api}
+      {looks.map((l, i) => (
+        <EditeurLook key={l.id} look={l} produits={produits} api={api} position={i + 1} total={looks.length}
+          onMonter={() => deplacer(i, -1)} onDescendre={() => deplacer(i, 1)}
           onMaj={(maj) => setLooks((ls) => ls.map((x) => (x.id === l.id ? maj : x)))} />
       ))}
     </>

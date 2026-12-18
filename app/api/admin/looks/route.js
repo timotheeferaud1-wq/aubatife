@@ -49,6 +49,14 @@ export async function PATCH(req) {
   const db = supabaseAdmin();
   let resultat = { ok: true };
 
+  // Nouvel ordre d'affichage : la liste des looks, du premier au dernier (positions 1, 2, 3…)
+  if (corps.action === "reordonner") {
+    const ids = Array.isArray(corps.ids) ? corps.ids.map(String).slice(0, 200) : [];
+    const res = await Promise.all(ids.map((id, i) => db.from("looks").update({ ordre: i + 1 }).eq("id", id)));
+    const err = res.find((r) => r.error)?.error;
+    if (err) return NextResponse.json({ erreur: err.message }, { status: 500 });
+    return NextResponse.json({ ok: true });
+  }
   if (corps.action === "point") {
     if (!corps.look_id || !corps.produit_slug) return non("Look et produit obligatoires.");
     const { data, error } = await db.from("look_points")
