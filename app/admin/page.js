@@ -1,4 +1,5 @@
 import Admin from "./Admin";
+import "./nouvelle-da.css";
 
 export const metadata = { title: "Tableau de bord", robots: { index: false } };
 

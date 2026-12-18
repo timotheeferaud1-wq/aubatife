@@ -1,0 +1,133 @@
+/* ============================================================
+   Admin Aubatifé · direction artistique épurée (décembre 2026)
+   Une seule couleur d'accent (le kaki du sceau), beaucoup de blanc,
+   titres en Cormorant Garamond comme le logo, chiffres nets en DM Sans.
+   Chargé seulement par /admin, par-dessus les styles d'origine.
+   ============================================================ */
+
+body:has(.bo), body:has(.bo-connexion) { background: #f7f6f3; }
+
+.bo {
+  --da-fond: #f7f6f3;
+  --da-carte: #ffffff;
+  --da-filet: #ecebe7;
+  --da-encre: #1c1b18;
+  --da-doux: #8a857d;
+  --da-kaki: #4a4637;
+  --da-kaki-voile: #efeee9;
+  --da-ombre: 0 1px 2px rgba(28, 27, 24, 0.04), 0 8px 24px -16px rgba(28, 27, 24, 0.12);
+  --bo-bord: var(--da-filet);
+  --bo-gris: var(--da-doux);
+  --bo-survol: #faf9f7;
+  --accent: var(--da-kaki);
+  grid-template-columns: 248px minmax(0, 1fr);
+  color: var(--da-encre);
+  font-size: 0.9rem;
+  letter-spacing: 0.002em;
+  background: var(--da-fond);
+}
+
+/* Titres : la police du logo, grands et calmes */
+.bo h1, .bo .tb-entete h1 { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 600; font-size: 2.3rem; letter-spacing: -0.01em; line-height: 1.05; color: var(--da-encre); }
+.bo h2 { font-family: "DM Sans", system-ui, sans-serif; font-size: 0.98rem; font-weight: 600; letter-spacing: -0.005em; color: var(--da-encre); }
+.bo h3 { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.1em; color: var(--da-doux); }
+
+/* Menu : même fond que la page, sans bordure, l'onglet actif en pastille blanche */
+.bo .bo-menu { background: var(--da-fond); border-right: none; padding: 1.6rem 1rem; gap: 1.8rem; }
+.bo .bo-marque { padding: 0 0.6rem; }
+.bo .bo-menu nav { gap: 1px; }
+.bo .bo-menu nav button { color: #57534b; padding: 0.6rem 0.8rem; border-radius: 10px; font-size: 0.9rem; transition: background .15s, color .15s; }
+.bo .bo-menu nav button:hover { background: rgba(255, 255, 255, 0.7); color: var(--da-encre); }
+.bo .bo-menu nav button.actif { background: var(--da-carte); color: var(--da-encre); font-weight: 600; box-shadow: var(--da-ombre); }
+.bo .bo-icone { color: var(--da-doux); opacity: 0.8; filter: grayscale(1); }
+.bo .bo-menu nav button.actif .bo-icone { color: var(--da-kaki); opacity: 1; }
+.bo .bo-menu-bas { border-top: 1px solid var(--da-filet); }
+.bo .bo-menu-bas a, .bo .bo-menu-bas button { color: var(--da-doux); }
+.bo .bo-compte { background: var(--da-kaki-voile); color: #57534b; font-weight: 600; }
+.bo .bo-compte-plein { background: var(--da-kaki); color: #fff; }
+
+/* Contenu : plus d'air */
+.bo .bo-contenu { padding: 2.4rem 3rem 5rem; max-width: 1280px; }
+.bo .bo-titre { margin-bottom: 1.8rem; align-items: flex-end; }
+
+/* Cartes : blanches, sans bordure, ombre à peine visible */
+.bo .bo-carte, .bo .tb-carte { background: var(--da-carte); border: none; border-radius: 16px; box-shadow: var(--da-ombre); padding: 1.4rem 1.5rem; }
+.bo .bo-sans-marge { padding: 0; }
+.bo .tb { gap: 1.4rem; }
+.bo .tb-deux, .bo .bo-deux { gap: 1.4rem; }
+
+/* Chiffres */
+.bo .tb-tuiles { gap: 1rem; }
+.bo .tb-tuile-libelle, .bo .bo-kpi span { font-size: 0.76rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--da-doux); font-weight: 600; }
+.bo .tb-tuile-valeur, .bo .bo-kpi strong { font-family: "DM Sans", system-ui, sans-serif; font-weight: 500; font-size: 2.1rem; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; color: var(--da-encre); }
+.bo .tb-evo-haut { background: #eef2ea; color: #3c5a2c; }
+.bo .tb-evo-calme { background: var(--da-kaki-voile); color: var(--da-doux); }
+
+/* Une seule couleur pour les graphiques : le kaki */
+.bo .tb { --tb-accent: var(--da-kaki); --tb-voile: var(--da-kaki-voile); --tb-or: #a8916a; }
+.bo .tb-barre.survol { fill: #2f2c22; }
+.bo .tb-grille { stroke: #f2f1ed; }
+.bo .tb-lien { color: var(--da-kaki); }
+.bo .tb-bascule { background: #ecebe6; }
+
+/* Le mot de l'atelier : kaki uni, sans motif, titre en Cormorant */
+.bo .tb-mot { background: var(--da-kaki); border-radius: 18px; padding: 1.8rem 2rem 1.5rem; box-shadow: var(--da-ombre); }
+.bo .tb-mot::after { display: none; }
+.bo .tb-mot-surtitre, .bo .tb-mot-idee span { color: rgba(255, 255, 255, 0.6); font-family: "DM Sans", system-ui, sans-serif; font-weight: 600; }
+.bo .tb .tb-mot-titre { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 600; font-size: 2.2rem; color: #fff; }
+.bo .tb-mot-message, .bo .tb-mot-points li { color: rgba(255, 255, 255, 0.88); }
+.bo .tb-mot-points li::before { content: "·"; font-size: 1.4rem; line-height: 0.9; color: rgba(255, 255, 255, 0.6); }
+.bo .tb-mot-idee { background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.14); }
+.bo .tb-mot-bouton { background: transparent; border-color: rgba(255, 255, 255, 0.3); color: #fff; }
+
+/* À traiter : sobre, l'urgence se lit au chiffre */
+.bo .bo-a-traiter { padding: 0; background: none; box-shadow: none; gap: 0.8rem; }
+.bo .bo-a-traiter button { background: var(--da-carte); border: none; box-shadow: var(--da-ombre); border-radius: 14px; padding: 0.9rem 1.1rem; }
+.bo .bo-a-traiter button strong { color: var(--da-kaki); font-size: 1.3rem; font-weight: 600; }
+.bo .bo-a-traiter button.calme { background: transparent; box-shadow: inset 0 0 0 1px var(--da-filet); }
+
+/* Tableaux */
+.bo .bo-table th { background: transparent; font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 600; color: var(--da-doux); border-bottom: 1px solid var(--da-filet); }
+.bo .bo-table td { border-bottom: 1px solid #f3f2ee; padding-top: 0.75rem; padding-bottom: 0.75rem; }
+.bo .bo-barre { border-bottom: 1px solid var(--da-filet); padding: 0.9rem 1.2rem; }
+.bo .bo-onglets button.actif, .bo .tb-bascule button.actif { background: var(--da-carte); box-shadow: var(--da-ombre); color: var(--da-encre); }
+.bo .bo-onglets button:hover { background: rgba(255, 255, 255, 0.7); }
+
+/* Pastilles d'étape : douces, même famille de tons */
+.bo .bo-badge { font-weight: 600; font-size: 0.72rem; padding: 0.18rem 0.6rem; letter-spacing: 0.01em; }
+.bo .bo-badge-neutre { background: #f0efea; color: #615c53; }
+.bo .bo-badge-ok { background: #ecf1e8; color: #3c5a2c; }
+.bo .bo-badge-info { background: #eceef0; color: #3f4a57; }
+.bo .bo-badge-alerte { background: #f5efe2; color: #7a5a1c; }
+.bo .bo-badge-danger { background: #f6e9e7; color: #8a3226; }
+
+/* Champs et boutons */
+.bo input, .bo select, .bo textarea { border: 1px solid var(--da-filet); border-radius: 10px; background: #fff; }
+.bo input:focus, .bo select:focus, .bo textarea:focus { border-color: var(--da-kaki); outline: none; box-shadow: 0 0 0 3px rgba(74, 70, 55, 0.1); }
+.bo .bouton-plein { background: var(--da-kaki); border-color: var(--da-kaki); color: #fff; }
+.bo .bouton-plein:hover { background: #36332a; border-color: #36332a; }
+.bo .bouton-clair { color: var(--da-encre); border-color: #d6d4cd; background: #fff; }
+.bo .bouton-clair:hover { background: var(--da-encre); border-color: var(--da-encre); color: #fff; }
+.bo .bo-info { background: var(--da-carte); border: none; box-shadow: var(--da-ombre); border-left: 3px solid var(--da-kaki); border-radius: 12px; }
+
+/* Kanban : colonnes à peine teintées, cartes blanches */
+.bo .bo-kanban { gap: 1.1rem; }
+.bo .bo-kanban-col { background: #efeee9; border-radius: 16px; padding: 0.9rem; }
+.bo .bo-kanban-col.survol { background: #e6e4dc; box-shadow: inset 0 0 0 2px var(--da-kaki); }
+.bo .bo-kanban-col header h2::before { background: var(--da-kaki) !important; opacity: 0.35; }
+.bo .bo-kanban-col.col-payee header h2::before { opacity: 1; }
+.bo .bo-kanban-carte { background: var(--da-carte); border: none; border-radius: 12px; box-shadow: var(--da-ombre); }
+.bo .bo-kanban-carte:hover { box-shadow: 0 2px 4px rgba(28, 27, 24, 0.06), 0 14px 30px -18px rgba(28, 27, 24, 0.25); }
+
+/* Tiroirs et fenêtres */
+.bo .bo-tiroir-fond, .bo .bo-modale-fond { background: rgba(28, 27, 24, 0.32); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.bo .bo-tiroir { box-shadow: -30px 0 80px -40px rgba(0, 0, 0, 0.35); }
+.bo .bo-tiroir header, .bo .bo-modale header { border-bottom: 1px solid var(--da-filet); }
+.bo .bo-modale { border-radius: 18px; }
+.bo .bo-cmd-entete h2 { font-family: "Cormorant Garamond", Georgia, serif; font-size: 2rem; font-weight: 600; }
+.bo .bo-cmd-bloc { background: #faf9f7; border: none; }
+
+@media (max-width: 900px) {
+  .bo .bo-contenu { padding: 1.4rem 1.1rem 4rem; }
+  .bo h1, .bo .tb-entete h1 { font-size: 1.9rem; }
+}
