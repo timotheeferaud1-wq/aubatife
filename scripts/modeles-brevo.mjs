@@ -9,6 +9,7 @@ const racine = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 // lib/email.js est un module ES chargé par Next : copie temporaire en .mjs pour Node
 const copie = path.join(os.tmpdir(), "gabarit-aubatife.mjs");
 fs.copyFileSync(path.join(racine, "lib/email.js"), copie);
+fs.copyFileSync(path.join(racine, "lib/site.js"), path.join(os.tmpdir(), "site.js"));
 process.env.SITE_URL ||= "https://www.aubatife.fr";
 const SITE = process.env.SITE_URL.replace(/\/$/, "");
 const { gabarit, titre, manuscrit, paragraphe, etiquette, bouton, encadre } = await import(pathToFileURL(copie).href);
@@ -23,7 +24,9 @@ const pieces = `<table role="presentation" width="100%" cellpadding="0" cellspac
 <td width="68" style="padding:10px 0;border-bottom:1px dashed ${C.sable}">{% if l.image %}<img src="{{ l.image }}" width="56" height="56" alt="{{ l.nom }}" style="display:block;width:56px;height:56px;object-fit:cover;border-radius:10px;background:${C.fond}">{% endif %}</td>
 <td style="padding:10px 8px;border-bottom:1px dashed ${C.sable};font-family:${TEXTE};font-size:14px;color:${C.encre}"><strong style="font-family:${TITRE}">{{ l.nom }}</strong><br><span style="color:${C.gris};font-size:13px">Taille {{ l.taille }} · Qté {{ l.quantite }}</span></td>
 <td align="right" style="padding:10px 0;border-bottom:1px dashed ${C.sable};font-family:${TITRE};font-size:15px;color:${C.encre};white-space:nowrap">{{ l.prix }}</td></tr>
-{% endfor %}<tr><td></td><td style="padding:14px 8px 0;font-family:${TITRE};font-size:15px;color:${C.encre}"><strong>Total</strong><br><span style="font-family:${TEXTE};font-size:12px;color:${C.gris}">Frais de port inclus</span></td>
+{% endfor %}<tr><td></td><td style="padding:14px 8px 0;font-family:${TEXTE};font-size:14px;color:${C.gris}">Livraison</td>
+<td align="right" style="padding:14px 0 0;font-family:${TEXTE};font-size:14px;color:${C.encre};white-space:nowrap">{{ params.livraison | default:"Offerte" }}</td></tr>
+<tr><td></td><td style="padding:14px 8px 0;font-family:${TITRE};font-size:15px;color:${C.encre}"><strong>Total</strong><br><span style="font-family:${TEXTE};font-size:12px;color:${C.gris}">Livraison comprise</span></td>
 <td align="right" style="padding:14px 0 0;font-family:${TITRE};font-size:20px;font-weight:700;color:${C.accent};white-space:nowrap">{{ params.total }}</td></tr></table>`;
 
 const adresse = `<strong>{{ params.nom }}</strong><br><span style="white-space:pre-line">{{ params.adresse }}</span>{% if params.telephone %}<br>{{ params.telephone }}{% endif %}`;

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import Logo from "../components/Logo";
 import TableauDeBord from "./TableauDeBord";
+import { detailCommande } from "@/lib/site";
 
 const ROLES = { packshot: "Photo produit", porte: "Porté", detail: "Détail", ambiance: "Ambiance" };
 const ORDRE_ROLES = Object.keys(ROLES);
@@ -887,6 +888,7 @@ function ModaleCommande({ c, api, majCommande, demanderTransition, demanderRefus
                   </li>
                 ))}
               </ul>
+              {detailCommande(c).livraison > 0 && <p className="bo-cmd-somme bo-gris"><span>Livraison</span><span>{euros(detailCommande(c).livraison)}</span></p>}
               <p className="bo-cmd-somme"><span>Total, port inclus</span><strong>{euros(c.total)}</strong></p>
             </section>
             {c.message && <section className="bo-cmd-bloc"><h3>Son mot pour l&apos;atelier</h3><p className="bo-preformate bo-citation">{c.message}</p></section>}

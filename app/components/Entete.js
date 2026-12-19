@@ -93,8 +93,8 @@ export default function Entete({ categories = [] }) {
   return (
     <>
       <div className="annonce">{offreNoelActive()
-        ? <>Un foulard offert pour 2 pièces achetées, jusqu&apos;au 31 décembre · Livraison offerte</>
-        : <>Cousu main à la commande · Livraison offerte · Retour sous 14 jours</>}</div>
+        ? <>Un foulard offert pour 2 pièces achetées, jusqu&apos;au 31 décembre · Livraison 3,99 €</>
+        : <>Cousu main à la commande · Livraison 3,99 € · Retour sous 14 jours</>}</div>
       <header className={`entete ${defile ? "defile" : ""}`}>
         <Guirlande />
         <button className={`burger ${ouvert ? "ouvert" : ""}`} onClick={() => setOuvert(!ouvert)} aria-label={ouvert ? "Fermer le menu" : "Ouvrir le menu"} aria-expanded={ouvert}>

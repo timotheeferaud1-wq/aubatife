@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import EnteteFenetre from "@/app/components/EnteteFenetre";
+import { detailCommande } from "@/lib/site";
 
 const STATUTS = {
   nouvelle: ["Demande reçue", "L'atelier te recontacte sous 48 heures."],
@@ -134,7 +135,7 @@ function Commandes({ commandes }) {
             <ul className="compte-lignes">
               {(c.lignes || []).map((l, i) => <li key={i}>{l.quantite} × {l.nom} · {l.taille}</li>)}
             </ul>
-            <p className="compte-total">{euros(c.total)}</p>
+            <p className="compte-total">{euros(c.total)}{detailCommande(c).livraison > 0 && <span className="note"> · dont {euros(detailCommande(c).livraison)} de livraison</span>}</p>
           </li>
         );
       })}

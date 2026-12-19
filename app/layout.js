@@ -11,7 +11,7 @@ import { SITE } from "@/lib/site";
 
 export const revalidate = 60;
 
-const DESCRIPTION = "Bloomers, pantalons baggy en velours côtelé et blouses à collerette pour enfants de 3 mois à 6 ans, cousus main à la commande en France. Livraison offerte.";
+const DESCRIPTION = "Bloomers, pantalons baggy en velours côtelé et blouses à collerette pour enfants de 3 mois à 6 ans, cousus main à la commande en France. Livraison 3,99 €.";
 
 export const metadata = {
   metadataBase: new URL(SITE),

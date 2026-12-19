@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { lirePanier, ecrirePanier } from "@/lib/panier";
 import { prix } from "@/lib/produits";
+import { FRAIS_PORT } from "@/lib/site";
 import { Connexion } from "@/app/compte/EspaceClient";
 import EnteteFenetre from "@/app/components/EnteteFenetre";
 
@@ -122,7 +123,8 @@ export default function PanierClient({ produits, paiementEnLigne = false }) {
   }
 
   const detail = lignes.map((l) => ({ ...l, p: produits.find((x) => x.slug === l.slug) })).filter((l) => l.p);
-  const total = detail.reduce((s, l) => s + l.p.prix * l.quantite, 0);
+  const sousTotal = detail.reduce((s, l) => s + l.p.prix * l.quantite, 0);
+  const total = Math.round((sousTotal + FRAIS_PORT) * 100) / 100;
   const maj = (cle) => (e) => setClient({ ...client, [cle]: e.target.value });
 
   return (
@@ -153,11 +155,19 @@ export default function PanierClient({ produits, paiementEnLigne = false }) {
               </li>
             ))}
           </ul>
+          <div className="panier-sous-total">
+            <span>Sous-total</span>
+            <span>{prix(sousTotal)}</span>
+          </div>
+          <div className="panier-sous-total">
+            <span>Livraison en France</span>
+            <span>{prix(FRAIS_PORT)}</span>
+          </div>
           <div className="panier-total">
             <span>Total</span>
             <strong>{prix(total)}</strong>
           </div>
-          <p className="panier-port">Frais de port inclus</p>
+          <p className="panier-port">Livraison incluse dans le total</p>
 
           <button className="bouton bouton-plein panier-valider" onClick={valider}>Valider ma commande · {prix(total)}</button>
 

@@ -82,7 +82,7 @@ def articles(prix=True):
 def totaux():
     return f"""<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin-top:10px;">
 <tr><td style="padding:4px 0;font-family:{POLICE};font-size:14px;color:{GRIS};">Sous-total</td><td align="right" style="padding:4px 0;font-family:{POLICE};font-size:14px;color:{ENCRE};">{{{{ params.sous_total }}}}</td></tr>
-<tr><td style="padding:4px 0;font-family:{POLICE};font-size:14px;color:{GRIS};">Livraison</td><td align="right" style="padding:4px 0;font-family:{POLICE};font-size:14px;color:{ENCRE};">Offerte</td></tr>
+<tr><td style="padding:4px 0;font-family:{POLICE};font-size:14px;color:{GRIS};">Livraison</td><td align="right" style="padding:4px 0;font-family:{POLICE};font-size:14px;color:{ENCRE};">{{{{ params.livraison | default:"Offerte" }}}}</td></tr>
 <tr><td style="padding:10px 0 0;border-top:1px solid {FILET};font-family:{POLICE};font-size:16px;font-weight:bold;color:{ENCRE};">Total</td><td align="right" style="padding:10px 0 0;border-top:1px solid {FILET};font-family:{POLICE};font-size:16px;font-weight:bold;color:{ENCRE};">{{{{ params.total }}}}</td></tr>
 </table>"""
 

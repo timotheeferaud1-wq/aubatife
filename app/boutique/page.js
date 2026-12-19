@@ -6,7 +6,7 @@ import { chargerCatalogue } from "@/lib/catalogue";
 
 export const revalidate = 60;
 
-const FIN = "cousus main à la commande en France, du 3 mois au 6 ans. Livraison offerte.";
+const FIN = "cousus main à la commande en France, du 3 mois au 6 ans. Livraison 3,99 €.";
 
 // Titre, description et adresse de référence propres à chaque catégorie.
 // Les filtres couleur et tri restent utilisables mais ne sont pas indexés par Google.

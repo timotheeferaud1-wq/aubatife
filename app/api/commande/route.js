@@ -5,6 +5,7 @@ import { envoyerMailsCommande } from "@/lib/commandes";
 import { stripeActif, creerSessionPaiement } from "@/lib/stripe";
 import { normaliserEmail, emailValide, trouverOuCreerClient, clientConnecte } from "@/lib/comptes";
 import { PHOTOS_RETIREES } from "@/lib/catalogue";
+import { FRAIS_PORT } from "@/lib/site";
 
 const texte = (v, max) => String(v ?? "").trim().slice(0, max);
 const plusJours = (n) => new Date(Date.now() + n * 864e5).toLocaleDateString("sv-SE", { timeZone: "Europe/Paris" });
@@ -62,7 +63,9 @@ export async function POST(req) {
   }
   if (!lignes.length) return NextResponse.json({ erreur: "Ces pièces ne sont plus disponibles." }, { status: 400 });
 
-  const total = lignes.reduce((s, l) => s + l.prix_unitaire * l.quantite, 0);
+  const sousTotal = lignes.reduce((s, l) => s + l.prix_unitaire * l.quantite, 0);
+  // Livraison ajoutée à chaque commande ; le total enregistré l'inclut (le détail se recalcule depuis les lignes)
+  const total = Math.round((sousTotal + FRAIS_PORT) * 100) / 100;
   // Compte client : celui de la session, sinon celui de l'e-mail (créé s'il n'existe pas)
   const connecte = await clientConnecte(db).catch(() => null);
   const compte = connecte && connecte.email === client.email
@@ -108,6 +111,13 @@ export async function POST(req) {
             product_data: { name: `${l.nom} · ${l.taille}`, ...(absolue(l.image) ? { images: [absolue(l.image)] } : {}) },
           },
         })),
+        shipping_options: [{
+          shipping_rate_data: {
+            type: "fixed_amount",
+            display_name: "Livraison en France",
+            fixed_amount: { amount: Math.round(FRAIS_PORT * 100), currency: "eur" },
+          },
+        }],
         expires_at: Math.floor(Date.now() / 1000) + 60 * 60, // la commande se libère après 1 h sans paiement
         success_url: `${origine}/panier/merci?session_id={CHECKOUT_SESSION_ID}`,
         cancel_url: `${origine}/panier?paiement=annule`,

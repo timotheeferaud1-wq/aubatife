@@ -51,7 +51,7 @@ export default async function Merci({ searchParams }) {
       <h1>{payee ? "Ta commande est confirmée." : "Ton paiement est en cours de validation."}</h1>
       <div className="merci-carte">
         <p>
-          Commande n° <strong>{commande.numero}</strong> · {euros(commande.total)}{payee ? " payés" : ""}.
+          Commande n° <strong>{commande.numero}</strong> · {euros(commande.total)}{payee ? " payés" : ""}, livraison comprise.
           Un récapitulatif part dans ta boîte mail (pense à regarder les indésirables).
         </p>
         <p>{payee

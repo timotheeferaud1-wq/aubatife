@@ -23,7 +23,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }) {
   const { p } = await trouver(await params);
   if (!p) return { title: "Produit" };
-  const description = `${p.accroche} ${p.prix} €, cousu main à la commande, du 3 mois au 6 ans. Livraison offerte.`;
+  const description = `${p.accroche} ${p.prix} €, cousu main à la commande, du 3 mois au 6 ans. Livraison 3,99 €.`;
   return {
     title: `${p.nomComplet}, pour bébé et enfant`,
     description,
@@ -104,7 +104,7 @@ export default async function FicheProduit({ params }) {
 
           <AjoutPanier slug={p.slug} tailles={p.tailles} stock={p.stock} surCommande={p.surCommande} />
           <BoutonFavori slug={p.slug} nom={p.nomComplet} avecTexte />
-          <p className="note fiche-rassurance">Livraison offerte · Retour ou échange sous 14 jours (voir les <Link href="/cgv" className="lien-souligne">conditions</Link>)</p>
+          <p className="note fiche-rassurance">Livraison 3,99 € · Retour ou échange sous 14 jours (voir les <Link href="/cgv" className="lien-souligne">conditions</Link>)</p>
 
           <Link href={`/looks?avec=${p.slug}`} className="fiche-look">✨ Avec quoi l&apos;associer ? <span>Voir des looks sur le mannequin →</span></Link>
 
@@ -138,7 +138,7 @@ export default async function FicheProduit({ params }) {
             )}
             <details>
               <summary>Fabrication et livraison</summary>
-              <p>Chaque pièce est coupée et cousue à la main une fois ta commande passée. Compte 2 à 3 semaines de fabrication, puis 2 à 4 jours de livraison en France. Les frais de port sont inclus dans le prix.</p>
+              <p>Chaque pièce est coupée et cousue à la main une fois ta commande passée. Compte 2 à 3 semaines de fabrication, puis 2 à 4 jours de livraison en France. La livraison coûte 3,99 € par commande, quel que soit le nombre de pièces.</p>
             </details>
           </div>
         </div>
