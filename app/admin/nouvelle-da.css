@@ -150,3 +150,117 @@ body:has(.bo), body:has(.bo-connexion) { background: #f7f6f3; }
 .bo .tb-jalons li:last-child { border-bottom: none; }
 .bo .tb-jalons li strong { font-weight: 600; font-variant-numeric: tabular-nums; }
 @media (max-width: 900px) { .bo .tb-tuiles-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ============================================================
+   Téléphone (≤ 760 px) : une seule colonne, barre du haut fixe,
+   menu en panneau, tableaux et fenêtres adaptés au pouce.
+   Placé en fin de fichier pour passer après les règles ci-dessus
+   (dont la colonne de menu de 248 px qui écrasait tout sur mobile).
+   ============================================================ */
+@media (max-width: 760px) {
+  .bo { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; align-content: start; font-size: 0.92rem; }
+
+  /* Barre du haut : logo + bouton menu, toujours visible */
+  .bo .bo-menu { position: sticky; top: 0; z-index: 40; height: auto; padding: 0.55rem 0.9rem; gap: 0;
+    background: rgba(247, 246, 243, 0.94); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--da-filet); }
+  .bo .bo-marque { padding: 0; min-height: 44px; }
+  .bo .bo-marque .logo-marque, .bo .bo-marque svg { max-height: 26px; }
+  .bo .bo-burger { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-right: -0.4rem;
+    border-radius: 12px; font-size: 1.35rem; color: var(--da-encre); position: relative; }
+  .bo .bo-burger:active { background: var(--da-kaki-voile); }
+  .bo .bo-menu nav, .bo .bo-menu .bo-menu-bas { display: none; }
+
+  /* Menu ouvert : panneau sous la barre, gros boutons faciles à toucher */
+  .bo .bo-menu.ouvert { max-height: 100dvh; overflow-y: auto; box-shadow: 0 20px 40px -24px rgba(28, 27, 24, 0.35); }
+  .bo .bo-menu.ouvert nav { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; margin-top: 0.6rem; }
+  .bo .bo-menu.ouvert nav button { padding: 0.8rem 0.75rem; background: var(--da-carte); box-shadow: var(--da-ombre); font-size: 0.92rem; min-height: 48px; }
+  .bo .bo-menu.ouvert nav button.actif { background: var(--da-kaki); color: #fff; }
+  .bo .bo-menu.ouvert nav button.actif .bo-icone { color: #fff; }
+  .bo .bo-menu.ouvert .bo-menu-bas { display: flex; flex-direction: row; flex-wrap: wrap; gap: 0.2rem 0.4rem; margin-top: 0.8rem; padding: 0.6rem 0 0.2rem; }
+  .bo .bo-menu.ouvert .bo-menu-bas a, .bo .bo-menu.ouvert .bo-menu-bas button { padding: 0.55rem 0.6rem; }
+
+  /* Contenu : marges serrées, titres plus petits */
+  .bo .bo-contenu { padding: 1.1rem 0.85rem 4rem; max-width: none; }
+  .bo h1, .bo .tb-entete h1, .bo .tb-epure .tb-entete h1 { font-size: 1.85rem; }
+  .bo .bo-titre { flex-wrap: wrap; align-items: center; margin-bottom: 1rem; gap: 0.6rem; }
+  .bo .bo-titre > *:not(h1) { max-width: 100%; }
+
+  /* Cartes et chiffres */
+  .bo .bo-carte, .bo .tb-carte { padding: 1rem 1rem; border-radius: 14px; }
+  .bo .bo-sans-marge { padding: 0; }
+  .bo .bo-kpis, .bo .tb-tuiles, .bo .tb-tuiles-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+  .bo .bo-kpi span, .bo .tb-tuile-libelle { font-size: 0.66rem; letter-spacing: 0.05em; }
+  .bo .bo-kpi strong, .bo .tb-tuile-valeur { font-size: 1.45rem; white-space: nowrap; }
+  .bo .tb-epure .tb-tuile { padding: 0.9rem 0.95rem; }
+  .bo .tb, .bo .tb-deux, .bo .bo-deux { gap: 0.8rem; }
+  .bo .tb-deux, .bo .bo-deux, .bo .tb-mot-corps { grid-template-columns: minmax(0, 1fr); }
+  .bo .tb-entete, .bo .tb-epure .tb-entete { align-items: flex-start; }
+  .bo .tb-entete-droite { width: 100%; justify-content: space-between; gap: 0.6rem; }
+  .bo .tb-bascule button { white-space: nowrap; padding: 0.45rem 0.8rem; }
+  .bo .tb-mot { padding: 1.2rem 1.15rem 1.1rem; border-radius: 16px; }
+  .bo .tb .tb-mot-titre { font-size: 1.7rem; line-height: 1.1; }
+  .bo .tb-mot-message { font-size: 0.95rem; }
+  .bo .tb-carte-tete { flex-wrap: wrap; }
+  .bo .tb-graphique-boite { overflow-x: auto; }
+
+  /* « À traiter » : une ligne par alerte */
+  .bo .bo-a-traiter { flex-direction: column; }
+  .bo .bo-a-traiter button { min-width: 0; width: 100%; }
+
+  /* Barre d'outils des listes : onglets qui défilent, recherche pleine largeur */
+  .bo .bo-barre { flex-direction: column; align-items: stretch; padding: 0.7rem 0.8rem; gap: 0.6rem; }
+  .bo .bo-onglets { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -0.2rem; padding: 0.1rem 0.2rem; }
+  .bo .bo-onglets::-webkit-scrollbar { display: none; }
+  .bo .bo-onglets button { white-space: nowrap; flex: none; }
+  .bo .bo-recherche { width: 100% !important; }
+
+  /* Tableaux : défilement horizontal, première colonne collée à gauche */
+  .bo .bo-defile { -webkit-overflow-scrolling: touch; }
+  .bo .bo-table { font-size: 0.86rem; }
+  .bo .bo-table th, .bo .bo-table td { padding: 0.65rem 0.7rem; }
+  .bo .bo-defile .bo-table th:first-child, .bo .bo-defile .bo-table td:first-child { position: sticky; left: 0; z-index: 1; background: var(--da-carte);
+    box-shadow: 1px 0 0 var(--da-filet); }
+  .bo .bo-produit { min-width: 0; max-width: 58vw; gap: 0.6rem; }
+  .bo .bo-produit strong { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.25; }
+  .bo .bo-produit .bo-gris { white-space: nowrap; }
+  .bo .bo-vignette { width: 40px; height: 40px; }
+  .bo td, .bo th { overflow-wrap: normal; }
+  .bo .bo-table td { white-space: nowrap; }
+  .bo .bo-table td .bo-produit, .bo .bo-table td .bo-preformate { white-space: normal; }
+
+  /* Commandes : une colonne du kanban par écran, on glisse de l'une à l'autre */
+  .bo .bo-kanban { grid-auto-columns: 84%; gap: 0.7rem; scroll-snap-type: x mandatory; margin: 0 -0.85rem; padding: 0 0.85rem 1rem; scroll-padding: 0 0.85rem; }
+  .bo .bo-kanban-col { scroll-snap-align: start; min-height: 0; }
+  .bo .bo-kanban-carte { cursor: pointer; }
+
+  /* Tiroir (fiche produit) : plein écran */
+  .bo .bo-tiroir { width: 100vw; }
+  .bo .bo-tiroir header { padding: 0.8rem 0.9rem; position: sticky; top: 0; background: #fff; z-index: 2; }
+  .bo .bo-tiroir-corps { padding: 1rem 0.9rem 6rem; }
+  .bo .bo-fermer { width: 44px; height: 44px; flex: none; }
+  .bo .admin-grille { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bo .admin-grille > label:has(textarea), .bo .admin-grille > label:has(select) { grid-column: 1 / -1; }
+  .bo .admin-stock { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .bo .bo-champ { max-width: none; }
+
+  /* Fenêtres (commande, refus…) : feuille qui monte du bas de l'écran */
+  .bo .bo-modale-fond { align-items: flex-end; padding: 0; }
+  .bo .bo-modale { width: 100%; max-height: 92dvh; border-radius: 18px 18px 0 0; animation: bo-monte .25s cubic-bezier(.2, .8, .2, 1); }
+  .bo .bo-modale header { position: sticky; top: 0; background: #fff; z-index: 2; padding: 0.9rem 1rem 0.5rem; }
+  .bo .bo-modale-corps { padding: 0.4rem 1rem calc(1.2rem + env(safe-area-inset-bottom)); }
+  .bo .bo-cmd { width: 100%; max-height: 94dvh; border-radius: 18px 18px 0 0; animation: bo-monte .25s cubic-bezier(.2, .8, .2, 1); }
+  .bo .bo-cmd-entete { padding: 1rem 1rem 0.8rem; gap: 0.6rem; }
+  .bo .bo-cmd-entete h2 { font-size: 1.6rem; margin-bottom: 0.35rem; }
+  .bo .bo-cmd-actions { padding: 0.8rem 1rem; gap: 0.5rem; }
+  .bo .bo-cmd-actions .bouton-plein { flex: 1 1 100%; }
+  .bo .bo-cmd-espace { display: none; }
+  .bo .bo-cmd-corps { padding: 1rem 1rem calc(1.4rem + env(safe-area-inset-bottom)); gap: 0.9rem; }
+  .bo .bo-frise-date { font-size: 0.66rem; }
+  .bo .bo-cmd-col, .bo .bo-grille-2 { grid-template-columns: minmax(0, 1fr); }
+
+  /* Champs : 16 px minimum, sinon l'iPhone zoome à chaque saisie */
+  .bo input, .bo select, .bo textarea { font-size: 16px; }
+  .bo .bouton { min-height: 44px; }
+}
+@keyframes bo-monte { from { transform: translateY(30px); opacity: 0; } to { transform: none; opacity: 1; } }
