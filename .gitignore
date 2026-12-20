@@ -3,3 +3,7 @@ node_modules
 .env
 .env.local
 .vercel
+
+.open-next
+.wrangler
+.dev.vars

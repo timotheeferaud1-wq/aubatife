@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "main": "worker.js",
+  "name": "aubatife",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  // Valeurs non secrètes. Les secrets (clés Stripe, Brevo, Supabase…) se mettent dans Cloudflare : Worker › Paramètres › Variables et secrets.
+  "vars": { "SITE_URL": "https://www.aubatife.fr", "BREVO_EXPEDITEUR": "contact@aubatife.fr" },
+  "triggers": { "crons": ["0 8 * * *"] },
+  "observability": { "enabled": true },
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "aubatife" }]
+}

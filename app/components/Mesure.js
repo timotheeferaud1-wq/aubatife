@@ -13,7 +13,6 @@ export function horsStats(chemin) {
   try { return Boolean(localStorage.getItem("aubatife-admin") || localStorage.getItem(CLE_EXCLU)); } catch { return false; }
 }
 
-// Les visites sont comptées par Vercel Analytics (StatsVercel.js), qui s'appuie sur horsStats ci-dessus.
 // Lien aubatife.fr/?sans-stats : cet appareil n'est plus compté (famille). ?avec-stats : il l'est à nouveau.
 export default function Mesure() {
   const [annonce, setAnnonce] = useState("");
