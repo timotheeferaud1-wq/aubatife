@@ -1355,3 +1355,57 @@ html, body { max-width: 100%; overflow-x: clip; }
 .admin-position button { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--kaki); background: #fff; color: var(--kaki); font-size: 1rem; line-height: 1; cursor: pointer; }
 .admin-position button:hover:not(:disabled) { background: var(--kaki); color: #fff; }
 .admin-position button:disabled { opacity: 0.3; cursor: default; }
+
+/* ============================================================
+   Fiche produit · tailles en deux lignes courtes, barre d'achat
+   ============================================================ */
+.galerie-mobile, .ligne-achat-favori { display: none; }
+.tailles-tete { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+.tailles-aide { opacity: 0.7; }
+.tailles-guide { font-size: 0.85rem; white-space: nowrap; }
+.tailles-groupes { display: flex; flex-direction: column; gap: 0.5rem; }
+.tailles-ligne { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr); align-items: center; gap: 0.5rem; }
+.tailles-unite { font-size: 0.74rem; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.75; }
+.tailles.tailles-compactes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.45rem; }
+.tailles.tailles-compactes button { padding: 0; height: 2.6rem; border-radius: 12px; font-size: 0.98rem; font-variant-numeric: tabular-nums; }
+.fiche-bloc.a-choisir .tailles button:not(:disabled) { animation: tailles-appel .5s ease 2; }
+@keyframes tailles-appel { 50% { transform: translateY(-3px); } }
+.dispo-taille { margin-top: -0.4rem; }
+
+@media (max-width: 900px) {
+  /* Photos : on fait défiler au doigt, la suivante dépasse un peu pour inviter à glisser */
+  .galerie-principale, .galerie-vignettes { display: none; }
+  .galerie-mobile { display: block; margin: 0 -1.2rem; }
+  .galerie-defile { display: flex; gap: 0.5rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 0 1.2rem; scroll-padding: 0 1.2rem; }
+  .galerie-defile::-webkit-scrollbar { display: none; }
+  .galerie-defile img { flex: 0 0 86%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 18px; scroll-snap-align: start; background: var(--doux); }
+  .galerie-defile img:only-child { flex-basis: 100%; }
+  .galerie-points { display: flex; justify-content: center; gap: 0.45rem; margin-top: 0.7rem; }
+  .galerie-points button { width: 7px; height: 7px; padding: 0; border: none; border-radius: 999px; background: var(--sable); opacity: 0.6; cursor: pointer; transition: width .25s, opacity .25s; }
+  .galerie-points button.actif { width: 20px; opacity: 1; background: var(--creme); }
+
+  /* En-tête de fiche plus court */
+  .fil { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 0.9rem; font-size: 0.8rem; overflow-wrap: normal; }
+  .fiche { gap: 1.2rem; }
+  .fiche-texte { gap: 1rem; }
+  .fiche-texte h1 { font-size: 1.9rem; line-height: 1.12; }
+  .fiche-prix { font-size: 1.25rem; margin-top: -0.4rem; }
+  .fiche-accroche { font-size: 0.98rem; }
+  .pastilles-grandes a { width: 30px; height: 30px; }
+
+  /* Barre d'achat collée en bas de l'écran : cœur + bouton, sans compteur (la quantité se règle dans le panier) */
+  .ligne-achat { position: fixed; left: 0; right: 0; bottom: 0; top: auto; margin: 0; z-index: 35; border-radius: 0; gap: 0.6rem;
+    padding: 0.65rem 1rem calc(0.65rem + env(safe-area-inset-bottom)); background: var(--fond-voile);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-top: 1px solid rgba(168, 152, 137, 0.45); }
+  .ligne-achat .quantite { display: none; }
+  .ligne-achat-favori { display: block; flex: none; }
+  .ligne-achat-favori .favori { position: static; width: 50px; height: 50px; }
+  .ligne-achat .bouton { padding: 0.9rem 1rem; font-size: 0.98rem; }
+  .fiche-favori-texte { display: none; }
+  /* Une transformation sur la fiche détacherait la barre du bas de l'écran : on garde l'apparition en fondu seul */
+  .fiche.entree { animation-name: fiche-fondu; }
+  .page:has(.ligne-achat) { padding-bottom: 6.5rem; }
+  body:has(.ligne-achat) .bouton-look-flottant { display: none; }
+  body:has(.ligne-achat) .invite-favoris { bottom: 5.6rem; }
+}
+@keyframes fiche-fondu { from { opacity: 0; } to { opacity: 1; } }

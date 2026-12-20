@@ -102,8 +102,9 @@ export default async function FicheProduit({ params }) {
             </div>
           )}
 
-          <AjoutPanier slug={p.slug} tailles={p.tailles} stock={p.stock} surCommande={p.surCommande} />
-          <BoutonFavori slug={p.slug} nom={p.nomComplet} avecTexte />
+          <AjoutPanier slug={p.slug} tailles={p.tailles} stock={p.stock} surCommande={p.surCommande} prix={p.prix}
+            favori={<BoutonFavori slug={p.slug} nom={p.nomComplet} />} />
+          <div className="fiche-favori-texte"><BoutonFavori slug={p.slug} nom={p.nomComplet} avecTexte /></div>
           <p className="note fiche-rassurance">Livraison 3,99 € · Retour ou échange sous 14 jours (voir les <Link href="/cgv" className="lien-souligne">conditions</Link>)</p>
 
           <Link href={`/looks?avec=${p.slug}`} className="fiche-look">✨ Avec quoi l&apos;associer ? <span>Voir des looks sur le mannequin →</span></Link>
@@ -123,7 +124,7 @@ export default async function FicheProduit({ params }) {
               <p>Lavage en machine à 30 °C, à l&apos;envers. Pas de sèche-linge, séchage à plat.</p>
             </details>
             {p.tailles.length > 1 && (
-              <details>
+              <details id="guide-tailles">
                 <summary>Guide des tailles</summary>
                 <table className="guide">
                   <thead><tr><th>Taille</th><th>Hauteur de l&apos;enfant</th></tr></thead>
