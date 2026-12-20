@@ -92,10 +92,10 @@ export default function Entete({ categories = [] }) {
 
   return (
     <>
-      <div className="annonce">{offreNoelActive()
+      <div className="annonce" data-nosnippet="">{offreNoelActive()
         ? <>Un foulard offert pour 2 pièces achetées, jusqu&apos;au 31 décembre · Livraison 3,99 €</>
         : <>Cousu main à la commande · Livraison 3,99 € · Retour sous 14 jours</>}</div>
-      <header className={`entete ${defile ? "defile" : ""}`}>
+      <div role="banner" data-nosnippet="" className={`entete ${defile ? "defile" : ""}`}>
         <Guirlande />
         <button className={`burger ${ouvert ? "ouvert" : ""}`} onClick={() => setOuvert(!ouvert)} aria-label={ouvert ? "Fermer le menu" : "Ouvrir le menu"} aria-expanded={ouvert}>
           <span /><span /><span />
@@ -118,10 +118,10 @@ export default function Entete({ categories = [] }) {
           <a href="/compte" onClick={ouvrirCompte} className="icone-bouton cache-mobile" aria-label="Mon compte"><Icone d={PROFIL} /></a>
           {panier}
         </nav>
-      </header>
+      </div>
 
       <div className={`voile ${ouvert ? "visible" : ""}`} onClick={() => setOuvert(false)} aria-hidden="true" />
-      <aside className={`tiroir ${ouvert ? "ouvert" : ""}`} aria-hidden={!ouvert}>
+      <section data-nosnippet="" className={`tiroir ${ouvert ? "ouvert" : ""}`} aria-hidden={!ouvert}>
         <div className="tiroir-haut">
           <Logo taille="petit" />
           <button className="tiroir-fermer" onClick={() => setOuvert(false)} aria-label="Fermer le menu">×</button>
@@ -152,7 +152,7 @@ export default function Entete({ categories = [] }) {
           <Link href="/contact" tabIndex={ouvert ? 0 : -1}>Contact</Link>
           <Link href="/panier" tabIndex={ouvert ? 0 : -1}>Panier {articles > 0 && `(${articles})`}</Link>
         </div>
-      </aside>
+      </section>
       {connexion && <FenetreConnexion onFermer={() => setConnexion(false)} onConnecte={() => { window.location.href = "/compte"; }} />}
     </>
   );

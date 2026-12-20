@@ -2,7 +2,7 @@ import Link from "next/link";
 
 export default function PiedDePage() {
   return (
-    <footer className="pied">
+    <div role="contentinfo" data-nosnippet="" className="pied">
       <nav>
         <Link href="/boutique">Boutique</Link>
         <Link href="/qui-suis-je">Qui suis-je</Link>
@@ -12,6 +12,6 @@ export default function PiedDePage() {
         <a href="https://www.instagram.com/" target="_blank" rel="noreferrer">Instagram</a>
       </nav>
       <p>© 2026, Aubatifé</p>
-    </footer>
+    </div>
   );
 }
