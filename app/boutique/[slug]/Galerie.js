@@ -1,9 +1,25 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 
+// Ordinateur : grande photo + vignettes. Téléphone : photos qui défilent au doigt, avec des points.
 export default function Galerie({ images, nom }) {
   const [i, setI] = useState(0);
+  const [vue, setVue] = useState(0);
+  const defile = useRef(null);
+
+  const suivre = () => {
+    const el = defile.current;
+    if (!el) return;
+    const k = Math.round(el.scrollLeft / (el.firstChild?.offsetWidth || el.clientWidth));
+    if (k !== vue) setVue(Math.max(0, Math.min(images.length - 1, k)));
+  };
+  const aller = (k) => {
+    const el = defile.current;
+    const cible = el?.children[k];
+    if (cible) el.scrollTo({ left: cible.offsetLeft - el.offsetLeft, behavior: "smooth" });
+  };
+
   return (
     <div className="galerie">
       <div className="galerie-principale">
@@ -18,6 +34,22 @@ export default function Galerie({ images, nom }) {
           ))}
         </div>
       )}
+
+      <div className="galerie-mobile">
+        <div className="galerie-defile" ref={defile} onScroll={suivre}>
+          {images.map((src, k) => (
+            <img key={src} src={src} alt={k ? `${nom}, photo ${k + 1}` : nom} loading={k ? "lazy" : "eager"} />
+          ))}
+        </div>
+        {images.length > 1 && (
+          <div className="galerie-points" role="tablist" aria-label="Photos">
+            {images.map((src, k) => (
+              <button key={src} type="button" role="tab" aria-selected={k === vue} aria-label={`Photo ${k + 1}`}
+                className={k === vue ? "actif" : ""} onClick={() => aller(k)} />
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 }
