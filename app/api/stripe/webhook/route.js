@@ -14,8 +14,11 @@ export async function POST(req) {
   try {
     evenement = verifierWebhook(corps, req.headers.get("stripe-signature"));
   } catch (e) {
+    // Trace visible dans les logs Vercel : signature absente, trop ancienne, invalide (mauvais whsec_) ou secret manquant
+    console.error("[stripe] webhook refusé :", e.message, "| en-tête signature présent :", Boolean(req.headers.get("stripe-signature")), "| hôte :", req.headers.get("host"));
     return NextResponse.json({ erreur: e.message }, { status: 400 });
   }
+  console.info("[stripe] webhook reçu :", evenement.type, evenement.id);
 
   const session = evenement.data?.object;
   const db = supabaseAdmin();
