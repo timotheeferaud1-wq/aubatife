@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import Link from "next/link";
 import { ajouterAuPanier } from "@/lib/panier";
 import { prix as formatPrix, GUIDE_TAILLES } from "@/lib/produits";
+import FenetreConnexion from "./FenetreConnexion";
 
 // Stock par taille : absent = non suivi (cousu à la commande), 0 = épuisé sauf si la pièce est cousue à la commande.
 export const dispo = (stock, surCommande, taille) => {
@@ -39,6 +40,8 @@ export default function AjoutPanier({ slug, nom, tailles, stock = {}, surCommand
   const [essai, setEssai] = useState(false);
   const [erreur, setErreur] = useState("");
   const [monte, setMonte] = useState(false);
+  const [compte, setCompte] = useState(null);
+  const [connexion, setConnexion] = useState(false);
   const declencheur = useRef(null);
   const volet = useRef(null);
 
@@ -47,10 +50,17 @@ export default function AjoutPanier({ slug, nom, tailles, stock = {}, surCommand
   const toutEpuise = tailles.every((t) => !dispo(stock, surCommande, t).ok) && !surMesurePossible;
 
   useEffect(() => setMonte(true), []);
+  // Cliente connectée : prénom, nom et e-mail viennent de son compte, on ne les redemande pas
+  const lireCompte = () => fetch("/api/compte", { cache: "no-store" }).then((r) => r.json()).then(({ client: c }) => {
+    if (!c) return;
+    setCompte(c);
+    setM((x) => ({ ...x, prenom: c.prenom || x.prenom, nom: c.nom || x.nom, email: c.email || x.email }));
+  }).catch(() => {});
+  useEffect(() => { lireCompte(); }, []);
   // Volet ouvert : Échap le ferme, la page derrière ne défile plus, le focus va dans le volet
   useEffect(() => {
     if (!ouvert) return;
-    const fermerEchap = (e) => e.key === "Escape" && fermer();
+    const fermerEchap = (e) => e.key === "Escape" && !document.querySelector(".fenetre-connexion") && fermer();
     document.addEventListener("keydown", fermerEchap);
     const debordement = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -158,18 +168,31 @@ export default function AjoutPanier({ slug, nom, tailles, stock = {}, surCommand
             <label><span>Une précision ? <small>(facultatif)</small></span>
               <textarea rows={2} value={m.precision} onChange={champ("precision")} maxLength={1000} placeholder="Ex. : bras un peu longs, il grandit vite" />
             </label>
-            <div className="volet-duo">
-              <label><span>Prénom <span className="obligatoire">*</span></span><input className={err("prenom") ? "erreur" : ""} autoComplete="given-name" value={m.prenom} onChange={champ("prenom")} /></label>
-              <label><span>Nom <span className="obligatoire">*</span></span><input className={err("nom") ? "erreur" : ""} autoComplete="family-name" value={m.nom} onChange={champ("nom")} /></label>
-            </div>
-            <label><span>E-mail <span className="obligatoire">*</span> <small>pour recevoir le lien de paiement</small></span>
-              <input className={err("email") ? "erreur" : ""} type="email" autoComplete="email" value={m.email} onChange={champ("email")} placeholder="prenom@exemple.fr" />
-            </label>
+            {compte && valides.prenom && valides.nom && valides.email ? (
+              <p className="volet-compte">Connecté·e : <strong>{m.prenom} {m.nom}</strong> · {m.email}</p>
+            ) : (
+              <>
+                {!compte && (
+                  <p className="volet-compte">Déjà cliente ? <button type="button" className="volet-lien" onClick={() => setConnexion(true)}>Me connecter</button> pour ne rien ressaisir.</p>
+                )}
+                <div className="volet-duo">
+                  <label><span>Prénom <span className="obligatoire">*</span></span><input className={err("prenom") ? "erreur" : ""} autoComplete="given-name" value={m.prenom} onChange={champ("prenom")} /></label>
+                  <label><span>Nom <span className="obligatoire">*</span></span><input className={err("nom") ? "erreur" : ""} autoComplete="family-name" value={m.nom} onChange={champ("nom")} /></label>
+                </div>
+                <label><span>E-mail <span className="obligatoire">*</span> <small>pour recevoir le lien de paiement</small></span>
+                  <input className={err("email") ? "erreur" : ""} type="email" autoComplete="email" value={m.email} onChange={champ("email")} placeholder="prenom@exemple.fr" readOnly={!!compte?.email} />
+                </label>
+              </>
+            )}
             {essai && !mesuresOk && <p className="volet-erreur">Vérifie les champs marqués * (hauteur et tour de poitrine en cm).</p>}
             <button type="submit" className="volet-valider">Utiliser ces mesures</button>
           </form>
         )}
       </div>
+      {connexion && (
+        <FenetreConnexion onFermer={() => setConnexion(false)}
+          onConnecte={async () => { await lireCompte(); setConnexion(false); document.body.style.overflow = "hidden"; }} />
+      )}
     </div>,
     document.body
   );

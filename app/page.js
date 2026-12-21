@@ -20,7 +20,7 @@ const MARQUE = {
       "@id": `${SITE}/#marque`,
       name: "Aubatifé",
       url: SITE,
-      logo: `${SITE}/apple-icon`,
+      logo: `${SITE}/logo-aubatife.png`,
       description: "Atelier français de vêtements d'enfants en velours côtelé, cousus main à la commande, du 3 mois au 6 ans.",
     },
     { "@type": "WebSite", "@id": `${SITE}/#site`, name: "Aubatifé", url: SITE, inLanguage: "fr-FR", publisher: { "@id": `${SITE}/#marque` } },
