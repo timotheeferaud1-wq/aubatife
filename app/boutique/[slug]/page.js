@@ -92,7 +92,7 @@ export default async function FicheProduit({ params }) {
 
           {variantes.length > 1 && (
             <div className="fiche-bloc">
-              <p className="libelle">Couleur : <strong>{p.couleurLabel}</strong></p>
+              <p className="libelle">Couleur <span className="obligatoire" aria-hidden="true">*</span> : <strong>{p.couleurLabel}</strong></p>
               <div className="pastilles-grandes">
                 {variantes.map((v) => (
                   <Link key={v.slug} href={`/boutique/${v.slug}`} title={v.couleurLabel} aria-label={v.couleurLabel}
@@ -102,16 +102,10 @@ export default async function FicheProduit({ params }) {
             </div>
           )}
 
-          <AjoutPanier slug={p.slug} tailles={p.tailles} stock={p.stock} surCommande={p.surCommande} prix={p.prix}
+          <AjoutPanier slug={p.slug} nom={p.nomComplet} tailles={p.tailles} stock={p.stock} surCommande={p.surCommande} prix={p.prix}
             favori={<BoutonFavori slug={p.slug} nom={p.nomComplet} />} />
           <div className="fiche-favori-texte"><BoutonFavori slug={p.slug} nom={p.nomComplet} avecTexte /></div>
           <p className="note fiche-rassurance">Livraison 3,99 € · Retour ou échange sous 14 jours (voir les <Link href="/cgv" className="lien-souligne">conditions</Link>)</p>
-
-          <Link href={`/looks?avec=${p.slug}`} className="fiche-look">✨ Avec quoi l&apos;associer ? <span>Voir des looks sur le mannequin →</span></Link>
-
-          <p className="fiche-delai">{Object.values(p.stock || {}).some((n) => n > 0)
-            ? "✂︎ Pièces en stock expédiées sous 48 h. Les autres tailles sont cousues à la commande (2 à 3 semaines)."
-            : "✂︎ Cousu à la main à la commande : expédition sous 2 à 3 semaines."}</p>
 
           <div className="accordeons">
             <details open>

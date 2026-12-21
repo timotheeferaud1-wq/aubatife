@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import Logo from "../components/Logo";
 import TableauDeBord from "./TableauDeBord";
+import SurMesure from "./SurMesure";
 import { detailCommande } from "@/lib/site";
 
 const ROLES = { packshot: "Photo produit", porte: "Porté", detail: "Détail", ambiance: "Ambiance" };
@@ -355,7 +356,7 @@ function Looks({ api }) {
 /* ---------------- Outils communs ---------------- */
 
 // Une demande arrive « en attente de validation ». Validée = paiement reçu et commande confirmée.
-const STATUTS = { attente_paiement: "Paiement en cours", abandonnee: "Paiement abandonné", nouvelle: "Demande sans paiement", payee: "Nouvelle commande", preparation: "En création", expediee: "Expédiée", livree: "Livrée", annulee: "Annulée" };
+const STATUTS = { sur_mesure_a_valider: "Sur mesure à valider", sur_mesure_precision: "Sur mesure : précision demandée", sur_mesure_refusee: "Sur mesure refusée", attente_paiement: "Paiement en cours", abandonnee: "Paiement abandonné", nouvelle: "Demande sans paiement", payee: "Nouvelle commande", preparation: "En création", expediee: "Expédiée", livree: "Livrée", annulee: "Annulée" };
 const VALIDEES = ["payee", "preparation", "expediee", "livree"];
 const estValidee = (c) => VALIDEES.includes(c.statut);
 const PERIODES = [["7", "7 jours"], ["30", "30 jours"], ["365", "12 mois"], ["tout", "Depuis le début"]];
@@ -370,7 +371,7 @@ const nbArticles = (c) => (c.lignes || []).reduce((s, l) => s + l.quantite, 0);
 function ventesParProduit(commandes) {
   const v = {};
   for (const c of commandes) {
-    if (["annulee", "attente_paiement", "abandonnee"].includes(c.statut)) continue;
+    if (["annulee", "attente_paiement", "abandonnee", "sur_mesure_a_valider", "sur_mesure_precision", "sur_mesure_refusee"].includes(c.statut)) continue;
     for (const l of c.lignes || []) {
       const x = (v[l.slug] ||= { quantite: 0, ca: 0 });
       x.quantite += l.quantite;
@@ -389,7 +390,7 @@ function Badge({ ton = "neutre", children }) {
   return <span className={`bo-badge bo-badge-${ton}`}>{children}</span>;
 }
 
-const TON_STATUT = { attente_paiement: "neutre", abandonnee: "danger", nouvelle: "alerte", payee: "alerte", preparation: "info", expediee: "info", livree: "ok", annulee: "danger" };
+const TON_STATUT = { sur_mesure_a_valider: "alerte", sur_mesure_precision: "info", sur_mesure_refusee: "danger", attente_paiement: "neutre", abandonnee: "danger", nouvelle: "alerte", payee: "alerte", preparation: "info", expediee: "info", livree: "ok", annulee: "danger" };
 
 function EtatStock({ p }) {
   if (!stockSuivi(p)) return <span className="bo-gris">Sur commande</span>;
@@ -783,12 +784,14 @@ function CarteCommande({ c, onOuvrir, onGlisser }) {
   return (
     <article className={`bo-kanban-carte ${c.statut}`} draggable onDragStart={(e) => { e.dataTransfer.setData("text/plain", String(c.id)); e.dataTransfer.effectAllowed = "move"; onGlisser(c.id); }}
       onDragEnd={() => onGlisser(null)} onClick={() => onOuvrir(c.id)} tabIndex={0} onKeyDown={(e) => e.key === "Enter" && onOuvrir(c.id)}>
+      {c.sur_mesure && <span className="sm-badge">SUR MESURE</span>}
       <div className="bo-kanban-carte-haut"><strong>{c.nom}</strong><span className="bo-gris">#{c.numero}</span></div>
       <p className="bo-gris">{villeDe(c)}</p>
       <ul>
         {lignes.slice(0, 3).map((l, i) => <li key={i}>{l.quantite}× {l.nom} <span className="bo-gris">· {l.taille}</span></li>)}
         {lignes.length > 3 && <li className="bo-gris">+ {lignes.length - 3} autre(s)</li>}
       </ul>
+      {c.sur_mesure && <p className="sm-carte-mesures">H {c.sur_mesure.hauteur} · Poitrine {c.sur_mesure.poitrine}{c.sur_mesure.longueur ? ` · Long. ${c.sur_mesure.longueur}` : ""} cm{c.sur_mesure.precision ? ` · « ${c.sur_mesure.precision} »` : ""}</p>}
       {SUITE[c.statut] && <p className="bo-kanban-suite">→ {SUITE[c.statut]}</p>}
       <div className="bo-kanban-carte-bas">
         <Echeance c={c} />
@@ -1213,7 +1216,7 @@ function FicheClient({ x, api, majClient, ouvrirCommande }) {
   const k = x.compte;
   const [erreur, setErreur] = useState("");
   const produits = {};
-  for (const c of x.commandes.filter((c) => !["annulee", "attente_paiement", "abandonnee"].includes(c.statut))) for (const l of c.lignes || []) {
+  for (const c of x.commandes.filter((c) => !["annulee", "attente_paiement", "abandonnee", "sur_mesure_a_valider", "sur_mesure_precision", "sur_mesure_refusee"].includes(c.statut))) for (const l of c.lignes || []) {
     const p = (produits[`${l.nom} · ${l.taille}`] ||= { quantite: 0 });
     p.quantite += l.quantite;
   }
@@ -1488,6 +1491,7 @@ const MENU = [
   ["tableau", "Tableau de bord", "✶"],
   ["accueil", "Vue d'ensemble", "◧"],
   ["commandes", "Commandes", "▤"],
+  ["sur-mesure", "Sur mesure", "✂"],
   ["clients", "Clients", "☺"],
   ["produits", "Produits", "◈"],
   ["messages", "Messages", "✉"],
@@ -1532,6 +1536,7 @@ function Back({ api, deconnecter }) {
   const badges = donnees ? {
     commandes: donnees.commandes.filter((c) => ["nouvelle", "payee"].includes(c.statut)).length,
     messages: donnees.messages.filter((m) => !m.traite).length,
+    "sur-mesure": donnees.commandes.filter((c) => c.statut === "sur_mesure_a_valider").length,
   } : {};
 
   return (
@@ -1565,6 +1570,7 @@ function Back({ api, deconnecter }) {
             {section === "commandes" && <Commandes commandes={donnees.commandes} api={api} majCommande={(id, v) => majListe("commandes", id, "id")(v)}
               retirerCommande={(id) => setDonnees((d) => ({ ...d, commandes: d.commandes.filter((x) => x.id !== id) }))}
               ouverte={commandeOuverte} setOuverte={setCommandeOuverte} ouvrirClient={ouvrirClient} />}
+            {section === "sur-mesure" && <SurMesure commandes={donnees.commandes} api={api} majCommande={(id, v) => majListe("commandes", id, "id")(v)} ouvrirCommande={ouvrirCommande} />}
             {section === "clients" && <Clients clients={donnees.clients} commandes={donnees.commandes} messages={donnees.messages} api={api}
               majClient={(id, v) => majListe("clients", id, "id")(v)} ouvert={clientOuvert} setOuvert={setClientOuvert} ouvrirCommande={ouvrirCommande} />}
             {section === "messages" && <Messages messages={donnees.messages} api={api} majMessage={(id, v) => majListe("messages", id, "id")(v)} />}

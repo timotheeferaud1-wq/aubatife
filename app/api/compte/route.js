@@ -13,8 +13,8 @@ export async function GET() {
   // Commandes du compte, et celles passées avec la même adresse avant sa création
   const champs = "id, numero, lignes, total, statut, created_at, date_livraison_prevue, numero_suivi, transporteur, adresse";
   const [parCompte, parEmail] = await Promise.all([
-    db.from("commandes").select(champs).eq("client_id", client.id).not("statut", "in", "(attente_paiement,abandonnee)"),
-    db.from("commandes").select(champs).eq("email", client.email).not("statut", "in", "(attente_paiement,abandonnee)"),
+    db.from("commandes").select(champs).eq("client_id", client.id).not("statut", "in", "(attente_paiement,abandonnee,sur_mesure_a_valider,sur_mesure_precision,sur_mesure_refusee)"),
+    db.from("commandes").select(champs).eq("email", client.email).not("statut", "in", "(attente_paiement,abandonnee,sur_mesure_a_valider,sur_mesure_precision,sur_mesure_refusee)"),
   ]);
   const vues = new Map();
   for (const c of [...(parCompte.data || []), ...(parEmail.data || [])]) vues.set(c.id, c);
