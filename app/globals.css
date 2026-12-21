@@ -1536,3 +1536,5 @@ html, body { max-width: 100%; overflow-x: clip; }
 .volet-compte { font-size: 0.92rem; color: #4a463b; background: #ffffff; border-radius: 10px; padding: 0.7rem 0.9rem; line-height: 1.45; }
 .volet-lien { padding: 0; border: 0; background: none; font: inherit; font-weight: 700; color: #2e2b24; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .volet-voile .commande-voile { z-index: 90; }
+/* Bouton panier grisé tant que la taille n'est pas choisie (un clic ouvre quand même le choix des tailles) */
+.ligne-achat .bouton.grise, .ligne-achat .bouton.grise:hover { opacity: 0.45; cursor: not-allowed; background: #ffffff; color: var(--kaki, #36332a); border-color: #ffffff; }

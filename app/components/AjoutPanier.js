@@ -111,7 +111,7 @@ export default function AjoutPanier({ slug, nom, tailles, stock = {}, surCommand
   const texteChoix = estSurMesure ? `Sur mesure · ${m.hauteur} cm` : taille ? `${taille}${hauteur(taille) ? ` · ${hauteur(taille)}` : ""}` : "Sélectionner une taille";
   const libelleBouton = estSurMesure
     ? (etat === "envoye" ? "Demande envoyée ✓" : etat === "envoi" ? "Envoi…" : "Envoyer ma demande")
-    : etat === "ajoute" ? "Ajouté ✓" : taille ? <>Ajouter au panier{prix ? <span className="ligne-achat-prix"> · {formatPrix(prix)}</span> : null}</> : "Choisir une taille";
+    : etat === "ajoute" ? "Ajouté ✓" : <>Ajouter au panier{taille && prix ? <span className="ligne-achat-prix"> · {formatPrix(prix)}</span> : null}</>;
 
   const err = (k) => essai && !valides[k];
   const fenetre = ouvert && monte && createPortal(
@@ -237,7 +237,8 @@ export default function AjoutPanier({ slug, nom, tailles, stock = {}, surCommand
               onClick={() => setQuantite(choisie?.enStock && !surCommande ? Math.min(choisie.reste, quantite + 1) : Math.min(20, quantite + 1))}>+</button>
           </div>
           {favori && <div className="ligne-achat-favori">{favori}</div>}
-          <button className={`bouton bouton-plein ${taille ? "" : "sans-taille"}`} onClick={ajouter} disabled={etat === "envoi"}>
+          <button className={`bouton bouton-plein ${taille ? "" : "sans-taille grise"}`} onClick={ajouter} disabled={etat === "envoi"}
+            aria-disabled={!taille} title={taille ? undefined : "Choisis d'abord une taille"}>
             {libelleBouton}
           </button>
         </div>
