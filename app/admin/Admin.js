@@ -1068,6 +1068,15 @@ function Commandes({ commandes, api, majCommande, retirerCommande, ouverte, setO
   const q = recherche.trim().toLowerCase();
   const liste = commandes.filter((c) => !q || `${c.numero} ${c.nom} ${c.email} ${c.ville || ""} ${c.adresse || ""}`.toLowerCase().includes(q));
   const c = commandes.find((x) => x.id === ouverte);
+  // Paiements Stripe commencés puis abandonnés : le numéro est pris, mais rien n'a été payé
+  const abandons = liste.filter((x) => x.statut === "abandonnee");
+  const aCommandeDepuis = (x) => commandes.some((y) => cleClient(y) === cleClient(x) && estValidee(y) && new Date(y.created_at) > new Date(x.created_at));
+  const lienRelance = (x) => {
+    const prenom = x.prenom || String(x.nom || "").split(" ")[0];
+    const pieces = (x.lignes || []).map((l) => `${l.nom} (taille ${l.taille})`).join(", ");
+    const corps = `Bonjour ${prenom},\n\nJ'ai vu que vous aviez commencé une commande sur aubatife.fr${pieces ? ` : ${pieces}` : ""}, sans aller jusqu'au paiement. Avez-vous rencontré un souci ? Je suis là si vous avez une question sur une taille ou un délai.\n\nBelle journée,\nAubatifé`;
+    return `mailto:${x.email}?subject=${encodeURIComponent("Votre panier Aubatifé")}&body=${encodeURIComponent(corps)}`;
+  };
   const parClient = useMemo(() => {
     const n = {};
     for (const x of commandes) n[cleClient(x)] = (n[cleClient(x)] || 0) + 1;
@@ -1091,12 +1100,38 @@ function Commandes({ commandes, api, majCommande, retirerCommande, ouverte, setO
         <h1>Commandes</h1>
         <div className="admin-ligne">
           <input className="bo-recherche" placeholder="N°, nom, ville…" value={recherche} onChange={(e) => setRecherche(e.target.value)} />
-          <Onglets valeur={vue} onChange={setVue} options={[["kanban", "Tableau"], ["liste", "Liste"]]} />
+          <Onglets valeur={vue} onChange={setVue} options={[["kanban", "Tableau"], ["liste", "Liste"], ["abandons", "Paniers abandonnés", abandons.length]]} />
         </div>
       </div>
       {info && <p className="bo-info" onClick={() => setInfo("")}>{info}</p>}
 
-      {vue === "kanban" ? (
+      {vue === "abandons" ? (
+        <div className="bo-carte bo-sans-marge">
+          <p className="bo-aide" style={{ padding: "0.8rem 1rem 0" }}>La cliente a ouvert la page de paiement Stripe puis l&apos;a quittée sans payer. Le numéro de commande est utilisé, mais aucune pièce n&apos;est à coudre.</p>
+          <div className="bo-defile">
+            <table className="bo-table">
+              <thead><tr><th>Commande</th><th>Date</th><th>Cliente</th><th>Panier</th><th className="droite">Total</th><th></th></tr></thead>
+              <tbody>
+                {abandons.map((x) => (
+                  <tr key={x.id} className="cliquable" onClick={() => setOuverte(x.id)}>
+                    <td><strong>#{x.numero}</strong></td>
+                    <td>{dateHeure(x.created_at)}</td>
+                    <td>{x.nom}<span className="bo-gris bo-bloc">{x.email}</span></td>
+                    <td>{(x.lignes || []).map((l) => `${l.quantite}× ${l.nom} · ${l.taille}`).join(", ") || "—"}</td>
+                    <td className="droite">{euros(x.total)}</td>
+                    <td onClick={(e) => e.stopPropagation()}>
+                      {aCommandeDepuis(x)
+                        ? <Badge ton="ok">A commandé depuis</Badge>
+                        : x.email ? <a className="bouton bouton-clair bouton-petit" href={lienRelance(x)}>Relancer ✉</a> : null}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {!abandons.length && <p className="bo-vide">Aucun panier abandonné.</p>}
+          </div>
+        </div>
+      ) : vue === "kanban" ? (
         <div className="bo-kanban">
           {COLONNES.filter(([id]) => id !== "nouvelle" || liste.some((x) => x.statut === "nouvelle")).map(([id, titre, aide]) => {
             const cartes = trier(id, liste.filter((x) => x.statut === id));
