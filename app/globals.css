@@ -1520,3 +1520,4 @@ html, body { max-width: 100%; overflow-x: clip; }
 @media (max-width: 520px) { .sm-mesures { grid-template-columns: minmax(0, 1fr); } }
 .bo-kanban-carte .sm-badge { align-self: flex-start; display: inline-block; padding: 1px 8px; border-radius: 10px; background: #36332a; color: #ffffff; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; }
 .bo-kanban-carte .sm-carte-mesures { font-size: 0.8rem; background: #f3eee8; color: #2e2b24; border-radius: 6px; padding: 4px 8px; }
+.volet-formulaire label > span:first-child small { font-weight: 400; }

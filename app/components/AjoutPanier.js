@@ -145,24 +145,24 @@ export default function AjoutPanier({ slug, nom, tailles, stock = {}, surCommand
           <form className="volet-formulaire" noValidate onSubmit={(e) => { e.preventDefault(); utiliserMesures(); }}>
             <p className="volet-intro">Chaque pièce est cousue à la commande : je l&apos;adapte à tes mesures. Tu ne paies rien maintenant : je vérifie tes mesures, puis je t&apos;envoie un lien de paiement.</p>
             <div className="volet-duo">
-              <label>Hauteur de l&apos;enfant <span className="obligatoire">*</span>
-                <span className={`volet-unite ${err("hauteur") ? "erreur" : ""}`}><input inputMode="decimal" value={m.hauteur} onChange={champ("hauteur")} placeholder="92" /><span>cm</span></span>
+              <label><span>Hauteur de l&apos;enfant <span className="obligatoire">*</span></span>
+                <span className={`volet-unite ${err("hauteur") ? "erreur" : ""}`}><input inputMode="decimal" value={m.hauteur} onChange={champ("hauteur")} placeholder="ex. 92" /><span>cm</span></span>
               </label>
-              <label>Tour de poitrine <span className="obligatoire">*</span>
-                <span className={`volet-unite ${err("poitrine") ? "erreur" : ""}`}><input inputMode="decimal" value={m.poitrine} onChange={champ("poitrine")} placeholder="54" /><span>cm</span></span>
+              <label><span>Tour de poitrine <span className="obligatoire">*</span></span>
+                <span className={`volet-unite ${err("poitrine") ? "erreur" : ""}`}><input inputMode="decimal" value={m.poitrine} onChange={champ("poitrine")} placeholder="ex. 54" /><span>cm</span></span>
               </label>
             </div>
-            <label>Longueur souhaitée du vêtement <small>(facultatif)</small>
-              <span className={`volet-unite ${err("longueur") ? "erreur" : ""}`}><input inputMode="decimal" value={m.longueur} onChange={champ("longueur")} placeholder="36" /><span>cm</span></span>
+            <label><span>Longueur souhaitée du vêtement <small>(facultatif)</small></span>
+              <span className={`volet-unite ${err("longueur") ? "erreur" : ""}`}><input inputMode="decimal" value={m.longueur} onChange={champ("longueur")} placeholder="ex. 36" /><span>cm</span></span>
             </label>
-            <label>Une précision ? <small>(facultatif)</small>
+            <label><span>Une précision ? <small>(facultatif)</small></span>
               <textarea rows={2} value={m.precision} onChange={champ("precision")} maxLength={1000} placeholder="Ex. : bras un peu longs, il grandit vite" />
             </label>
             <div className="volet-duo">
-              <label>Prénom <span className="obligatoire">*</span><input className={err("prenom") ? "erreur" : ""} autoComplete="given-name" value={m.prenom} onChange={champ("prenom")} /></label>
-              <label>Nom <span className="obligatoire">*</span><input className={err("nom") ? "erreur" : ""} autoComplete="family-name" value={m.nom} onChange={champ("nom")} /></label>
+              <label><span>Prénom <span className="obligatoire">*</span></span><input className={err("prenom") ? "erreur" : ""} autoComplete="given-name" value={m.prenom} onChange={champ("prenom")} /></label>
+              <label><span>Nom <span className="obligatoire">*</span></span><input className={err("nom") ? "erreur" : ""} autoComplete="family-name" value={m.nom} onChange={champ("nom")} /></label>
             </div>
-            <label>E-mail <span className="obligatoire">*</span> <small>pour recevoir le lien de paiement</small>
+            <label><span>E-mail <span className="obligatoire">*</span> <small>pour recevoir le lien de paiement</small></span>
               <input className={err("email") ? "erreur" : ""} type="email" autoComplete="email" value={m.email} onChange={champ("email")} placeholder="prenom@exemple.fr" />
             </label>
             {essai && !mesuresOk && <p className="volet-erreur">Vérifie les champs marqués * (hauteur et tour de poitrine en cm).</p>}

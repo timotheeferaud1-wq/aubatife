@@ -24,14 +24,14 @@ export default function PayerSurMesure({ jeton, initial }) {
     <form className="formulaire merci-carte sur-mesure-formulaire" onSubmit={payer} noValidate>
       <h2>Adresse de livraison</h2>
       <div className="champs-duo">
-        <label>Prénom <span className="obligatoire">*</span><input autoComplete="given-name" value={f.prenom} onChange={maj("prenom")} required /></label>
-        <label>Nom <span className="obligatoire">*</span><input autoComplete="family-name" value={f.nom} onChange={maj("nom")} required /></label>
+        <label><span>Prénom <span className="obligatoire">*</span></span><input autoComplete="given-name" value={f.prenom} onChange={maj("prenom")} required /></label>
+        <label><span>Nom <span className="obligatoire">*</span></span><input autoComplete="family-name" value={f.nom} onChange={maj("nom")} required /></label>
       </div>
-      <label>Adresse <span className="obligatoire">*</span><input autoComplete="address-line1" value={f.adresse_rue} onChange={maj("adresse_rue")} required /></label>
+      <label><span>Adresse <span className="obligatoire">*</span></span><input autoComplete="address-line1" value={f.adresse_rue} onChange={maj("adresse_rue")} required /></label>
       <label>Complément<input autoComplete="address-line2" value={f.adresse_complement} onChange={maj("adresse_complement")} placeholder="Bâtiment, étage, digicode" /></label>
       <div className="champs-duo champs-cp">
-        <label>Code postal <span className="obligatoire">*</span><input inputMode="numeric" autoComplete="postal-code" maxLength={5} value={f.code_postal} onChange={maj("code_postal")} required /></label>
-        <label>Ville <span className="obligatoire">*</span><input autoComplete="address-level2" value={f.ville} onChange={maj("ville")} required /></label>
+        <label><span>Code postal <span className="obligatoire">*</span></span><input inputMode="numeric" autoComplete="postal-code" maxLength={5} value={f.code_postal} onChange={maj("code_postal")} required /></label>
+        <label><span>Ville <span className="obligatoire">*</span></span><input autoComplete="address-level2" value={f.ville} onChange={maj("ville")} required /></label>
       </div>
       <label>Téléphone<input type="tel" autoComplete="tel" value={f.telephone} onChange={maj("telephone")} /></label>
       {erreur && <p className="ess-erreur">{erreur}</p>}
