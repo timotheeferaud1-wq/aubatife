@@ -1535,6 +1535,7 @@ const MENU = [
 ];
 
 function Back({ api, deconnecter }) {
+  const [testSlack, setTestSlack] = useState("");
   const [section, setSection] = useState("tableau");
   const [donnees, setDonnees] = useState(null);
   const [erreur, setErreur] = useState("");
@@ -1592,6 +1593,12 @@ function Back({ api, deconnecter }) {
         <div className="bo-menu-bas">
           <Link href="/atelier">Atelier photos</Link>
           <Link href="/" target="_blank">Voir la boutique ↗</Link>
+          <button onClick={async () => {
+            setTestSlack("Envoi…");
+            try { await api("/api/admin/test-slack", { methode: "POST" }); setTestSlack("✓ Message test envoyé sur Slack"); }
+            catch (e) { setTestSlack(`Slack : ${e.message}`); }
+          }}>Tester Slack</button>
+          {testSlack && <span className="bo-gris">{testSlack}</span>}
           <button onClick={() => deconnecter()}>Se déconnecter</button>
         </div>
       </aside>
