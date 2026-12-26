@@ -1601,14 +1601,19 @@ html, body { max-width: 100%; overflow-x: clip; }
    univers avec le titre sur la photo
    ============================================================ */
 .bandeau-valeurs-ligne { display: contents; }
+.hero-lien-photo { display: none; }
+@keyframes hero-fondu { from { opacity: 0; transform: scale(1.03); } to { opacity: 1; transform: none; } }
 .bandeau-valeurs-ligne[aria-hidden="true"] { display: none; }
 @media (max-width: 760px) {
-  .accueil-hero { display: flex; flex-direction: column-reverse; padding: 0 0 1.8rem; gap: 1.3rem; }
-  .accueil-hero-images { height: auto; }
-  .accueil-hero-images img.hero-img-unique { position: static; display: block; width: 100%; height: 56vh; max-height: 470px; object-fit: cover; border-radius: 0 0 26px 26px; }
-  .accueil-hero-texte { padding: 0 1.2rem; gap: 0.9rem; }
-  .accueil-hero-texte h1 { font-size: 2.15rem; line-height: 1.08; }
-  .accueil-hero-texte > p:not(.surtitre) { font-size: 1rem; }
+  /* Photo plein écran, sans texte : juste un lien discret posé dessus (le titre reste lisible par Google) */
+  .accueil-hero { display: block; position: relative; padding: 0; }
+  .accueil-hero-texte { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+  .accueil-hero-images { height: auto; position: relative; }
+  .accueil-hero-images img.hero-img-unique { position: static; display: block; width: 100%; height: calc(100svh - 7.6rem); min-height: 420px; object-fit: cover; object-position: 50% 35%; border-radius: 0; animation: hero-fondu 1.2s ease both; }
+  .hero-lien-photo { display: block; position: absolute; z-index: 2; left: 50%; bottom: 2.2rem; transform: translateX(-50%); white-space: nowrap;
+    color: #fff; font-size: 0.82rem; letter-spacing: 0.28em; text-transform: uppercase; padding: 0.4rem 0 0.35rem; border-bottom: 1px solid rgba(255,255,255,.8);
+    text-shadow: 0 1px 12px rgba(0,0,0,.45); }
+  .accueil-hero-images::after { content: ""; position: absolute; inset: auto 0 0 0; height: 30%; pointer-events: none; background: linear-gradient(to top, rgba(28,24,20,.42), transparent); }
 
   /* Une seule ligne qui défile doucement, au lieu de 4 lignes empilées */
   .bandeau-valeurs { display: flex; flex-wrap: nowrap; justify-content: flex-start; gap: 0; overflow: hidden; padding: 0.85rem 0; }
