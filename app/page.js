@@ -55,11 +55,15 @@ export default async function Home() {
       </section>
 
       <section className="bandeau-valeurs">
-        <span>Cousu main</span>
-        <span>Livraison 3,99 €</span>
-        <span>Fabriqué à la commande</span>
-        <span>Velours 100 % coton</span>
-        <span>Revers qui grandissent avec l&apos;enfant</span>
+        {[0, 1].map((copie) => (
+          <div key={copie} className="bandeau-valeurs-ligne" aria-hidden={copie ? "true" : undefined}>
+            <span>Cousu main</span>
+            <span>Livraison 3,99 €</span>
+            <span>Fabriqué à la commande</span>
+            <span>Velours 100 % coton</span>
+            <span>Revers qui grandissent avec l&apos;enfant</span>
+          </div>
+        ))}
       </section>
 
       <section className="section">

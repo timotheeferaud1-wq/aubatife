@@ -8,7 +8,8 @@ export default function Animations() {
   const chemin = usePathname();
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // Sur téléphone, on défile vite au doigt : tout s'affiche directement, sans attendre l'animation.
+    if (window.matchMedia("(prefers-reduced-motion: reduce), (max-width: 760px)").matches) return;
     document.documentElement.classList.add("anim-actives");
 
     const observateur = new IntersectionObserver(

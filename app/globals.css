@@ -1595,3 +1595,37 @@ html, body { max-width: 100%; overflow-x: clip; }
   .carte-modele .favori-carte { width: 34px; height: 34px; }
 }
 @keyframes feuille-monte { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* ============================================================
+   Accueil · téléphone : la photo d'abord, valeurs sur une ligne qui défile,
+   univers avec le titre sur la photo
+   ============================================================ */
+.bandeau-valeurs-ligne { display: contents; }
+.bandeau-valeurs-ligne[aria-hidden="true"] { display: none; }
+@media (max-width: 760px) {
+  .accueil-hero { display: flex; flex-direction: column-reverse; padding: 0 0 1.8rem; gap: 1.3rem; }
+  .accueil-hero-images { height: auto; }
+  .accueil-hero-images img.hero-img-unique { position: static; display: block; width: 100%; height: 56vh; max-height: 470px; object-fit: cover; border-radius: 0 0 26px 26px; }
+  .accueil-hero-texte { padding: 0 1.2rem; gap: 0.9rem; }
+  .accueil-hero-texte h1 { font-size: 2.15rem; line-height: 1.08; }
+  .accueil-hero-texte > p:not(.surtitre) { font-size: 1rem; }
+
+  /* Une seule ligne qui défile doucement, au lieu de 4 lignes empilées */
+  .bandeau-valeurs { display: flex; flex-wrap: nowrap; justify-content: flex-start; gap: 0; overflow: hidden; padding: 0.85rem 0; }
+  .bandeau-valeurs-ligne, .bandeau-valeurs-ligne[aria-hidden="true"] { display: flex; flex: none; gap: 1.6rem; padding-right: 1.6rem; animation: valeurs-defile 26s linear infinite; }
+  .bandeau-valeurs-ligne span { white-space: nowrap; }
+
+  .univers { scroll-padding-inline: 1.2rem; }
+  .univers-carte { position: relative; flex-basis: 62%; }
+  .univers-photo { aspect-ratio: 3 / 4; }
+  .univers-titre { position: absolute; left: 0.6rem; right: 0.6rem; bottom: 0.6rem; padding: 0.55rem 0.8rem; border-radius: 14px;
+    background: rgba(32, 29, 24, 0.62); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); color: #f6efe6; font-size: 1rem; }
+
+  .histoire img { aspect-ratio: 4 / 3; }
+  .histoire-texte h2 { font-size: 1.9rem; }
+}
+@media (max-width: 760px) and (prefers-reduced-motion: reduce) {
+  .bandeau-valeurs { overflow-x: auto; }
+  .bandeau-valeurs-ligne { animation: none; }
+}
+@keyframes valeurs-defile { to { transform: translateX(-100%); } }
