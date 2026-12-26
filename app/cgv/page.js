@@ -9,7 +9,7 @@ const ARTICLES = [
   ["Produits", "Les pièces sont fabriquées à la main, souvent à la commande. De légères variations de couleur ou de finition peuvent exister et font le charme de chaque création."],
   ["Prix", "Les prix sont indiqués en euros, toutes taxes comprises. Des frais de livraison de 3,99 € TTC sont ajoutés à chaque commande livrée en France, quel que soit le nombre de pièces. Ils sont affichés dans le panier et sur la page de paiement avant la validation de la commande."],
   ["Commande et paiement", "La commande est confirmée après réception du paiement. Un e-mail récapitulatif est envoyé à l'acheteur."],
-  ["Délais de fabrication et de livraison", "Comptez environ deux semaines de fabrication avant l'expédition, puis le délai du transporteur."],
+  ["Délais de fabrication et de livraison", "Comptez 1 à 2 semaines de fabrication avant l'expédition, puis le délai du transporteur."],
   ["Droit de rétractation", "Vous disposez de 14 jours après réception pour exercer votre droit de rétractation et retourner ou échanger une pièce. Seules en sont exclues les pièces faites à vos mesures ou personnalisées à votre demande (prénom brodé, modification de coupe…)."],
   ["Contact", "Pour toute question : contact@aubatife.fr ou la page contact du site."],
 ];

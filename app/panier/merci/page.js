@@ -55,7 +55,7 @@ export default async function Merci({ searchParams }) {
           Un récapitulatif part dans ta boîte mail (pense à regarder les indésirables).
         </p>
         <p>{payee
-          ? "Je commence la couture de tes pièces : compte environ deux semaines pour la livraison. Tu recevras un mail avec le numéro de suivi dès l'envoi du colis."
+          ? "Je commence la couture de tes pièces : compte 1 à 2 semaines de fabrication, puis la livraison. Tu recevras un mail avec le numéro de suivi dès l'envoi du colis."
           : "Ta banque n'a pas encore confirmé le paiement. Dès qu'elle le fait, ta commande passe en couture et tu reçois le récapitulatif par mail."}</p>
       </div>
       {!compteActif ? (

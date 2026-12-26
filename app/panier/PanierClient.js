@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { lirePanier, ecrirePanier } from "@/lib/panier";
 import { prix } from "@/lib/produits";
-import { FRAIS_PORT } from "@/lib/site";
+import { FRAIS_PORT, offreNoelActive } from "@/lib/site";
 import { Connexion } from "@/app/compte/EspaceClient";
 import EnteteFenetre from "@/app/components/EnteteFenetre";
 
@@ -75,7 +75,7 @@ export default function PanierClient({ produits, paiementEnLigne = false }) {
     e.preventDefault();
     const obligatoiresOk = client.prenom.trim() && client.nom.trim() && /^\S+@\S+\.\S+$/.test(client.email)
       && client.adresse_rue.trim() && /^\d{5}$/.test(client.code_postal.trim()) && client.ville.trim();
-    if (!obligatoiresOk) return setEtat({ ...etat, erreur: "Complétez les champs marqués d'un * (code postal à 5 chiffres)." });
+    if (!obligatoiresOk) return setEtat({ ...etat, erreur: "Complète les champs marqués d'un * (code postal à 5 chiffres)." });
     if (client.telephone.trim() && client.telephone.replace(/\D/g, "").length < 10) return setEtat({ ...etat, erreur: "Le téléphone doit contenir 10 chiffres." });
     setEtat({ ...etat, envoi: true, erreur: "" });
     const res = await fetch("/api/commande", {
@@ -84,7 +84,7 @@ export default function PanierClient({ produits, paiementEnLigne = false }) {
       body: JSON.stringify({ ...client, lignes }),
     });
     const json = await res.json().catch(() => ({}));
-    if (!res.ok) return setEtat({ ...etat, envoi: false, erreur: json.erreur || "La commande n'a pas pu être envoyée. Réessayez, ou écrivez-moi à contact@aubatife.fr." });
+    if (!res.ok) return setEtat({ ...etat, envoi: false, erreur: json.erreur || "La commande n'a pas pu être envoyée. Réessaie, ou écris-moi à contact@aubatife.fr." });
     // Paiement en ligne : direction la page de paiement sécurisée Stripe (le panier est vidé au retour)
     if (json.url) { window.location.href = json.url; return; }
     ecrirePanier([]);
@@ -100,17 +100,17 @@ export default function PanierClient({ produits, paiementEnLigne = false }) {
       <main className="page page-etroite merci-demande">
         <span className="merci-etoile" aria-hidden="true">✶</span>
         <p className="merci-manuscrit">Merci !</p>
-        <h1>Nous revenons vers vous au sujet de votre commande.</h1>
+        <h1>Je reviens vers toi au sujet de ta commande.</h1>
         <div className="merci-carte">
           <p>
-            Votre commande n° <strong>{etat.numero}</strong> est bien envoyée. Un récapitulatif vient de partir dans
-            votre boîte mail (pensez à regarder les indésirables).
+            Ta commande n° <strong>{etat.numero}</strong> est bien envoyée. Un récapitulatif vient de partir dans
+            ta boîte mail (pense à regarder les indésirables).
           </p>
-          <p>Je vous réponds sous 48&nbsp;heures pour confirmer les détails et convenir ensemble du paiement.</p>
+          <p>Je te réponds sous 48&nbsp;heures pour confirmer les détails et convenir ensemble du paiement.</p>
         </div>
         {etat.compte && !etat.compte.active && !connecte && (
           <div className="merci-carte merci-compte">
-            <p><strong>Votre espace client est prêt.</strong> Activez-le pour suivre votre commande : un code vous sera envoyé par e-mail, puis vous choisirez votre mot de passe.</p>
+            <p><strong>Ton espace client est prêt.</strong> Active-le pour suivre ta commande : un code t&apos;est envoyé par e-mail, puis tu choisis ton mot de passe.</p>
             <Link href={`/compte?email=${encodeURIComponent(etat.email)}`} className="bouton bouton-plein">Activer mon espace client</Link>
           </div>
         )}
@@ -130,14 +130,24 @@ export default function PanierClient({ produits, paiementEnLigne = false }) {
   return (
     <main className="page page-etroite">
       <h1>Panier</h1>
-      {annule && detail.length > 0 && <p className="ess-erreur">Le paiement n&apos;a pas été effectué. Votre panier est toujours là : vous pouvez réessayer quand vous voulez.</p>}
+      {annule && detail.length > 0 && <p className="ess-erreur">Le paiement n&apos;a pas été effectué. Ton panier est toujours là : tu peux réessayer quand tu veux.</p>}
       {detail.length === 0 ? (
         <div className="vide">
-          <p>Votre panier est vide.</p>
+          <p>Ton panier est vide.</p>
           <Link href="/boutique" className="bouton">Découvrir la boutique</Link>
         </div>
       ) : (
         <>
+          {offreNoelActive() && (() => {
+            const pieces = detail.reduce((n, l) => n + l.quantite, 0);
+            return (
+              <p className={`panier-offre ${pieces >= 2 ? "gagnee" : ""}`}>
+                {pieces >= 2
+                  ? <>✶ <strong>Ton foulard est offert</strong> avec cette commande. Tu peux m&apos;indiquer ta couleur préférée dans le message.</>
+                  : <>✶ Ajoute <strong>encore 1 pièce</strong> et je t&apos;offre un foulard (jusqu&apos;au 31 décembre). <Link href="/boutique" className="lien-souligne">Voir la boutique</Link></>}
+              </p>
+            );
+          })()}
           <ul className="panier">
             {detail.map((l, i) => (
               <li key={`${l.slug}-${l.taille}`}>
@@ -170,6 +180,11 @@ export default function PanierClient({ produits, paiementEnLigne = false }) {
           <p className="panier-port">Livraison incluse dans le total</p>
 
           <button className="bouton bouton-plein panier-valider" onClick={valider}>Valider ma commande · {prix(total)}</button>
+          <ul className="panier-rassurance">
+            <li>Cousu main à la commande : 1 à 2 semaines de fabrication, puis 2 à 4 jours de livraison</li>
+            <li>Paiement sécurisé · Retour ou échange sous 14 jours</li>
+          </ul>
+          <Link href="/boutique" className="lien-souligne panier-continuer">← Continuer mes achats</Link>
 
           {etape && (
             <div className="commande-voile" onClick={(e) => { if (e.target === e.currentTarget) setEtape(null); }}>
@@ -191,9 +206,9 @@ export default function PanierClient({ produits, paiementEnLigne = false }) {
 
                 {etape === "formulaire" && (
                   <form className="formulaire commande-formulaire" onSubmit={commander} noValidate>
-                    <EnteteFenetre id="commande-titre" titre={connecte ? "Vérifiez vos informations" : "Vos coordonnées"}
+                    <EnteteFenetre id="commande-titre" titre={connecte ? "Vérifie tes informations" : "Tes coordonnées"}
                       onRetour={connecte ? null : () => setEtape("choix")} onFermer={fermer} />
-                    {connecte && <p className="commande-aide">Informations de votre compte : corrigez si besoin.</p>}
+                    {connecte && <p className="commande-aide">Informations de ton compte : corrige si besoin.</p>}
                     <div className="champs-duo">
                       <Champ libelle="Prénom" requis><input autoComplete="given-name" value={client.prenom} onChange={maj("prenom")} autoFocus={!connecte} aria-required="true" /></Champ>
                       <Champ libelle="Nom" requis><input autoComplete="family-name" value={client.nom} onChange={maj("nom")} aria-required="true" /></Champ>

@@ -1742,3 +1742,59 @@ html, body { max-width: 100%; overflow-x: clip; }
   .carte .carte-titre { font-size: 0.86rem; line-height: 1.3; }
   .carte .carte-prix { font-size: 0.86rem; font-weight: 400; }
 }
+
+/* ============================================================
+   Audit téléphone : bandeau sur une ligne, menu lisible, bouton de la lettre
+   ============================================================ */
+.annonce-courte { display: none; }
+@media (max-width: 760px) {
+  .annonce { padding: 0.5rem 0.8rem; font-size: 0.76rem; letter-spacing: 0.04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .annonce-longue { display: none; }
+  .annonce-courte { display: inline; }
+}
+
+/* Menu ☰ : titres de rubriques bien visibles, liens à taille raisonnable */
+.tiroir-principal a { font-size: 1.5rem; padding: 0.3rem 0; line-height: 1.25; }
+.tiroir-principal a.actif { font-style: normal; text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
+.tiroir-famille-nom { color: #ffffff !important; font-size: 1.1rem; }
+.tiroir-types a { color: rgba(255, 255, 255, 0.72) !important; }
+.tiroir-titre { margin: 1.6rem 0 0.4rem; }
+.tiroir-famille { border-bottom-color: rgba(168, 152, 137, 0.35); }
+.tiroir-haut { margin-bottom: 1.4rem; }
+
+/* Lettre de l'atelier : bouton crème comme le reste du site (plus de rose) */
+.newsletter-form .bouton { background: var(--creme, #f6f1e9); color: #36332a; border-color: var(--creme, #f6f1e9); }
+.newsletter-form .bouton:hover { background: #ffffff; border-color: #ffffff; }
+
+/* ============================================================
+   Panier : offre foulard, réassurance, continuer mes achats
+   ============================================================ */
+.panier-offre { margin: 0.4rem 0 1.2rem; padding: 0.85rem 1rem; border-radius: 12px; border: 1px dashed rgba(246, 241, 233, 0.45); font-size: 0.92rem; line-height: 1.5; }
+.panier-offre.gagnee { border-style: solid; background: rgba(246, 241, 233, 0.08); }
+.panier-rassurance { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; gap: 0.35rem; font-size: 0.84rem; opacity: 0.8; }
+.panier-rassurance li::before { content: "✶ "; color: var(--or-clair, #d9b25c); }
+.panier-continuer { display: inline-block; margin-top: 1.2rem; font-size: 0.9rem; }
+
+/* ============================================================
+   Recherche : champ avec loupe, suggestions, couleurs, nouveautés
+   ============================================================ */
+.recherche-champ { position: relative; display: flex; align-items: center; margin: 0.8rem 0 1.6rem; }
+.recherche-champ svg { position: absolute; left: 1.1rem; opacity: 0.6; pointer-events: none; color: #36332a; }
+.recherche-champ .champ-recherche { margin: 0; width: 100%; padding-left: 3rem !important; padding-right: 3rem !important; font-size: 16px; -webkit-appearance: none; appearance: none; }
+.recherche-champ .champ-recherche::-webkit-search-cancel-button { display: none; }
+.recherche-effacer { position: absolute; right: 0.7rem; width: 34px; height: 34px; border: none; border-radius: 50%; background: rgba(54, 51, 42, 0.1); color: #36332a; font-size: 1.3rem; cursor: pointer; }
+.recherche-bloc { margin-bottom: 2rem; }
+.recherche-titre { font-size: 0.74rem; letter-spacing: 0.16em; text-transform: uppercase; opacity: 0.7; margin-bottom: 0.7rem; }
+.recherche-puces { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.recherche-puces button { padding: 0.5rem 1rem; border-radius: 999px; border: 1.5px solid rgba(168, 152, 137, 0.6); background: none; color: inherit; font: inherit; font-size: 0.9rem; cursor: pointer; }
+.recherche-couleurs { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 0.35rem 0.8rem; }
+.recherche-couleurs button { display: flex; align-items: center; gap: 0.55rem; padding: 0.45rem 0; border: none; background: none; color: inherit; font: inherit; font-size: 0.9rem; cursor: pointer; text-align: left; }
+.recherche-couleurs i { width: 18px; height: 18px; border-radius: 50%; flex: none; box-shadow: 0 0 0 1px rgba(0,0,0,.18); }
+.recherche-compte { margin: -0.6rem 0 1rem; }
+@media (max-width: 760px) {
+  .recherche-couleurs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .recherche .grille { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.4rem 0.6rem; }
+}
+/* Images optimisées : la hauteur suit la largeur (sinon la photo de la fiche est zoomée) */
+.galerie-defile img, .galerie-vignettes img { height: auto; }
+.carte-couleur-ligne { display: block; margin-top: 0.05rem; text-transform: capitalize; }

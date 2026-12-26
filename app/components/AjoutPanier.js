@@ -239,7 +239,7 @@ export default function AjoutPanier({ slug, nom, tailles, stock = {}, surCommand
       )}
       {choisie && (
         <p className="note dispo-taille">
-          {choisie.enStock ? `● En stock${choisie.reste <= 2 ? ` (plus que ${choisie.reste})` : ""} : expédié sous 48 h` : "○ Cousu pour toi à la commande : 2 à 3 semaines"}
+          {choisie.enStock ? `● En stock${choisie.reste <= 2 ? ` (plus que ${choisie.reste})` : ""} : expédié sous 48 h` : "○ Cousu pour toi à la commande : 1 à 2 semaines"}
         </p>
       )}
       {estSurMesure && (

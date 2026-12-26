@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import Image from "next/image";
 
 // Ordinateur : grande photo + vignettes. Téléphone : photos qui défilent au doigt, avec des points.
 export default function Galerie({ images, nom }) {
@@ -23,13 +24,13 @@ export default function Galerie({ images, nom }) {
   return (
     <div className="galerie">
       <div className="galerie-principale">
-        <img src={images[i]} alt={nom} />
+        <Image src={images[i]} alt={nom} width={1050} height={1400} sizes="50vw" loading="eager" />
       </div>
       {images.length > 1 && (
         <div className="galerie-vignettes">
           {images.map((src, k) => (
             <button key={src} onClick={() => setI(k)} className={k === i ? "actif" : ""} >
-              <img src={src} alt={`${nom}, photo ${k + 1}`} />
+              <Image src={src} alt={`${nom}, photo ${k + 1}`} width={160} height={200} sizes="100px" />
             </button>
           ))}
         </div>
@@ -38,7 +39,7 @@ export default function Galerie({ images, nom }) {
       <div className="galerie-mobile">
         <div className="galerie-defile" ref={defile} onScroll={suivre}>
           {images.map((src, k) => (
-            <img key={src} src={src} alt={k ? `${nom}, photo ${k + 1}` : nom} loading={k ? "lazy" : "eager"} />
+            <Image key={src} src={src} alt={k ? `${nom}, photo ${k + 1}` : nom} width={1050} height={1400} sizes="100vw" loading={k === 0 ? "eager" : "lazy"} />
           ))}
         </div>
         {images.length > 1 && (

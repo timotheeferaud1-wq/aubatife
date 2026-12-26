@@ -103,7 +103,7 @@ export default async function Home() {
           {offreNoelActive() && (
             <p className="offre-ouverture anim">
               À l&apos;occasion de l&apos;ouverture de la boutique Aubatifé, pour 2 produits achetés,
-              un foulard vous est offert, jusqu&apos;à fin décembre.
+              un foulard t&apos;est offert, jusqu&apos;à fin décembre.
             </p>
           )}
           <div className="accueil-look anim">

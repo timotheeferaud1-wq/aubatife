@@ -137,7 +137,7 @@ export default async function FicheProduit({ params }) {
             )}
             <details>
               <summary>Fabrication et livraison</summary>
-              <p>Chaque pièce est coupée et cousue à la main une fois ta commande passée. Compte 2 à 3 semaines de fabrication, puis 2 à 4 jours de livraison en France. La livraison coûte 3,99 € par commande, quel que soit le nombre de pièces.</p>
+              <p>Chaque pièce est coupée et cousue à la main une fois ta commande passée. Compte 1 à 2 semaines de fabrication, puis 2 à 4 jours de livraison en France. La livraison coûte 3,99 € par commande, quel que soit le nombre de pièces.</p>
             </details>
           </div>
         </div>

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import BoutonFavori from "../components/BoutonFavori";
 
 const euros = (n) => Number(n).toLocaleString("fr-FR", { style: "currency", currency: "EUR" });
@@ -17,8 +18,8 @@ export default function CarteModele({ variantes, depart = 0, prioritaire = false
     <article className="carte carte-modele">
       <Link href={`/boutique/${p.slug}`} className="carte-image" style={{ background: p.couleurHex ? `${p.couleurHex}33` : undefined }}>
         {variantes.map((v, k) => vues.has(k) && (
-          <img key={v.slug} src={v.images[0]} alt={v.nomComplet} className={k === i ? "" : "cachee"}
-            loading={prioritaire && k === depart ? "eager" : "lazy"} fetchPriority={prioritaire && k === depart ? "high" : undefined} />
+          <Image key={v.slug} src={v.images[0]} alt={v.nomComplet} className={k === i ? "" : "cachee"} width={800} height={1000}
+            sizes="(max-width: 760px) 50vw, (max-width: 1200px) 33vw, 25vw" priority={prioritaire && k === depart} />
         ))}
         {variantes.some((v) => v.nouveau) && <span className="badge">Nouveau</span>}
       </Link>
