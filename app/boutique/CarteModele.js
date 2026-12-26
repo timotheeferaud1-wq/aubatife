@@ -1,0 +1,39 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import BoutonFavori from "../components/BoutonFavori";
+
+const euros = (n) => Number(n).toLocaleString("fr-FR", { style: "currency", currency: "EUR" });
+
+// Une carte par modèle : les pastilles changent la photo et le lien, sans quitter la liste.
+export default function CarteModele({ variantes, depart = 0, prioritaire = false }) {
+  const [i, setI] = useState(depart);
+  const p = variantes[i];
+  const nomModele = p.nomComplet.replace(new RegExp(`\\s*${p.couleurLabel}$`, "i"), "");
+  return (
+    <article className="carte carte-modele">
+      <Link href={`/boutique/${p.slug}`} className="carte-image" style={{ background: p.couleurHex ? `${p.couleurHex}33` : undefined }}>
+        {variantes.map((v, k) => (
+          <img key={v.slug} src={v.images[0]} alt={v.nomComplet} className={k === i ? "" : "cachee"}
+            loading={prioritaire && k === depart ? "eager" : "lazy"} fetchPriority={prioritaire && k === depart ? "high" : undefined} />
+        ))}
+        {variantes.some((v) => v.nouveau) && <span className="badge">Nouveau</span>}
+      </Link>
+      <BoutonFavori slug={p.slug} nom={p.nomComplet} />
+      <Link href={`/boutique/${p.slug}`} className="carte-titre">{nomModele}</Link>
+      <span className="carte-bas">
+        <span className="carte-prix">{euros(p.prix)}</span>
+        <span className="carte-couleur">{p.couleurLabel}</span>
+      </span>
+      {variantes.length > 1 && (
+        <span className="pastilles pastilles-choix" role="radiogroup" aria-label={`${variantes.length} couleurs`}>
+          {variantes.map((v, k) => (
+            <button key={v.slug} type="button" role="radio" aria-checked={k === i} aria-label={v.couleurLabel} title={v.couleurLabel}
+              className={k === i ? "actif" : ""} style={{ background: v.couleurHex }} onClick={() => setI(k)} />
+          ))}
+        </span>
+      )}
+    </article>
+  );
+}

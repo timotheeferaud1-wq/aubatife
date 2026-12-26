@@ -1,5 +1,6 @@
 import Link from "next/link";
-import CarteProduit from "../components/CarteProduit";
+import CarteModele from "./CarteModele";
+import FiltresMobile from "./FiltresMobile";
 import Tri from "./Tri";
 import { couleursDispo, filtrer, memeModele, familles, typesDe, categorie } from "@/lib/produits";
 import { chargerCatalogue } from "@/lib/catalogue";
@@ -57,6 +58,20 @@ export default async function Boutique({ searchParams }) {
   const liste = filtrer(produits, { famille, type, couleur, tri });
   const compte = (filtre) => filtrer(produits, filtre).length;
 
+  // Une carte par modèle (les coloris en pastilles), dans l'ordre de la liste filtrée et triée.
+  const vus = new Set();
+  const modeles = liste.filter((p) => !vus.has(p.modele) && vus.add(p.modele)).map((p) => {
+    const variantes = memeModele(produits, p).filter((v) => v.actif !== false);
+    return { variantes, depart: Math.max(0, variantes.findIndex((v) => v.slug === p.slug)) };
+  });
+  const couleurs = couleursDispo(produits);
+  const texteCompte = `${modeles.length} modèle${modeles.length > 1 ? "s" : ""} · ${liste.length} coloris`;
+  const liensMobile = {
+    couleur: Object.fromEntries(couleurs.map((c) => [c.id, lienAvec(params, { couleur: couleur === c.id ? "" : c.id })])),
+    tri: Object.fromEntries(["vedette", "nouveautes", "prix-asc", "prix-desc"].map((t) => [t, lienAvec(params, { tri: t })])),
+    effacer: lienAvec(params, { couleur: "", tri: "" }),
+  };
+
   return (
     <main className="page">
       <header className="boutique-entete entree">
@@ -90,7 +105,7 @@ export default async function Boutique({ searchParams }) {
       <div className="barre-outils">
         <div className="filtre-couleurs">
           <span className="note">Couleur</span>
-          {couleursDispo(produits).map((c) => (
+          {couleurs.map((c) => (
             <Link key={c.id} href={lienAvec(params, { couleur: couleur === c.id ? "" : c.id })}
               className={`pastille ${couleur === c.id ? "actif" : ""}`} title={c.label} aria-label={c.label}
               style={{ background: c.hex }} />
@@ -98,10 +113,12 @@ export default async function Boutique({ searchParams }) {
           {couleur && <Link href={lienAvec(params, { couleur: "" })} className="note lien-souligne">Effacer</Link>}
         </div>
         <div className="barre-droite">
-          <span className="note">{liste.length} pièce{liste.length > 1 ? "s" : ""}</span>
+          <span className="note">{texteCompte}</span>
           <Tri valeur={tri} />
         </div>
       </div>
+
+      <FiltresMobile couleurs={couleurs} couleur={couleur} tri={tri} liens={liensMobile} compte={texteCompte} />
 
       {liste.length === 0 ? (
         <div className="vide">
@@ -110,7 +127,7 @@ export default async function Boutique({ searchParams }) {
         </div>
       ) : (
         <div className="grille grille-boutique">
-          {liste.map((p) => <CarteProduit key={p.slug} p={p} couleurs={memeModele(produits, p)} />)}
+          {modeles.map((m, k) => <CarteModele key={m.variantes[0].modele} variantes={m.variantes} depart={m.depart} prioritaire={k < 4} />)}
         </div>
       )}
     </main>

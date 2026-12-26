@@ -1538,3 +1538,60 @@ html, body { max-width: 100%; overflow-x: clip; }
 .volet-voile .commande-voile { z-index: 90; }
 /* Bouton panier grisé tant que la taille n'est pas choisie (un clic ouvre quand même le choix des tailles) */
 .ligne-achat .bouton.grise, .ligne-achat .bouton.grise:hover { opacity: 0.45; cursor: not-allowed; background: #ffffff; color: var(--kaki, #36332a); border-color: #ffffff; }
+
+/* ============================================================
+   Boutique · une carte par modèle, pastilles cliquables,
+   « Filtrer et trier » sur téléphone
+   ============================================================ */
+.carte-modele { position: relative; }
+.carte-modele .favori-carte, .carte-modele > .favori { position: absolute; top: 0.6rem; right: 0.6rem; z-index: 2; }
+.carte-modele .carte-image { display: block; }
+.carte-modele .carte-image img { position: absolute; inset: 0; transition: opacity .3s, transform .5s; }
+.carte-modele .carte-image img.cachee { opacity: 0; pointer-events: none; }
+.carte-modele .carte-titre { margin-top: 0.7rem; line-height: 1.3; }
+.carte-modele .carte-bas { margin-top: 0.15rem; gap: 0.6rem; }
+.carte-couleur { font-size: 0.82rem; opacity: 0.75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pastilles-choix { margin-top: 0.55rem; flex-wrap: wrap; gap: 7px; }
+.pastilles-choix button { width: 20px; height: 20px; padding: 0; border: none; border-radius: 50%; cursor: pointer; box-shadow: 0 0 0 1px rgba(0,0,0,.12); position: relative; }
+.pastilles-choix button::after { content: ""; position: absolute; inset: -6px; } /* zone tactile plus grande */
+.pastilles-choix button.actif { box-shadow: 0 0 0 2px var(--fond), 0 0 0 3.5px var(--creme); }
+/* Les cartes de la boutique s'affichent tout de suite : pas d'apparition au défilement */
+.grille-boutique > .carte { opacity: 1 !important; transform: none !important; }
+.filtres-mobile, .feuille-fond { display: none; }
+
+@media (max-width: 760px) {
+  .boutique-entete { margin-bottom: 0.9rem; }
+  .boutique-entete h1 { font-size: 2rem; }
+  .boutique-entete .sous-titre { display: none; }
+  .filtres { margin-bottom: 0.6rem; }
+  .filtres a { padding: 0.45rem 0.95rem; }
+  .barre-outils { display: none; }
+
+  .filtres-mobile { display: flex; align-items: center; justify-content: space-between; gap: 1rem; position: sticky; top: 3.6rem; z-index: 20;
+    margin: 0 -1.2rem 1rem; padding: 0.55rem 1.2rem; background: var(--fond-voile); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    border-top: 1px solid rgba(168, 152, 137, 0.35); border-bottom: 1px solid rgba(168, 152, 137, 0.35); }
+  .filtres-mobile-bouton { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.5rem 1rem; border-radius: 999px; border: 1.5px solid var(--sable);
+    background: transparent; color: inherit; font: inherit; font-size: 0.9rem; cursor: pointer; }
+  .filtres-mobile-compte { display: inline-grid; place-items: center; min-width: 1.3rem; height: 1.3rem; border-radius: 999px; background: var(--creme); color: var(--fond); font-size: 0.72rem; font-weight: 700; }
+
+  .feuille-fond { display: flex; align-items: flex-end; position: fixed; inset: 0; z-index: 60; background: rgba(20, 18, 14, 0.5); animation: fiche-fondu .2s both; }
+  .feuille { width: 100%; max-height: 86dvh; overflow-y: auto; background: var(--fond); border-radius: 22px 22px 0 0; padding: 1rem 1.2rem calc(1rem + env(safe-area-inset-bottom));
+    animation: feuille-monte .28s cubic-bezier(.2, .8, .2, 1) both; }
+  .feuille-tete { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.6rem; font-size: 1.05rem; }
+  .feuille-tete button { width: 40px; height: 40px; border: none; border-radius: 50%; background: rgba(255,255,255,.08); color: inherit; font-size: 1.5rem; cursor: pointer; }
+  .feuille .libelle { margin: 0.9rem 0 0.5rem; }
+  .feuille-couleurs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.4rem; }
+  .feuille-couleurs a { display: flex; align-items: center; gap: 0.55rem; padding: 0.55rem 0.7rem; border-radius: 12px; border: 1px solid transparent; font-size: 0.9rem; }
+  .feuille-couleurs a.actif { border-color: var(--creme); }
+  .feuille-couleurs i { width: 20px; height: 20px; border-radius: 50%; flex: none; box-shadow: 0 0 0 1px rgba(0,0,0,.15); }
+  .feuille-tris { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+  .feuille-tris a { padding: 0.5rem 0.95rem; border-radius: 999px; border: 1.5px solid var(--sable); font-size: 0.9rem; }
+  .feuille-tris a.actif { background: var(--creme); border-color: var(--creme); color: var(--fond); }
+  .feuille-pied { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 1.3rem; position: sticky; bottom: 0; }
+  .feuille-pied .bouton { flex: 1; }
+
+  .grille-boutique { gap: 1.6rem 0.8rem; }
+  .carte-modele .carte-titre { font-size: 0.92rem; }
+  .carte-modele .favori-carte { width: 34px; height: 34px; }
+}
+@keyframes feuille-monte { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
