@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { offreNoelActive } from "@/lib/site";
 import { usePathname } from "next/navigation";
@@ -76,6 +76,16 @@ export default function Entete({ categories = [] }) {
 
   // Ferme le menu quand on change de page ; bloque le défilement quand il est ouvert
   useEffect(() => setOuvert(false), [chemin]);
+  // Hauteur réelle de l'en-tête, pour que la photo d'accueil passe dessous (en-tête transparent)
+  const barre = useRef(null);
+  useEffect(() => {
+    const el = barre.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const maj = () => document.documentElement.style.setProperty("--hauteur-entete", `${el.offsetHeight}px`);
+    maj();
+    const ro = new ResizeObserver(maj); ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   useEffect(() => {
     document.body.style.overflow = ouvert ? "hidden" : "";
     const echap = (e) => e.key === "Escape" && setOuvert(false);
@@ -95,7 +105,7 @@ export default function Entete({ categories = [] }) {
       <div className="annonce" data-nosnippet="">{offreNoelActive()
         ? <><span className="annonce-longue">Un foulard offert pour 2 pièces achetées, jusqu&apos;au 31 décembre · Livraison 3,99 €</span><span className="annonce-courte">Foulard offert dès 2 pièces · Livraison 3,99 €</span></>
         : <><span className="annonce-longue">Cousu main à la commande · Livraison 3,99 € · Retour sous 14 jours</span><span className="annonce-courte">Cousu main · Livraison 3,99 €</span></>}</div>
-      <div role="banner" data-nosnippet="" className={`entete ${defile ? "defile" : ""}`}>
+      <div role="banner" data-nosnippet="" ref={barre} className={`entete ${defile ? "defile" : ""}`}>
         <Guirlande />
         <button className={`burger ${ouvert ? "ouvert" : ""}`} onClick={() => setOuvert(!ouvert)} aria-label={ouvert ? "Fermer le menu" : "Ouvrir le menu"} aria-expanded={ouvert}>
           <span /><span /><span />
