@@ -1881,3 +1881,7 @@ html, body { max-width: 100%; overflow-x: clip; }
 .panier-recap .panier-total { border-top-color: rgba(58, 45, 37, 0.2); }
 /* Total du panier en noir, bien lisible sur la carte crème */
 .panier-recap .panier-total, .panier-recap .panier-total span, .panier-recap .panier-total strong { color: #000 !important; opacity: 1 !important; }
+
+/* En-tête plus transparent : on devine la page derrière, floutée */
+.entete, .entete.defile { background: rgba(74, 70, 55, 0.58); backdrop-filter: blur(16px) saturate(1.3); -webkit-backdrop-filter: blur(16px) saturate(1.3); }
+.entete { border-bottom-color: rgba(246, 241, 233, 0.18); }
