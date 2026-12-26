@@ -165,6 +165,7 @@ export default function PanierClient({ produits, paiementEnLigne = false }) {
               </li>
             ))}
           </ul>
+          <div className="panier-recap">
           <div className="panier-sous-total">
             <span>Sous-total</span>
             <span>{prix(sousTotal)}</span>
@@ -178,6 +179,7 @@ export default function PanierClient({ produits, paiementEnLigne = false }) {
             <strong>{prix(total)}</strong>
           </div>
           <p className="panier-port">Livraison incluse dans le total</p>
+          </div>
 
           <button className="bouton bouton-plein panier-valider" onClick={valider}>Valider ma commande · {prix(total)}</button>
           <ul className="panier-rassurance">

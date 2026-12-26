@@ -1837,3 +1837,45 @@ html, body { max-width: 100%; overflow-x: clip; }
 /* Étiquette « Nouveau » sur la fiche produit : texte lisible (crème sur fond foncé, comme les cartes) */
 .fiche-texte .badge.badge-inline { background: rgba(246, 241, 233, 0.92); color: #3a3328; font-size: 0.66rem; letter-spacing: 0.14em; font-weight: 600; padding: 0.25rem 0.6rem; border-radius: 4px; }
 @media (min-width: 761px) { .entete .logo-marque { font-size: clamp(1.5rem, 2.3vw, 2.3rem); } }
+
+/* ============================================================
+   Le contraste « carte crème sur fond kaki » (comme le bloc Fait main / Matières / À la commande)
+   repris ailleurs : bandeau des valeurs, L'atelier, la lettre, la fiche produit, le panier
+   ============================================================ */
+.bandeau-valeurs, .histoire, .newsletter, .fiche-texte .accordeons, .panier-recap {
+  --gris: #5e4c40; --fond: #f4eee6; background: var(--doux); color: var(--encre);
+}
+.bandeau-valeurs span, .histoire :is(h2, p, .surtitre), .newsletter :is(h2, p), .fiche-texte .accordeons :is(summary, p, li, td, th, a), .panier-recap :is(span, strong, p) { color: inherit; }
+.bandeau-valeurs span::first-letter { color: #b08a3e; }
+
+/* Bandeau des valeurs : une bande crème au lieu de la bande sombre */
+.bandeau-valeurs { color: #3a2d25; }
+
+/* L'atelier (accueil) : photo et texte réunis dans une grande carte crème */
+.histoire { border-radius: 24px; padding: 2.4rem; max-width: 1240px; margin-left: auto; margin-right: auto; }
+.histoire .surtitre { color: #9a7a3a; }
+.histoire .bouton { border-color: var(--encre); color: var(--encre); }
+.histoire .bouton:hover { background: var(--encre); color: var(--creme, #f6f1e9); }
+
+/* La lettre de l'atelier : carte crème centrée */
+.newsletter { max-width: 1240px; margin-left: auto; margin-right: auto; border-radius: 24px; }
+.newsletter-form input { background: #fff; border-color: rgba(58, 45, 37, 0.25); color: var(--encre); }
+.newsletter-form .bouton { background: var(--encre); color: var(--creme, #f6f1e9); border-color: var(--encre); }
+.newsletter-form .bouton:hover { background: #2a201a; border-color: #2a201a; }
+
+/* Fiche produit : description, matière, guide des tailles dans une carte crème */
+.fiche-texte .accordeons { border-radius: 18px; padding: 0.4rem 1.3rem; }
+.fiche-texte .accordeons details { border-color: rgba(58, 45, 37, 0.15) !important; }
+.fiche-texte .accordeons details:last-child { border-bottom: none !important; }
+
+/* Panier : le récapitulatif dans une carte crème */
+.panier-recap { border-radius: 18px; padding: 1.1rem 1.3rem 0.9rem; margin-top: 1rem; }
+.panier-recap .panier-port { color: #5e4c40; }
+
+@media (max-width: 760px) {
+  .histoire { margin-left: 1.2rem; margin-right: 1.2rem; padding: 1.2rem 1.2rem 1.6rem; }
+  .histoire img { border-radius: 14px; }
+  .newsletter { margin-left: 1.2rem; margin-right: 1.2rem; padding: 2.4rem 1.3rem; }
+}
+.panier-recap .panier-total, .panier-recap .panier-total :is(span, strong), .panier-recap .panier-sous-total span { color: var(--encre) !important; }
+.panier-recap .panier-total { border-top-color: rgba(58, 45, 37, 0.2); }
