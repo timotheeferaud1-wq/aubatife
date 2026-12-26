@@ -82,7 +82,10 @@ export default async function FicheProduit({ params }) {
       </nav>
 
       <div className="fiche entree">
-        <Galerie images={p.images} nom={p.nomComplet} />
+        <div className="fiche-photos">
+          <Galerie images={p.images} nom={p.nomComplet} />
+          <div className="fiche-favori-photo"><BoutonFavori slug={p.slug} nom={p.nomComplet} /></div>
+        </div>
 
         <div className="fiche-texte">
           {p.nouveau && <span className="badge badge-inline">Nouveau</span>}
@@ -103,7 +106,8 @@ export default async function FicheProduit({ params }) {
           )}
 
           <AjoutPanier slug={p.slug} nom={p.nomComplet} tailles={p.tailles} stock={p.stock} surCommande={p.surCommande} prix={p.prix}
-            favori={<BoutonFavori slug={p.slug} nom={p.nomComplet} />} />
+            favori={<BoutonFavori slug={p.slug} nom={p.nomComplet} />}
+            variantes={variantes.map((v) => ({ slug: v.slug, label: v.couleurLabel, hex: v.couleurHex }))} />
           <div className="fiche-favori-texte"><BoutonFavori slug={p.slug} nom={p.nomComplet} avecTexte /></div>
           <p className="note fiche-rassurance">Livraison 3,99 € · Retour ou échange sous 14 jours (voir les <Link href="/cgv" className="lien-souligne">conditions</Link>)</p>
 

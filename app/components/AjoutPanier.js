@@ -28,7 +28,7 @@ function Chevron({ sens = "droite" }) {
   );
 }
 
-export default function AjoutPanier({ slug, nom, tailles, stock = {}, surCommande = true, prix, favori }) {
+export default function AjoutPanier({ slug, nom, tailles, stock = {}, surCommande = true, prix, favori, variantes = [] }) {
   const unique = tailles.length === 1;
   const surMesurePossible = !unique;
   const [taille, setTaille] = useState(unique && dispo(stock, surCommande, tailles[0]).ok ? tailles[0] : null);
@@ -42,6 +42,8 @@ export default function AjoutPanier({ slug, nom, tailles, stock = {}, surCommand
   const [monte, setMonte] = useState(false);
   const [compte, setCompte] = useState(null);
   const [connexion, setConnexion] = useState(false);
+  const [voletCouleur, setVoletCouleur] = useState(false);
+  const courante = variantes.find((v) => v.slug === slug);
   const declencheur = useRef(null);
   const volet = useRef(null);
 
@@ -111,7 +113,7 @@ export default function AjoutPanier({ slug, nom, tailles, stock = {}, surCommand
   const texteChoix = estSurMesure ? `Sur mesure · ${m.hauteur} cm` : taille ? `${taille}${hauteur(taille) ? ` · ${hauteur(taille)}` : ""}` : "Sélectionner une taille";
   const libelleBouton = estSurMesure
     ? (etat === "envoye" ? "Demande envoyée ✓" : etat === "envoi" ? "Envoi…" : "Envoyer ma demande")
-    : etat === "ajoute" ? "Ajouté ✓" : <>Ajouter au panier{taille && prix ? <span className="ligne-achat-prix"> · {formatPrix(prix)}</span> : null}</>;
+    : etat === "ajoute" ? "Ajouté ✓" : <>Ajouter au panier{prix ? <span className="ligne-achat-prix"> · {formatPrix(prix)}</span> : null}</>;
 
   const err = (k) => essai && !valides[k];
   const fenetre = ouvert && monte && createPortal(
@@ -197,6 +199,28 @@ export default function AjoutPanier({ slug, nom, tailles, stock = {}, surCommand
     document.body
   );
 
+  const fenetreCouleur = voletCouleur && monte && createPortal(
+    <div className="volet-voile" onClick={(e) => e.target === e.currentTarget && setVoletCouleur(false)}>
+      <div className="volet" role="dialog" aria-modal="true" aria-label="Choisis ta couleur">
+        <span className="volet-poignee" aria-hidden="true" />
+        <div className="volet-tete">
+          <h2>Choisis ta couleur</h2>
+          <button type="button" className="volet-icone" onClick={() => setVoletCouleur(false)} aria-label="Fermer">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
+        </div>
+        <div className="volet-couleurs">
+          {variantes.map((v) => (
+            <Link key={v.slug} href={`/boutique/${v.slug}`} replace scroll={false} className={v.slug === slug ? "actif" : ""} onClick={() => setVoletCouleur(false)}>
+              <i style={{ background: v.hex }} />{v.label}
+            </Link>
+          ))}
+        </div>
+      </div>
+    </div>,
+    document.body
+  );
+
   return (
     <div className="ajout-panier">
       {!unique && (
@@ -230,6 +254,18 @@ export default function AjoutPanier({ slug, nom, tailles, stock = {}, surCommand
         <p className="message-etat">Épuisé pour le moment. <Link href="/contact" className="lien-souligne">Me prévenir</Link></p>
       ) : (
         <div className="ligne-achat">
+          <div className="ligne-achat-choix">
+            {!unique && (
+              <button type="button" className={`choix-mobile ${taille ? "rempli" : ""} ${etat === "choisir" ? "erreur" : ""}`} onClick={() => ouvrir()} aria-haspopup="dialog">
+                <span>{taille ? (estSurMesure ? "Sur mesure" : taille) : "Taille"}</span><Chevron />
+              </button>
+            )}
+            {variantes.length > 1 && (
+              <button type="button" className="choix-mobile rempli" onClick={() => setVoletCouleur(true)} aria-haspopup="dialog">
+                <i style={{ background: courante?.hex }} /><span>{courante?.label || "Couleur"}</span><Chevron />
+              </button>
+            )}
+          </div>
           <div className="quantite">
             <button type="button" onClick={() => setQuantite(Math.max(1, quantite - 1))} aria-label="Moins">−</button>
             <span>{quantite}</span>
@@ -247,6 +283,7 @@ export default function AjoutPanier({ slug, nom, tailles, stock = {}, surCommand
         <p className="message-etat">Ajouté au panier. <Link href="/panier" className="lien-souligne">Voir le panier</Link></p>
       )}
       {fenetre}
+      {fenetreCouleur}
     </div>
   );
 }

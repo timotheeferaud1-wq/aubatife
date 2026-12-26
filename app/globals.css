@@ -1677,3 +1677,51 @@ html, body { max-width: 100%; overflow-x: clip; }
   .pastilles-choix button { width: 12px; height: 12px; box-shadow: 0 0 0 1px rgba(0,0,0,.18); }
   .pastilles-choix button.actif { box-shadow: 0 0 0 1.5px var(--fond), 0 0 0 2.5px var(--creme); }
 }
+
+/* ============================================================
+   En-tête : le sceau ABTF à la place du nom écrit en entier
+   ============================================================ */
+.entete .logo { display: inline-flex; align-items: center; }
+.entete .logo .logo-sceau { width: 58px; height: 58px; display: block; transition: transform .4s; }
+.entete .logo:hover .logo-sceau { transform: rotate(-8deg); }
+.entete .logo .logo-marque { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-width: 760px) { .entete .logo .logo-sceau { width: 46px; height: 46px; } }
+
+/* ============================================================
+   Fiche produit sur téléphone, façon Petit Bateau :
+   photo de bord à bord, cœur sur la photo, barre du bas « Taille · Couleur · Ajouter »
+   ============================================================ */
+.fiche-photos { position: relative; min-width: 0; }
+.fiche-favori-photo, .ligne-achat-choix { display: none; }
+.volet-couleurs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.45rem; padding-bottom: 0.4rem; }
+.volet-couleurs a { display: flex; align-items: center; gap: 0.6rem; padding: 0.75rem 0.85rem; border-radius: 12px; border: 1.5px solid rgba(168, 152, 137, 0.35); font-size: 0.95rem; }
+.volet-couleurs a.actif { border-color: currentColor; font-weight: 600; }
+.volet-couleurs i { width: 22px; height: 22px; border-radius: 50%; flex: none; box-shadow: 0 0 0 1px rgba(0,0,0,.15); }
+
+@media (max-width: 900px) {
+  .page:has(.fiche) { padding-top: 0; }
+  .page:has(.fiche) > .fil { display: none; }
+  .fiche-photos { margin: 0 -1.2rem; }
+  .galerie-mobile { margin: 0; position: relative; }
+  .galerie-defile { gap: 0; padding: 0; scroll-padding: 0; }
+  .galerie-defile img { flex: 0 0 100%; aspect-ratio: 4 / 5; border-radius: 0; }
+  .galerie-points { position: absolute; left: 0; right: 0; bottom: 0.9rem; margin: 0; }
+  .galerie-points button { background: rgba(255,255,255,.7); opacity: 1; box-shadow: 0 0 3px rgba(0,0,0,.25); }
+  .galerie-points button.actif { background: #fff; }
+  .fiche-favori-photo { display: block; position: absolute; top: 0.8rem; right: 0.8rem; z-index: 3; }
+  .fiche-favori-photo .favori-carte { position: static; width: 42px; height: 42px; border-radius: 12px; background: rgba(255,255,255,.92); }
+
+  /* On choisit taille et couleur depuis la barre du bas */
+  .ajout-panier > .fiche-bloc, .fiche-texte > .fiche-bloc:has(.pastilles-grandes) { display: none; }
+  .ligne-achat { flex-wrap: wrap; row-gap: 0.55rem; padding-top: 0.75rem; background: var(--fond); box-shadow: 0 -10px 30px -18px rgba(0,0,0,.5); }
+  .ligne-achat .bouton.grise, .ligne-achat .bouton.grise:hover { opacity: 1; background: #cfc8bb; border-color: #cfc8bb; color: #5d574b; }
+  .ligne-achat .ligne-achat-favori, .ligne-achat .quantite { display: none; }
+  .ligne-achat-choix { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0.55rem; width: 100%; }
+  .choix-mobile { display: flex; align-items: center; gap: 0.5rem; min-height: 46px; padding: 0 0.9rem; border-radius: 10px; border: 1.5px solid rgba(168, 152, 137, 0.6);
+    background: transparent; color: inherit; font: inherit; font-size: 0.92rem; cursor: pointer; text-align: left; }
+  .choix-mobile span { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .choix-mobile i { width: 18px; height: 18px; border-radius: 5px; flex: none; box-shadow: 0 0 0 1px rgba(0,0,0,.15); }
+  .choix-mobile.erreur { border-color: #e7a19a; }
+  .ligne-achat .bouton { width: 100%; flex: 1 1 100%; }
+  .page:has(.ligne-achat) { padding-bottom: 10rem; }
+}
