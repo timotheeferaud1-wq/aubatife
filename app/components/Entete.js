@@ -108,7 +108,6 @@ export default function Entete({ categories = [] }) {
         </nav>
 
         <Link href="/" className="logo" aria-label="Aubatifé, accueil">
-          <img className="logo-sceau" src="/logo-sceau.png" alt="" width="240" height="240" />
           <Logo />
         </Link>
 

@@ -1684,7 +1684,6 @@ html, body { max-width: 100%; overflow-x: clip; }
 .entete .logo { display: inline-flex; align-items: center; }
 .entete .logo .logo-sceau { width: 58px; height: 58px; display: block; transition: transform .4s; }
 .entete .logo:hover .logo-sceau { transform: rotate(-8deg); }
-.entete .logo .logo-marque { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 @media (max-width: 760px) { .entete .logo .logo-sceau { width: 46px; height: 46px; } }
 
 /* ============================================================
@@ -1802,7 +1801,7 @@ html, body { max-width: 100%; overflow-x: clip; }
 /* Écrans moyens (1000 à 1250 px) : menu sur une ligne, bouton d'achat sans retour à la ligne */
 .entete .lien-nav { white-space: nowrap; }
 .ligne-achat .bouton { white-space: nowrap; }
-@media (min-width: 761px) and (max-width: 1250px) {
+@media (min-width: 761px) and (max-width: 1560px) {
   .entete { padding-left: 1.6rem; padding-right: 1.6rem; }
   .entete nav { gap: 1.1rem; font-size: 0.86rem; }
   .entete .lien-nav[href="/"] { display: none; } /* le sceau ramène déjà à l'accueil */
@@ -1830,3 +1829,11 @@ html, body { max-width: 100%; overflow-x: clip; }
     text-shadow: 0 1px 12px rgba(0,0,0,.45); transition: letter-spacing .4s; }
   .hero-lien-photo:hover { letter-spacing: 0.38em; }
 }
+
+/* En-tête : le nom AUBATIFÉ en toutes lettres (le sceau reste l'icône du site) */
+.entete .logo .logo-sceau { display: none; }
+@media (max-width: 760px) { .entete .logo-marque { font-size: 1.55rem; } }
+
+/* Étiquette « Nouveau » sur la fiche produit : texte lisible (crème sur fond foncé, comme les cartes) */
+.fiche-texte .badge.badge-inline { background: rgba(246, 241, 233, 0.92); color: #3a3328; font-size: 0.66rem; letter-spacing: 0.14em; font-weight: 600; padding: 0.25rem 0.6rem; border-radius: 4px; }
+@media (min-width: 761px) { .entete .logo-marque { font-size: clamp(1.5rem, 2.3vw, 2.3rem); } }
