@@ -1798,3 +1798,13 @@ html, body { max-width: 100%; overflow-x: clip; }
 /* Images optimisées : la hauteur suit la largeur (sinon la photo de la fiche est zoomée) */
 .galerie-defile img, .galerie-vignettes img { height: auto; }
 .carte-couleur-ligne { display: block; margin-top: 0.05rem; text-transform: capitalize; }
+
+/* Écrans moyens (1000 à 1250 px) : menu sur une ligne, bouton d'achat sans retour à la ligne */
+.entete .lien-nav { white-space: nowrap; }
+.ligne-achat .bouton { white-space: nowrap; }
+@media (min-width: 761px) and (max-width: 1250px) {
+  .entete { padding-left: 1.6rem; padding-right: 1.6rem; }
+  .entete nav { gap: 1.1rem; font-size: 0.86rem; }
+  .entete .lien-nav[href="/"] { display: none; } /* le sceau ramène déjà à l'accueil */
+  .ligne-achat .bouton { font-size: 0.88rem; padding-left: 0.9rem; padding-right: 0.9rem; }
+}
