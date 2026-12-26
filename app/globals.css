@@ -1634,3 +1634,8 @@ html, body { max-width: 100%; overflow-x: clip; }
   .bandeau-valeurs-ligne { animation: none; }
 }
 @keyframes valeurs-defile { to { transform: translateX(-100%); } }
+
+/* Téléphone : barre du haut nette, sans guirlande (la photo d'accueil a déjà la sienne) */
+@media (max-width: 760px) {
+  .entete .guirlande { display: none; }
+}
