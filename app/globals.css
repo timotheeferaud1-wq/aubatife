@@ -1879,3 +1879,5 @@ html, body { max-width: 100%; overflow-x: clip; }
 }
 .panier-recap .panier-total, .panier-recap .panier-total :is(span, strong), .panier-recap .panier-sous-total span { color: var(--encre) !important; }
 .panier-recap .panier-total { border-top-color: rgba(58, 45, 37, 0.2); }
+/* Total du panier en noir, bien lisible sur la carte crème */
+.panier-recap .panier-total, .panier-recap .panier-total span, .panier-recap .panier-total strong { color: #000 !important; opacity: 1 !important; }

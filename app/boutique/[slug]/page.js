@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { prix, memeModele, pourCompleter, GUIDE_TAILLES, categorie } from "@/lib/produits";
+import { prix, memeModele, pourCompleter, categorie } from "@/lib/produits";
 import { chargerCatalogue, chargerLooks } from "@/lib/catalogue";
 import PhotoLook from "../../components/PhotoLook";
 
@@ -121,20 +121,6 @@ export default async function FicheProduit({ params }) {
               <p>{p.matiere}</p>
               <p>Lavage en machine à 30 °C, à l&apos;envers. Pas de sèche-linge, séchage à plat.</p>
             </details>
-            {p.tailles.length > 1 && (
-              <details id="guide-tailles">
-                <summary>Guide des tailles</summary>
-                <table className="guide">
-                  <thead><tr><th>Taille</th><th>Hauteur de l&apos;enfant</th></tr></thead>
-                  <tbody>
-                    {GUIDE_TAILLES.filter(([t]) => p.tailles.includes(t)).map(([t, h]) => (
-                      <tr key={t}><td>{t}</td><td>{h}</td></tr>
-                    ))}
-                  </tbody>
-                </table>
-                <p className="note">Entre deux tailles ? Prends la plus grande, les revers et élastiques font le reste.</p>
-              </details>
-            )}
             <details>
               <summary>Fabrication et livraison</summary>
               <p>Chaque pièce est coupée et cousue à la main une fois ta commande passée. Compte 1 à 2 semaines de fabrication, puis 2 à 4 jours de livraison en France. La livraison coûte 3,99 € par commande, quel que soit le nombre de pièces.</p>

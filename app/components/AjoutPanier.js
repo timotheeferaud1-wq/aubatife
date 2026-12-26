@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { ajouterAuPanier } from "@/lib/panier";
-import { prix as formatPrix, GUIDE_TAILLES } from "@/lib/produits";
+import { prix as formatPrix } from "@/lib/produits";
 import FenetreConnexion from "./FenetreConnexion";
 
 // Stock par taille : absent = non suivi (cousu à la commande), 0 = épuisé sauf si la pièce est cousue à la commande.
@@ -15,7 +15,7 @@ export const dispo = (stock, surCommande, taille) => {
   return { ok: !!surCommande, enStock: false };
 };
 
-const hauteur = (t) => GUIDE_TAILLES.find(([x]) => x === t)?.[1];
+const hauteur = () => null; // pas de guide des tailles pour l'instant : on n'affiche pas de hauteur en cm
 const SUR_MESURE = "sur-mesure";
 const MESURES_VIDES = { hauteur: "", poitrine: "", longueur: "", precision: "", prenom: "", nom: "", email: "" };
 const nombreOk = (v, min, max) => { const n = Number(String(v).replace(",", ".")); return Number.isFinite(n) && n >= min && n <= max; };
@@ -150,8 +150,6 @@ export default function AjoutPanier({ slug, nom, tailles, stock = {}, surCommand
                 <Chevron />
               </button>
             )}
-            <a href="#guide-tailles" className="lien-souligne volet-guide"
-              onClick={() => { fermer(); const d = document.getElementById("guide-tailles"); if (d) d.open = true; }}>Pas sûr·e ? Voir le guide des tailles</a>
           </>
         ) : (
           <form className="volet-formulaire" noValidate onSubmit={(e) => { e.preventDefault(); utiliserMesures(); }}>
@@ -227,8 +225,6 @@ export default function AjoutPanier({ slug, nom, tailles, stock = {}, surCommand
         <div className={`fiche-bloc ${etat === "choisir" ? "a-choisir" : ""}`}>
           <div className="tailles-tete">
             <p className="libelle">Taille <span className="obligatoire" aria-hidden="true">*</span></p>
-            <a href="#guide-tailles" className="lien-souligne tailles-guide"
-              onClick={() => { const d = document.getElementById("guide-tailles"); if (d) d.open = true; }}>Guide des tailles</a>
           </div>
           <button type="button" ref={declencheur} className={`choix-taille ${taille ? "rempli" : ""} ${etat === "choisir" ? "erreur" : ""}`}
             aria-haspopup="dialog" aria-label={`Taille : ${texteChoix}`} onClick={() => ouvrir()}>
