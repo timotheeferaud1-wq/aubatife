@@ -10,7 +10,8 @@ const euros = (n) => Number(n).toLocaleString("fr-FR", { style: "currency", curr
 export default function CarteModele({ variantes, depart = 0, prioritaire = false }) {
   const [i, setI] = useState(depart);
   const p = variantes[i];
-  const nomModele = p.nomComplet.replace(new RegExp(`\\s*${p.couleurLabel}$`, "i"), "");
+  // Nom court sur la carte : la matière est déjà dans la fiche (« Le Pantalon baggy », « Le Bloomer »)
+  const nomModele = p.nomComplet.replace(new RegExp(`\\s*${p.couleurLabel}$`, "i"), "").replace(/\s+(en\s+)?velours côtelé/i, "");
   return (
     <article className="carte carte-modele">
       <Link href={`/boutique/${p.slug}`} className="carte-image" style={{ background: p.couleurHex ? `${p.couleurHex}33` : undefined }}>
