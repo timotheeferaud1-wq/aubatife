@@ -9,13 +9,14 @@ const euros = (n) => Number(n).toLocaleString("fr-FR", { style: "currency", curr
 // Une carte par modèle : les pastilles changent la photo et le lien, sans quitter la liste.
 export default function CarteModele({ variantes, depart = 0, prioritaire = false }) {
   const [i, setI] = useState(depart);
+  const [vues, setVues] = useState(() => new Set([depart])); // photos déjà demandées : les autres couleurs ne se chargent qu'au toucher
   const p = variantes[i];
   // Nom court sur la carte : la matière est déjà dans la fiche (« Le Pantalon baggy », « Le Bloomer »)
   const nomModele = p.nomComplet.replace(new RegExp(`\\s*${p.couleurLabel}$`, "i"), "").replace(/\s+(en\s+)?velours côtelé/i, "");
   return (
     <article className="carte carte-modele">
       <Link href={`/boutique/${p.slug}`} className="carte-image" style={{ background: p.couleurHex ? `${p.couleurHex}33` : undefined }}>
-        {variantes.map((v, k) => (
+        {variantes.map((v, k) => vues.has(k) && (
           <img key={v.slug} src={v.images[0]} alt={v.nomComplet} className={k === i ? "" : "cachee"}
             loading={prioritaire && k === depart ? "eager" : "lazy"} fetchPriority={prioritaire && k === depart ? "high" : undefined} />
         ))}
@@ -31,7 +32,7 @@ export default function CarteModele({ variantes, depart = 0, prioritaire = false
         <span className="pastilles pastilles-choix" role="radiogroup" aria-label={`${variantes.length} couleurs`}>
           {variantes.map((v, k) => (
             <button key={v.slug} type="button" role="radio" aria-checked={k === i} aria-label={v.couleurLabel} title={v.couleurLabel}
-              className={k === i ? "actif" : ""} style={{ background: v.couleurHex }} onClick={() => setI(k)} />
+              className={k === i ? "actif" : ""} style={{ background: v.couleurHex }} onClick={() => { setVues((x) => new Set(x).add(k)); setI(k); }} />
           ))}
         </span>
       )}
