@@ -51,7 +51,7 @@ export default async function Home() {
         <div className="accueil-hero-images">
           <picture>
             <source media="(max-width: 760px)" srcSet="/ambiance/accueil-tenues-tel.jpg" />
-            <img className="hero-img-unique" src="/ambiance/accueil-tenues.jpg" alt="Trois tenues Aubatifé accrochées au mur, avec une guirlande lumineuse" fetchPriority="high" />
+            <img className="hero-img-unique" src="/ambiance/accueil-tenues-chaud.jpg" alt="Trois tenues Aubatifé accrochées au mur, avec une guirlande lumineuse" fetchPriority="high" />
           </picture>
           <Link href="/boutique" className="hero-lien-photo">Découvrir la collection</Link>
         </div>
