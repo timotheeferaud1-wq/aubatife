@@ -83,7 +83,7 @@ export default function Entete({ categories = [] }) {
     if (!el || typeof ResizeObserver === "undefined") return;
     const maj = () => document.documentElement.style.setProperty("--hauteur-entete", `${el.offsetHeight}px`);
     maj();
-    const ro = new ResizeObserver(maj); ro.observe(el);
+    const ro = new ResizeObserver(maj); ro.observe(el, { box: "border-box" });
     return () => ro.disconnect();
   }, []);
   useEffect(() => {

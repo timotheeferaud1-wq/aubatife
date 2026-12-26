@@ -1901,3 +1901,6 @@ body:has(.accueil-hero) .entete:not(.defile) { background: linear-gradient(to bo
   .accueil-hero-images { max-width: 1600px; margin: 0 auto; }
   .accueil-hero-images img.hero-img-unique { border-radius: 0 0 24px 24px; }
 }
+/* L'en-tête garde la même hauteur en défilant (sinon un trou apparaît au-dessus de la photo d'accueil) */
+.entete.defile { padding-top: 1.1rem; padding-bottom: 1.1rem; }
+@media (max-width: 760px) { .entete.defile { padding-top: 0.6rem; padding-bottom: 0.6rem; } }
