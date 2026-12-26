@@ -44,7 +44,6 @@ export default async function Home() {
         <div className="accueil-hero-texte">
           <p className="surtitre">Collection hiver · velours côtelé</p>
           <h1>Des petits habits tout doux, cousus main.</h1>
-          <p>Bloomers et pantalons baggy en velours côtelé, blouses à collerette, du 3 mois au 6 ans. Dès 33 €, livraison 3,99 €.</p>
           <div className="actions">
             <Link href="/boutique" className="bouton bouton-plein">Découvrir la collection</Link>
           </div>
