@@ -154,12 +154,12 @@ function Graphique({ serie, semaine }) {
                 <strong>{x.visiteurs} visiteur{x.visiteurs > 1 ? "s" : ""}</strong>
                 <span>{x.pages_vues} pages vues · {x.vues_produits} fiches produits</span>
                 {(x.ajouts > 0 || x.demandes > 0 || x.abonnes > 0 || x.favoris > 0) && (
-                  <span>{[x.favoris && `${x.favoris} favori${x.favoris > 1 ? "s" : ""}`, x.ajouts && `${x.ajouts} ajout${x.ajouts > 1 ? "s" : ""} au panier`, x.demandes && `✶ ${x.demandes} demande${x.demandes > 1 ? "s" : ""}`, x.abonnes && `${x.abonnes} abonné·e${x.abonnes > 1 ? "s" : ""}`].filter(Boolean).join(" · ")}</span>
+                  <span>{[x.favoris && `${x.favoris} favori${x.favoris > 1 ? "s" : ""}`, x.ajouts && `${x.ajouts} ajout${x.ajouts > 1 ? "s" : ""} au panier`, x.demandes && `✶ ${x.demandes} commande${x.demandes > 1 ? "s" : ""}`, x.abonnes && `${x.abonnes} abonné·e${x.abonnes > 1 ? "s" : ""}`].filter(Boolean).join(" · ")}</span>
                 )}
               </div>
             );
           })()}
-          <p className="tb-legende"><span className="tb-cle" /> Visiteurs <span className="tb-etoile-demande">✶</span> jour avec une demande de commande</p>
+          <p className="tb-legende"><span className="tb-cle" /> Visiteurs <span className="tb-etoile-demande">✶</span> jour avec une commande</p>
         </div>
       )}
     </section>
@@ -253,7 +253,7 @@ export default function TableauDeBord({ api, produits, vignette, aller, commande
     const avant = reelles.filter((c) => dans(c, depuis(2 * jours), depuis(jours)));
     const somme = (xs) => xs.reduce((t, c) => t + Number(c.total || 0), 0);
     return {
-      n: maintenant.length, nAvant: avant.length, ca: somme(maintenant), caAvant: somme(avant),
+      total: reelles.length, n: maintenant.length, nAvant: avant.length, ca: somme(maintenant), caAvant: somme(avant),
       aLancer: reelles.filter((c) => ["nouvelle", "payee"].includes(c.statut)).length,
       dernieres: reelles.slice(0, 5),
     };
@@ -285,7 +285,7 @@ export default function TableauDeBord({ api, produits, vignette, aller, commande
       <MotDeLAtelier api={api} granularite={granularite} />
 
       <div className="tb-tuiles tb-tuiles-4">
-        <Tuile libelle="Commandes" valeur={nombre(ventes.n)} sous={ventes.aLancer ? `dont ${ventes.aLancer} à lancer` : null} maintenant={ventes.n} avant={ventes.nAvant} periode={periode} />
+        <Tuile libelle="Commandes" valeur={nombre(ventes.total)} sous={`dont ${ventes.n} ces ${periode}`} maintenant={ventes.n} avant={ventes.nAvant} periode={periode} />
         <Tuile libelle="Chiffre d'affaires" valeur={euros(ventes.ca)} maintenant={ventes.ca} avant={ventes.caAvant} periode={periode} />
         <Tuile libelle="Ajouts au panier" valeur={nombre(p.ajouts)} sous={p.paniers ? `${p.paniers} panier${p.paniers > 1 ? "s" : ""}` : null} maintenant={p.ajouts} avant={a.ajouts} periode={periode} />
         <Tuile libelle="Favoris" valeur={nombre(p.favoris)} sous={d.pieces[0] && produit[d.pieces[0].slug] ? `${produit[d.pieces[0].slug].nom} en tête` : null} maintenant={p.favoris} avant={a.favoris} periode={periode} />
@@ -345,7 +345,7 @@ export default function TableauDeBord({ api, produits, vignette, aller, commande
           <h2>Depuis l&apos;ouverture</h2>
           <p className="tb-gris tb-sous">Le {dateCourte(r.ouverture)}</p>
           <ul>
-            <li><span>Commandes et demandes</span><strong>{r.demandes_total ? `${r.demandes_total} · ${euros(r.montant_demandes_total)}` : "la première arrive"}</strong></li>
+            <li><span>Commandes</span><strong>{r.demandes_total ? `${r.demandes_total} · ${euros(r.montant_demandes_total)}` : "la première arrive"}</strong></li>
             {r.pieces_demandees > 0 && <li><span>Pièces commandées</span><strong>{r.pieces_demandees}</strong></li>}
             <li><span>Favoris</span><strong>{r.favoris_total || "—"}</strong></li>
             <li><span>Ajouts au panier</span><strong>{r.ajouts_total || "—"}</strong></li>
