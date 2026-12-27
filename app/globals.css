@@ -1904,3 +1904,14 @@ body:has(.accueil-hero) .entete:not(.defile) { background: linear-gradient(to bo
 /* L'en-tête garde la même hauteur en défilant (sinon un trou apparaît au-dessus de la photo d'accueil) */
 .entete.defile { padding-top: 1.1rem; padding-bottom: 1.1rem; }
 @media (max-width: 760px) { .entete.defile { padding-top: 0.6rem; padding-bottom: 0.6rem; } }
+
+/* ---------- Motion d'accueil : la photo recule doucement, puis le lien apparaît ---------- */
+@keyframes hero-recul { from { transform: scale(1.09); } to { transform: scale(1); } }
+@keyframes hero-lien-entree { from { opacity: 0; transform: translate(-50%, 12px); } to { opacity: 1; transform: translate(-50%, 0); } }
+.accueil-hero-images:has(.hero-img-unique) { overflow: hidden; }
+.accueil-hero-images img.hero-img-unique { transform-origin: 50% 40%; animation: hero-recul 7s cubic-bezier(.25,.6,.3,1) both !important; }
+.hero-lien-photo { animation: hero-lien-entree 1.1s cubic-bezier(.2,.7,.2,1) 1.4s both; }
+@media (min-width: 1601px) { .accueil-hero-images:has(.hero-img-unique) { border-radius: 0 0 24px 24px; } }
+@media (prefers-reduced-motion: reduce) {
+  .accueil-hero-images img.hero-img-unique, .hero-lien-photo { animation: none !important; }
+}
