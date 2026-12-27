@@ -1569,10 +1569,12 @@ function Back({ api, deconnecter }) {
   const ouvrirCommande = (id) => { setClientOuvert(null); setSection("commandes"); setCommandeOuverte(id); };
 
   const p = donnees?.produits.find((x) => x.slug === produitOuvert);
+  // Une commande non payée n'en est pas une : seules les commandes payées sont comptées hors « Sur mesure »
+  const payees = donnees ? donnees.commandes.filter(estValidee) : [];
   const badges = donnees ? {
-    commandes: donnees.commandes.filter((c) => ["nouvelle", "payee"].includes(c.statut)).length,
+    commandes: payees.filter((c) => c.statut !== "livree").length,
     messages: donnees.messages.filter((m) => !m.traite).length,
-    "sur-mesure": donnees.commandes.filter((c) => c.statut === "sur_mesure_a_valider").length,
+    "sur-mesure": donnees.commandes.filter((c) => c.sur_mesure && ["sur_mesure_a_valider", "sur_mesure_precision", "attente_paiement"].includes(c.statut)).length,
   } : {};
 
   return (
@@ -1606,17 +1608,17 @@ function Back({ api, deconnecter }) {
       <main className="bo-contenu">
         {erreur ? <p className="ess-erreur">{erreur}</p> : !donnees ? <p className="bo-gris">Chargement…</p> : (
           <>
-            {section === "tableau" && <TableauDeBord api={api} produits={donnees.produits} commandes={donnees.commandes} ouvrirCommande={ouvrirCommande} aller={aller} vignette={(pr) => <Vignette p={pr} />} />}
-            {section === "accueil" && <VueEnsemble {...donnees} aller={aller} ouvrirProduit={ouvrirProduit} ouvrirCommande={ouvrirCommande} />}
+            {section === "tableau" && <TableauDeBord api={api} produits={donnees.produits} commandes={payees} ouvrirCommande={ouvrirCommande} aller={aller} vignette={(pr) => <Vignette p={pr} />} />}
+            {section === "accueil" && <VueEnsemble {...donnees} commandes={payees} aller={aller} ouvrirProduit={ouvrirProduit} ouvrirCommande={ouvrirCommande} />}
             {section === "produits" && <TableProduits {...donnees} api={api} majProduit={majProduit} ouvrir={setProduitOuvert} />}
-            {section === "commandes" && <Commandes commandes={donnees.commandes} api={api} majCommande={(id, v) => majListe("commandes", id, "id")(v)}
+            {section === "commandes" && <Commandes commandes={payees} api={api} majCommande={(id, v) => majListe("commandes", id, "id")(v)}
               retirerCommande={(id) => setDonnees((d) => ({ ...d, commandes: d.commandes.filter((x) => x.id !== id) }))}
               ouverte={commandeOuverte} setOuverte={setCommandeOuverte} ouvrirClient={ouvrirClient} />}
             {section === "sur-mesure" && <SurMesure commandes={donnees.commandes} api={api} majCommande={(id, v) => majListe("commandes", id, "id")(v)} ouvrirCommande={ouvrirCommande} />}
-            {section === "clients" && <Clients clients={donnees.clients} commandes={donnees.commandes} messages={donnees.messages} api={api}
+            {section === "clients" && <Clients clients={donnees.clients} commandes={payees} messages={donnees.messages} api={api}
               majClient={(id, v) => majListe("clients", id, "id")(v)} ouvert={clientOuvert} setOuvert={setClientOuvert} ouvrirCommande={ouvrirCommande} />}
             {section === "messages" && <Messages messages={donnees.messages} api={api} majMessage={(id, v) => majListe("messages", id, "id")(v)} />}
-            {section === "statistiques" && <Statistiques api={api} produits={donnees.produits} commandes={donnees.commandes} />}
+            {section === "statistiques" && <Statistiques api={api} produits={donnees.produits} commandes={payees} />}
             {section === "looks" && <><div className="bo-titre"><h1>Looks</h1></div><Looks api={api} /></>}
           </>
         )}
