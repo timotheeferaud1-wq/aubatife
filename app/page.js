@@ -35,7 +35,9 @@ const UNIVERS = [
 
 export default async function Home() {
   const [produits, looks] = await Promise.all([chargerProduits(), chargerLooks()]);
-  const nouveautes = produits.filter((p) => p.nouveau).slice(0, 4);
+  // Vitrine : seulement les pièces qui ont leur propre photo produit (pas une simple photo de groupe)
+  const aSaPhoto = (p) => !p.photos || p.photos.some((x) => x.role === "packshot");
+  const nouveautes = produits.filter((p) => p.nouveau && aSaPhoto(p)).slice(0, 4);
 
   return (
     <>

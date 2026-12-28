@@ -8,7 +8,12 @@ const TAILLES_IMG = "(max-width: 760px) 50vw, (max-width: 1200px) 33vw, 25vw";
 // Nom court sur la carte : sans la couleur ni « velours côtelé » (déjà dans la fiche)
 export const nomCourt = (p) => p.nomComplet.replace(new RegExp(`\\s*${p.couleurLabel}$`, "i"), "").replace(/\s+(en\s+)?velours côtelé/i, "");
 
+// Au-delà de 7 couleurs, on en montre 5 puis « +11 » : le prix garde sa place sur une ligne
+const MAX_PASTILLES = 7;
+
 export default function CarteProduit({ p, couleurs = [] }) {
+  const visibles = couleurs.length > MAX_PASTILLES ? couleurs.slice(0, 5) : couleurs;
+  const reste = couleurs.length - visibles.length;
   return (
     <Link href={`/boutique/${p.slug}`} className="carte anim">
       <div className="carte-image">
@@ -23,7 +28,8 @@ export default function CarteProduit({ p, couleurs = [] }) {
         <span className="carte-prix">{prix(p.prix)}</span>
         {couleurs.length > 1 && (
           <span className="pastilles" aria-label={`${couleurs.length} couleurs`}>
-            {couleurs.map((c) => <i key={c.slug} style={{ background: c.couleurHex }} />)}
+            {visibles.map((c) => <i key={c.slug} style={{ background: c.couleurHex }} />)}
+            {reste > 0 && <span className="pastilles-reste">+{reste}</span>}
           </span>
         )}
       </span>
