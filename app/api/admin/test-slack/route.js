@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { refusAdmin } from "@/lib/admin";
 import { notifierVente, envoyerSlack } from "@/lib/slack";
+import { pointDuMatin } from "@/lib/rappels";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +16,7 @@ export async function POST(req) {
       lignes: [{ nom: "Le Pantalon baggy en velours côtelé taupe", taille: "2 ans", quantite: 1, prix_unitaire: 34 }],
     }),
     envoyerSlack("chaud", "🧪 *Échauffement :* test du canal des actions chaudes (paniers, favoris, recrues, abonnés). Rien à faire !"),
-    envoyerSlack("attentes", "🧪 *Échauffement :* test du canal des attentes. Ici arrivent les demandes sur mesure, les messages et le point du matin."),
+    pointDuMatin({ test: true }),
   ]);
   const ko = [["ventes", v], ["actions chaudes", c], ["attentes", a]].filter(([, r]) => !r.ok).map(([n, r]) => `${n} : ${r.erreur}`);
   if (ko.length) return NextResponse.json({ erreur: ko.join(" · ") }, { status: 502 });
