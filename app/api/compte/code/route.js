@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { actionRecrue } from "@/lib/slack";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { normaliserEmail, emailValide, creerCode } from "@/lib/comptes";
 import { envoyerModele, MODELES } from "@/lib/email";
@@ -22,6 +23,7 @@ export async function POST(req) {
     const { data, error } = await db.from("clients").insert({ email }).select("id, prenom").single();
     if (error) return NextResponse.json({ erreur: "Le compte n'a pas pu être créé." }, { status: 500 });
     client = data;
+    await actionRecrue({ email }, "création de compte").catch(() => {});
   }
 
   const { code, erreur } = await creerCode(db, client.id);

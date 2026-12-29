@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { envoyerEmail, mailMessageContact, EMAIL_ATELIER } from "@/lib/email";
+import { attenteMessage } from "@/lib/slack";
 
 export async function POST(req) {
   const { nom, email, sujet, message } = await req.json().catch(() => ({}));
@@ -20,6 +21,7 @@ export async function POST(req) {
     repondreA: { email: ligne.email, name: ligne.nom },
     html: mailMessageContact(ligne),
   }).catch(() => {});
+  await attenteMessage(ligne).catch(() => {});
 
   return NextResponse.json({ ok: true });
 }

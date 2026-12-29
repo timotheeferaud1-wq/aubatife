@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { clientConnecte } from "@/lib/comptes";
+import { actionFavori } from "@/lib/slack";
 
 const SLUG = /^[a-z0-9-]{2,100}$/;
 
@@ -11,6 +12,7 @@ export async function POST(req) {
   const db = supabaseAdmin();
   const client = await clientConnecte(db).catch(() => null);
   await db.from("evenements_favoris").insert({ slug, action: actif ? "ajout" : "retrait", client_id: client?.id || null });
+  if (actif) await actionFavori(db, { slug, client }).catch(() => {});
   if (client) {
     if (actif) await db.from("favoris").upsert({ client_id: client.id, slug }, { onConflict: "client_id,slug", ignoreDuplicates: true });
     else await db.from("favoris").delete().eq("client_id", client.id).eq("slug", slug);

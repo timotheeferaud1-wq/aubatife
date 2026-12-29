@@ -1597,7 +1597,7 @@ function Back({ api, deconnecter }) {
           <Link href="/" target="_blank">Voir la boutique ↗</Link>
           <button onClick={async () => {
             setTestSlack("Envoi…");
-            try { await api("/api/admin/test-slack", { methode: "POST" }); setTestSlack("✓ Message test envoyé sur Slack"); }
+            try { await api("/api/admin/test-slack", { methode: "POST" }); setTestSlack("✓ Un message test envoyé dans chacun des 3 canaux"); }
             catch (e) { setTestSlack(`Slack : ${e.message}`); }
           }}>Tester Slack</button>
           {testSlack && <span className="bo-gris">{testSlack}</span>}

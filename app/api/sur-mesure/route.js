@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { attenteSurMesure } from "@/lib/slack";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { normaliserEmail, emailValide, trouverOuCreerClient } from "@/lib/comptes";
 import { PHOTOS_RETIREES } from "@/lib/catalogue";
@@ -59,6 +60,6 @@ export async function POST(req) {
   }).select("*").single();
   if (error) return non(error.message, 500);
 
-  await mailsDemande(data);
+  await Promise.allSettled([mailsDemande(data), attenteSurMesure(data)]);
   return NextResponse.json({ ok: true, numero: data.numero });
 }
