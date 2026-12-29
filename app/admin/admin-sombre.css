@@ -1,0 +1,231 @@
+/* ============================================================
+   Admin Aubatifé · fond foncé, écriture claire (décembre 2026)
+   Généré depuis les styles de l'admin (outils/sombre.py) : mêmes sélecteurs,
+   couleurs claires passées en foncé et inversement. Chargé après nouvelle-da.css.
+   ============================================================ */
+html body:has(.bo), html body:has(.bo-connexion) { background: #171612; color-scheme: dark; }
+html body:has(.bo), html body:has(.bo-connexion), html .bo {
+  --encre: #ece6dc; --creme: #24221d; --doux: #2c2a24; --sable: #4a463d; --gris: #b3aca0; --accent: #e8a0bb;
+}
+html .bo, html body:has(.bo-connexion) .bo-connexion {
+  --da-fond: #171612; --da-carte: #22201c; --da-filet: #34312b; --da-encre: #ede8df; --da-doux: #a39d92;
+  --da-kaki: #d2c49b; --da-kaki-voile: #2f2c25;
+  --da-ombre: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px -14px rgba(0, 0, 0, 0.6);
+  --bo-bord: #34312b; --bo-gris: #a39d92; --bo-survol: #2a2823; --accent: #d2c49b;
+}
+html body:has(.bo) .tb, html .bo .tb { --tb-accent: #d2c49b; --tb-voile: #2f2c25; --tb-kaki: #3a3629; --tb-or: #d0b37a; --tb-vert: #8fbf73; }
+html body:has(.bo), html body:has(.bo-connexion) { background: #181713; }
+html .bo { color: #e2ddda; }
+html .bo input, html .bo select, html .bo textarea, html .bo-connexion input { background: #24221d; }
+html .bo-menu { background: #24221d; }
+html .bo-menu nav button { color: #d3cfcb; }
+html .bo-menu nav button:hover { background: #181713; }
+html .bo-menu nav button.actif { background: #342d29; color: #e2ddda; }
+html .bo-menu-bas a:hover, html .bo-menu-bas button:hover { background: #181713; color: #e2ddda; }
+html .bo-carte { background: #24221d; }
+html .bo-a-traiter button { background: #431e2c; color: #e2ddda; }
+html .bo-a-traiter button.calme { background: #181713; }
+html .bo-onglets button:hover { background: #181713; }
+html .bo-onglets button.actif { background: #342d29; color: #e2ddda; }
+html .bo-compte { background: #37312b; color: #cbc7c2; }
+html .bo-compte-plein { background: #5b5641; }
+html .bo-table th { background: #2b2924; }
+html .bo-table td { border-bottom: 1px solid #433e37; }
+html .bo-tri.actif { color: #e2ddda; }
+html .bo-pastille { border: 1px solid rgba(199, 199, 199, 0.12); }
+html .bo-badge-neutre { background: #342f29; color: #c5c0bc; }
+html .bo-badge-ok { background: #204127; color: #90dfa7; }
+html .bo-badge-info { background: #1e2e43; color: #8eb2e1; }
+html .bo-badge-alerte { background: #43361e; color: #e2c58d; }
+html .bo-badge-danger { background: #431e1e; color: #e08f8f; }
+html .bo-switch { background: #433e38; }
+html .bo-switch span { background: #24221d; }
+html .bo-tiroir { background: #24221d; }
+html .bo-fermer:hover { background: #181713; }
+html .bo-tiroir-corps .admin-bloc { background: #2b2924; border: 1px solid #433e37; }
+html .bo-section { border-top: 1px solid #433e37; }
+html .bo-connexion .bo-carte { background: #24221d; border: 1px solid #433e37; }
+html body:has(.bo) .icone-bouton:hover { background: rgba(255, 255, 255, 0.06); }
+html body:has(.bo) .pied { border-top-color: rgba(61, 61, 61, 0.25); }
+html .bo, html .bo-connexion { background: #181713; color: #e2ddda; }
+html body:has(.bo) .banniere-logo { border-bottom: 1px solid rgba(61, 61, 61, 0.25); }
+html .bo-decision { background: #43361e; }
+html body:has(.bo) .compte-statut { background: #43351e; }
+html body:has(.bo) .compte-statut.statut-payee, html body:has(.bo) .compte-statut.statut-preparation { background: #34431e; }
+html body:has(.bo) .compte-statut.statut-expediee { background: #1e2f43; }
+html body:has(.bo) .compte-statut.statut-livree { background: #2e3b33; }
+html body:has(.bo) .compte-statut.statut-annulee { background: #421f1f; }
+html body:has(.bo) .compte-lignes { color: #cbc0b9; }
+html .bouton-danger { border-color: #d97878; }
+html .bo-kanban-col { background: #37332b; }
+html .bo-kanban-col.en-glisse { outline: 1.5px dashed #433e37; }
+html .bo-kanban-col.survol { background: #403b32; }
+html .bo-kanban-somme { color: #cbc0b9; }
+html .bo-kanban-carte { background: #24221d; }
+html .bo-kanban-carte.nouvelle { border-left-color: #dcb374; }
+html .bo-kanban-carte.payee { border-left-color: #d8799c; }
+html .bo-kanban-carte.preparation { border-left-color: #a08ac7; }
+html .bo-kanban-carte.expediee { border-left-color: #7ea0d2; }
+html .bo-kanban-vide { color: #a59d95; border: 1.5px dashed #433e37; }
+html .bo-info { background: #30421f; color: #a0cfab; }
+html .bo-modale { background: #24221d; color: #e2ddda; }
+html .bo-aide { color: #b7afa8; }
+html .bo-lien-client { border: 1px solid #433e37; background: #413420; }
+html .bo-lien-client:hover { border-color: #d8799c; }
+html .bo-lien-client span { color: #df91ae; }
+html .bo-note { border: 1px solid #433e37; background: #43381e; }
+html .bo-citation { background: #43371e; }
+html .bo-historique li { color: #a59d95; }
+html .bo-historique li::before { border: 1.5px solid #433e37; }
+html .bo-historique li.fait::before { border-color: #87caa0; }
+html .bo .bouton-clair, html .bo-modale .bouton-clair { color: #e2ddda; border-color: #cec6c0; }
+html .bouton, html .bouton-plein { background: #24221d; border-color: #3d3d3d; }
+html .bouton:hover, html .bouton-plein:hover { border-color: #3d3d3d; }
+html .bouton-clair { border-color: #3d3d3d; }
+html .bouton-clair:hover { background: #24221d; }
+html body:has(.bo) .icone-bouton:hover { background: rgba(255, 255, 255, 0.06); }
+html body:has(.bo) .pied { border-top-color: rgba(61, 61, 61, 0.25); }
+html body:has(.bo) .tb-bascule { background: #332d28; }
+html body:has(.bo) .tb-bascule button.actif { background: #24221d; color: #e2ddda; }
+html body:has(.bo) .tb-carte { background: #24221d; }
+html body:has(.bo) .tb-mot { background: #5b5641 var(--etoiles) repeat; }
+html body:has(.bo) .tb-mot-bouton { background: rgba(255, 255, 255, 0.06); }
+html body:has(.bo) .tb-mot-idee { background: rgba(255, 255, 255, 0.06); }
+html body:has(.bo) .tb-mot-attente span { background: linear-gradient(90deg, rgba(255, 255, 255, 0.06), rgba(238,229,220,.22), rgba(255, 255, 255, 0.06)); }
+html body:has(.bo) .tb-evo-haut { background: #2b421f; color: #a8da95; }
+html body:has(.bo) .tb-evo-calme { background: #332d28; }
+html body:has(.bo) .tb-etincelle-point { stroke: #24221d; }
+html body:has(.bo) .tb-grille { stroke: #464139; }
+html body:has(.bo) .tb-base { stroke: #464039; }
+html body:has(.bo) .tb-cle { background: #5b5641; }
+html body:has(.bo) .tb-cle-mobile { background: #5b5641; }
+html body:has(.bo) .tb-barres-plein { background: #5b5641; }
+html body:has(.bo) .tb-astuce { color: #d897b0; }
+html body:has(.bo) .tb-segment-mobile { background: #5b5641; }
+html body:has(.bo) .tb-segment-ordinateur { color: #e2ddda; }
+html body:has(.bo) .tb-puce { background: #181713; color: #d3cfcb; }
+html body:has(.bo) .tb-pieces li { border-bottom: 1px solid #433d37; }
+html body:has(.bo) .tb-jalons li { border-top: 1px solid #433d37; }
+html body:has(.bo) .tb-appel { background: #5b5641; }
+html body:has(.bo) .tb-fil li { border-top: 1px solid #433d37; }
+html body:has(.bo) .tb-fil-demande .tb-fil-icone { background: #43381e; }
+html body:has(.bo) .favori-carte { background: #413020; }
+html body:has(.bo) .favoris-connexion p { color: #dad1cc; }
+html body:has(.bo) .invite-favoris strong { color: #dad1cc; }
+html body:has(.bo) .invite-favoris p { color: #cbc0b9; }
+html body:has(.bo) :is(.compte-carte, html body:has(.bo) .studio-bloc, html body:has(.bo) .studio-resultat, html body:has(.bo) .essayage-teaser, html body:has(.bo) .perso, html body:has(.bo) .looks-achat, html body:has(.bo) .bulle-produit, html .bo, html .bo-connexion, html body:has(.bo) .admin-bloc, html body:has(.bo) .invite-favoris) .ess-erreur { color: #e08f8f; }
+html body:has(.bo) .commande-fenetre .ess-erreur { color: #e08f8f; }
+html body:has(.bo) .commande-fenetre .formulaire :is(input, html body:has(.bo) select, html body:has(.bo) textarea) { background: #43331e; }
+html body:has(.bo) .commande-section { border-top: 1px solid rgba(207, 197, 190, 0.15); }
+html .bo-cmd { background: #24221d; color: #e2ddda; }
+html .bo-cmd-entete { background: #24221d; border-bottom: 1px solid #433e37; }
+html .bo-frise li::before { background: #37322b; }
+html .bo-frise-point { background: #24221d; border: 2px solid #433e37; }
+html .bo-frise li.fait .bo-frise-point { border-color: #cfccbf; }
+html .bo-frise li.actuel .bo-frise-point { border-color: #cfccbf; color: #d2cec2; }
+html .bo-frise li.fait, html .bo-frise li.actuel { color: #e2ddda; }
+html .bo-cmd-annulee { background: #431e1e; color: #e18e8e; }
+html .bo-cmd-actions { border-bottom: 1px solid #433e37; }
+html .bo-cmd-actions .bouton-plein { border-color: #cfccbf; }
+html .bo-cmd-deplacer select { background: #24221d; }
+html .bo-cmd-refuser { color: #df9090 !important; }
+html .bo-cmd-refuser:hover { border-color: #d97878 !important; }
+html .bo-cmd-supprimer:hover { color: #df9090; }
+html .bo-cmd-bloc { background: #2b2924; border: 1px solid #433e37; }
+html .bo-cmd-articles li { border-bottom: 1px dashed #433e37; }
+html .bo-cmd .bo-lien-client { background: #24221d; }
+html .bo-cmd .bo-note { background: #24221d; }
+html .bo-refus-paiement { background: #312d27; }
+html .bo-avertissement { background: #431e1e; color: #e18e8e; }
+html .bo-kanban-suite { color: #d2cec2; }
+html body:has(.bo) .admin-look-reglages { background: #24221d; }
+html body:has(.bo) .interrupteur-piste span { background: #24221d; }
+html body:has(.bo) .interrupteur input:focus-visible + .interrupteur-piste { outline: 2px solid #cfccbf; }
+html body:has(.bo) .admin-position button { background: #24221d; }
+html body:has(.bo) .choix-taille { border: 1.5px solid rgba(61, 61, 61, 0.45); background: rgba(255, 255, 255, 0.06); }
+html body:has(.bo) .choix-taille:hover { border-color: #3d3d3d; background: rgba(255, 255, 255, 0.06); }
+html body:has(.bo) .choix-taille:focus-visible { outline: 2px solid #3d3d3d; }
+html body:has(.bo) .volet { background: var(--creme, #413020); color: #dcd9d2; }
+html body:has(.bo) .volet :focus-visible { outline: 2px solid #cecac0; }
+html body:has(.bo) .volet-tete h2 { color: #dcd9d2; }
+html body:has(.bo) .volet-icone { color: #dcd9d2; }
+html body:has(.bo) .volet-tailles button { color: #dcd9d2; }
+html body:has(.bo) .volet-tailles button:hover:not(:disabled) { border-color: #cecac0; background: #24221d; }
+html body:has(.bo) .volet-tailles button.actif { border: 2px solid #cecac0; background: #24221d; }
+html body:has(.bo) .volet-cm { color: #c5c1b8; }
+html body:has(.bo) .volet-dispo { color: #c5c1b8; }
+html body:has(.bo) .volet-sur-mesure { color: #dcd9d2; }
+html body:has(.bo) .volet-sur-mesure:hover, html body:has(.bo) .volet-sur-mesure.actif { border-color: #cecac0; background: #24221d; }
+html body:has(.bo) .volet-sur-mesure small { color: #c5c1b8; }
+html body:has(.bo) .volet-guide { color: #dcd9d2; }
+html body:has(.bo) .volet-intro { color: #cfcbc2; }
+html body:has(.bo) .volet-formulaire label { color: #dcd9d2; }
+html body:has(.bo) .volet-formulaire label small { color: #c5c1b8; }
+html body:has(.bo) .volet-formulaire .obligatoire { color: #e19b8e; }
+html body:has(.bo) .volet-formulaire input, html body:has(.bo) .volet-formulaire textarea { background: #24221d; color: #dcd9d2; }
+html body:has(.bo) .volet-formulaire input.erreur { border: 2px solid #da8676; }
+html body:has(.bo) .volet-unite { background: #24221d; }
+html body:has(.bo) .volet-unite > span { color: #c5c1b8; }
+html body:has(.bo) .volet-unite.erreur { border: 2px solid #da8676; }
+html body:has(.bo) .volet-erreur { color: #e19b8e; }
+html body:has(.bo) .sur-mesure-formulaire .obligatoire { color: #e19b8e; }
+html body:has(.bo) .sur-mesure-formulaire input { background: #24221d; }
+html body:has(.bo) .sur-mesure-formulaire .bouton-plein { border-color: var(--kaki, #cecac0); }
+html body:has(.bo) .sur-mesure-formulaire .note { color: #cbc0b9; }
+html body:has(.bo) .sm-onglets button { color: #dcd9d2; }
+html body:has(.bo) .sm-onglets button.actif { border-color: #cecac0; }
+html body:has(.bo) .sm-liste > button { border: 1px solid #433f37; background: #24221d; color: #dcd9d2; }
+html body:has(.bo) .sm-liste > button.actif { border: 2px solid #cecac0; }
+html body:has(.bo) .sm-detail { background: #24221d; color: #dcd9d2; }
+html body:has(.bo) .sm-mesures div { background: #403221; }
+html body:has(.bo) .sm-citation { background: #403221; }
+html body:has(.bo) .sm-champs input, html body:has(.bo) .sm-champs textarea { background: #24221d; color: #dcd9d2; }
+html body:has(.bo) .sm-actions button { border: 1px solid #cecac0; color: #dcd9d2; }
+html body:has(.bo) .sm-actions button.sm-refus { color: #e19b8e; }
+html body:has(.bo) .sm-produit { border: 1px solid #433f37; }
+html body:has(.bo) .sm-produit a { color: #dcd9d2; }
+html body:has(.bo) .sm-ok { background: #374021; color: #c2d29d; }
+html body:has(.bo) .sm-erreur { color: #e19b8e; }
+html .bo-kanban-carte .sm-carte-mesures { background: #403221; color: #dcd9d2; }
+html body:has(.bo), html body:has(.bo-connexion) { background: #181713; }
+html .bo .bo-menu nav button { color: #c5c2bc; }
+html .bo .bo-menu nav button:hover { background: #24221d; }
+html .bo .bo-compte { color: #c5c2bc; }
+html .bo .bo-compte-plein { background: #5b5641; }
+html .bo .tb-evo-haut { background: #2d3328; color: #b0d09f; }
+html .bo .tb-barre.survol { fill: #cfcbbe; }
+html .bo .tb-grille { stroke: #464439; }
+html .bo .tb-bascule { background: #36342a; }
+html .bo .tb-mot { background: #5b5641; }
+html .bo .tb-mot-idee { background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(61, 61, 61, 0.14); }
+html .bo .tb-mot-bouton { border-color: rgba(61, 61, 61, 0.30); }
+html .bo .bo-table td { border-bottom: 1px solid #434137; }
+html .bo .bo-onglets button:hover { background: #24221d; }
+html .bo .bo-badge-neutre { background: #333128; color: #c1bdb6; }
+html .bo .bo-badge-ok { background: #2d3429; color: #b0d09f; }
+html .bo .bo-badge-info { background: #282d32; color: #bbc3cd; }
+html .bo .bo-badge-alerte { background: #43371e; color: #e2c58d; }
+html .bo .bo-badge-danger { background: #43231e; color: #e0998f; }
+html .bo input, html .bo select, html .bo textarea { background: #24221d; }
+html .bo .bouton-plein { background: #5b5641; }
+html .bo .bouton-plein:hover { border-color: #cecac0; }
+html .bo .bouton-clair { border-color: #434137; background: #24221d; }
+html .bo .bo-kanban-col { background: #343229; }
+html .bo .bo-kanban-col.survol { background: #3b392f; }
+html .bo .bo-kanban-col header h2::before { background: #5b5641 !important; }
+html .bo .bo-cmd-bloc { background: #2b2924; }
+html .bo .tb-jalons li { border-bottom: 1px solid #434137; }
+@media (max-width: 760px) {
+  html .bo .bo-menu { background: #181713; }
+  html .bo .bo-menu.ouvert nav button.actif { background: #5b5641; }
+  html .bo .bo-tiroir header { background: #24221d; }
+  html .bo .bo-modale header { background: #24221d; }
+}
+/* Ajustements à la main */
+html .bo .tb-mot { background: #3a3629; }
+html .bo .bo-compte-plein { background: #5b5641; color: #fff; }
+html .bo .bo-menu nav button:hover { background: rgba(255, 255, 255, 0.05); }
+html .bo .bo-menu nav button { color: #c9c2b6; }
+html .bo img { color-scheme: normal; }
+html .bo input::placeholder, html .bo textarea::placeholder { color: #7d776d; }
+html .bo .bo-icone { filter: grayscale(1) brightness(1.6); }
