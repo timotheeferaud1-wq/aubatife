@@ -5,6 +5,7 @@ import Link from "next/link";
 import Logo from "../components/Logo";
 import TableauDeBord from "./TableauDeBord";
 import SurMesure from "./SurMesure";
+import Notifications from "./Notifications";
 import { detailCommande } from "@/lib/site";
 
 const ROLES = { packshot: "Photo produit", porte: "Porté", detail: "Détail", ambiance: "Ambiance" };
@@ -1544,6 +1545,14 @@ function Back({ api, deconnecter }) {
   const [clientOuvert, setClientOuvert] = useState(null);
   const [menuMobile, setMenuMobile] = useState(false);
 
+  // Clic sur une notification : /admin?section=commandes ouvre la bonne rubrique
+  useEffect(() => {
+    const voulue = new URLSearchParams(window.location.search).get("section");
+    if (!MENU.some(([id]) => id === voulue)) return;
+    setSection(voulue);
+    window.history.replaceState(null, "", "/admin");
+  }, []);
+
   const charger = useCallback(async () => {
     try {
       const [p, c, m, k] = await Promise.all([
@@ -1595,6 +1604,7 @@ function Back({ api, deconnecter }) {
         <div className="bo-menu-bas">
           <Link href="/atelier">Atelier photos</Link>
           <Link href="/" target="_blank">Voir la boutique ↗</Link>
+          <Notifications api={api} />
           <button onClick={async () => {
             setTestSlack("Envoi…");
             try { await api("/api/admin/test-slack", { methode: "POST" }); setTestSlack("✓ Un message test envoyé dans chacun des 3 canaux"); }

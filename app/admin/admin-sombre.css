@@ -229,3 +229,13 @@ html .bo .bo-menu nav button { color: #c9c2b6; }
 html .bo img { color-scheme: normal; }
 html .bo input::placeholder, html .bo textarea::placeholder { color: #7d776d; }
 html .bo .bo-icone { filter: grayscale(1) brightness(1.6); }
+
+/* Notifications push (Notifications.js) */
+.bo .bo-notifs { display: flex; flex-direction: column; gap: 0.35rem; padding: 0.7rem; background: var(--da-carte); border-radius: 10px; font-size: 0.82rem; width: 100%; }
+.bo .bo-notifs p { margin: 0; line-height: 1.4; color: var(--da-encre); }
+.bo .bo-notifs label { flex-direction: row; align-items: center; gap: 0.5rem; color: var(--da-encre); cursor: pointer; }
+.bo .bo-notifs input { flex: none; }
+.bo .bo-menu-bas .bo-notifs button { padding: 0.35rem 0; }
+.bo .bo-menu-bas .bo-notifs .bo-notifs-activer { background: #5b5641; color: #fff; text-align: center; padding: 0.55rem 0.7rem; font-weight: 600; }
+.bo .bo-notifs button:disabled { opacity: 0.5; cursor: default; }
+@media (min-width: 761px) { .bo .bo-menu { overflow-y: auto; } .bo .bo-menu > * { flex-shrink: 0; } }
