@@ -47,6 +47,9 @@ export default async function Home() {
     return { ...r, vedette, tarif: Math.max(...tarifs) === mini ? court(mini) : `Dès ${court(mini)}` };
   }).filter((r) => r.vedette);
 
+  // Photo portée : les deux pièces que l'on voit sur l'enfant
+  const porte = ["chemise-rayee-bleue", "ourle-taupe"].map((slug) => produits.find((p) => p.slug === slug)).filter(Boolean);
+
   const look = looks[0];
   const tenue = look ? look.points.map((pt) => produits.find((p) => p.slug === pt.slug)).filter(Boolean).sort((a, b) => b.prix - a.prix) : [];
   const total = tenue.reduce((s, p) => s + p.prix, 0);
@@ -58,7 +61,6 @@ export default async function Home() {
       <section className="acc-ouverture">
         <div className="acc-ouverture-texte">
           <h1>Des petits habits tout doux, cousus main.</h1>
-          <p>Bloomers, pantalons baggy et blouses à collerette en velours côtelé. De 3 mois à 6 ans, dès 33 €.</p>
           <div className="actions">
             <Link href="/boutique" className="bouton bouton-plein">Découvrir la collection</Link>
             <Link href="/lookbook" className="bouton bouton-clair">Voir les tenues</Link>
@@ -85,6 +87,27 @@ export default async function Home() {
           ))}
         </div>
       </section>
+
+      {porte.length > 0 && (
+        <section className="section acc-tenue acc-porte">
+          <div className="acc-tenue-texte">
+            <h2>Faits pour jouer</h2>
+            <ul>
+              {porte.map((p) => (
+                <li key={p.slug}>
+                  <Link href={`/boutique/${p.slug}`}>
+                    <Image src={p.detoure || p.images[0]} alt="" width={160} height={200} sizes="80px" />
+                    <strong>{p.nomComplet}</strong>
+                    <span>{prix(p.prix)}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <Image className="acc-porte-photo" src="/ambiance/petit-xylophone.jpg" alt="Un tout-petit assis par terre joue du xylophone, en chemise rayée bleue et pantalon baggy taupe"
+            width={1280} height={1600} sizes="(max-width: 900px) 100vw, 50vw" />
+        </section>
+      )}
 
       {look && (
         <section className="section acc-tenue">
