@@ -14,7 +14,7 @@ export default function CarteModele({ variantes, depart = 0, prioritaire = false
   const [vues, setVues] = useState(() => new Set([depart])); // photos déjà demandées : les autres couleurs ne se chargent qu'au toucher
   const p = variantes[i];
   // Nom court sur la carte : la matière est déjà dans la fiche (« Le Pantalon baggy », « Le Bloomer »)
-  const nomModele = p.nomComplet.replace(new RegExp(`\\s*${p.couleurLabel}$`, "i"), "").replace(/\s+(en\s+)?velours côtelé/i, "");
+  const nomModele = p.nomComplet.replace(new RegExp(`\\s*${p.couleurLabel}$`, "i"), "").replace(/\s+(en\s+)?velours côtelé/i, "").replace(/\s+(à|en)$/i, "");
   return (
     <article className="carte carte-modele">
       <Link href={`/boutique/${p.slug}`} className={`carte-image ${p.detoure ? "detouree" : ""}`}>

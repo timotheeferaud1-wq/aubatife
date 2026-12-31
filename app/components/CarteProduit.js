@@ -6,7 +6,7 @@ import BoutonFavori from "./BoutonFavori";
 // couleurs : les autres coloris du même modèle (pastilles sous la photo)
 const TAILLES_IMG = "(max-width: 760px) 50vw, (max-width: 1200px) 33vw, 25vw";
 // Nom court sur la carte : sans la couleur ni « velours côtelé » (déjà dans la fiche)
-export const nomCourt = (p) => p.nomComplet.replace(new RegExp(`\\s*${p.couleurLabel}$`, "i"), "").replace(/\s+(en\s+)?velours côtelé/i, "");
+export const nomCourt = (p) => p.nomComplet.replace(new RegExp(`\\s*${p.couleurLabel}$`, "i"), "").replace(/\s+(en\s+)?velours côtelé/i, "").replace(/\s+(à|en)$/i, "");
 
 // Au-delà de 7 couleurs, on en montre 5 puis « +11 » : le prix garde sa place sur une ligne
 const MAX_PASTILLES = 7;
