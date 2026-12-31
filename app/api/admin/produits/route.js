@@ -4,13 +4,13 @@ import { refusAdmin, rafraichirSite, nettoyer, CHAMPS_PRODUIT, CHAMPS_MODELE } f
 
 const non = (msg, status = 400) => NextResponse.json({ erreur: msg }, { status });
 
-// Tous les produits, y compris ceux masqués du site
+// Tous les produits, y compris ceux masqués du site, sauf les archivés (colonne archive : retirés de l'admin, gardés en base)
 export async function GET(req) {
   const refus = refusAdmin(req);
   if (refus) return non(refus, 401);
   const db = supabaseAdmin();
   const [prods, cats] = await Promise.all([
-    db.from("produits").select("*, produit_images(id, role, url, ordre)").order("ordre"),
+    db.from("produits").select("*, produit_images(id, role, url, ordre)").eq("archive", false).order("ordre"),
     db.from("categories").select("id, nom, parent_id, ordre").order("ordre"),
   ]);
   if (prods.error || cats.error) return non((prods.error || cats.error).message, 500);
