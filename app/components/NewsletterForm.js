@@ -23,7 +23,7 @@ export default function NewsletterForm() {
   return (
     <>
       <form className="newsletter-form" onSubmit={envoyer}>
-        <input type="email" placeholder="prenom@exemple.fr" value={email} onChange={(e) => setEmail(e.target.value)} />
+        <input type="email" placeholder="prenom@exemple.fr" aria-label="Ton adresse e-mail" value={email} onChange={(e) => setEmail(e.target.value)} />
         <button type="submit" className="bouton">S&apos;inscrire</button>
       </form>
       {etat && <p className="message-etat">{etat}</p>}

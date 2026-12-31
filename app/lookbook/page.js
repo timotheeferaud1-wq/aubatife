@@ -17,7 +17,7 @@ export default async function Lookbook() {
       <header className="boutique-entete entree">
         <p className="surtitre">Mes idées d&apos;associations</p>
         <h1>Nos pièces, portées</h1>
-        <p className="sous-titre">Touchez un vêtement sur la photo pour le découvrir et le commander.</p>
+        <p className="sous-titre">Touche un vêtement sur la photo pour le découvrir et le commander.</p>
       </header>
       <div className="lookbook-grille">
         {looks.map((l) => <PhotoLook key={l.id} look={l} produits={produits} />)}

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { prix } from "@/lib/produits";
+import { prix, fondPastille } from "@/lib/produits";
 import BoutonFavori from "./BoutonFavori";
 
 // couleurs : les autres coloris du même modèle (pastilles sous la photo)
@@ -16,10 +16,10 @@ export default function CarteProduit({ p, couleurs = [] }) {
   const reste = couleurs.length - visibles.length;
   return (
     <Link href={`/boutique/${p.slug}`} className="carte anim">
-      <div className="carte-image">
-        <Image src={p.images[0]} alt={p.nomComplet} width={800} height={1000} sizes={TAILLES_IMG} />
-        {p.images[1] && <Image className="carte-image-survol" src={p.images[1]} alt={`${p.nomComplet}, autre vue`} width={800} height={1000} sizes={TAILLES_IMG} />}
-        {p.nouveau && <span className="badge">Nouveau</span>}
+      <div className={`carte-image ${p.detoure ? "detouree" : ""}`}>
+        <Image src={p.detoure || p.images[0]} alt={p.nomComplet} width={800} height={1000} sizes={TAILLES_IMG} />
+        {!p.detoure && p.images[1] && <Image className="carte-image-survol" src={p.images[1]} alt={`${p.nomComplet}, autre vue`} width={800} height={1000} sizes={TAILLES_IMG} />}
+        {p.badge && <span className="badge">Nouveau</span>}
         <BoutonFavori slug={p.slug} nom={p.nomComplet} />
       </div>
       <span className="carte-titre">{nomCourt(p)}</span>
@@ -28,7 +28,7 @@ export default function CarteProduit({ p, couleurs = [] }) {
         <span className="carte-prix">{prix(p.prix)}</span>
         {couleurs.length > 1 && (
           <span className="pastilles" aria-label={`${couleurs.length} couleurs`}>
-            {visibles.map((c) => <i key={c.slug} style={{ background: c.couleurHex }} />)}
+            {visibles.map((c) => <i key={c.slug} style={{ background: fondPastille(c.couleur, c.couleurHex) }} />)}
             {reste > 0 && <span className="pastilles-reste">+{reste}</span>}
           </span>
         )}

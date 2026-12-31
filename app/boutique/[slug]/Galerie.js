@@ -4,7 +4,9 @@ import { useRef, useState } from "react";
 import Image from "next/image";
 
 // Ordinateur : grande photo + vignettes. Téléphone : photos qui défilent au doigt, avec des points.
-export default function Galerie({ images, nom }) {
+// detoure : photo sur fond transparent, montrée en premier quand elle existe.
+export default function Galerie({ images: photos, detoure, nom }) {
+  const images = detoure ? [detoure, ...photos] : photos;
   const [i, setI] = useState(0);
   const [vue, setVue] = useState(0);
   const defile = useRef(null);
@@ -23,13 +25,13 @@ export default function Galerie({ images, nom }) {
 
   return (
     <div className="galerie">
-      <div className="galerie-principale">
+      <div className={`galerie-principale ${images[i] === detoure ? "detouree" : ""}`}>
         <Image src={images[i]} alt={nom} width={1050} height={1400} sizes="50vw" loading="eager" />
       </div>
       {images.length > 1 && (
         <div className="galerie-vignettes">
           {images.map((src, k) => (
-            <button key={src} onClick={() => setI(k)} className={k === i ? "actif" : ""} >
+            <button key={src} onClick={() => setI(k)} className={k === i ? "actif" : ""} aria-label={`Photo ${k + 1}`}>
               <Image src={src} alt={`${nom}, photo ${k + 1}`} width={160} height={200} sizes="100px" />
             </button>
           ))}
@@ -39,7 +41,7 @@ export default function Galerie({ images, nom }) {
       <div className="galerie-mobile">
         <div className="galerie-defile" ref={defile} onScroll={suivre}>
           {images.map((src, k) => (
-            <Image key={src} src={src} alt={k ? `${nom}, photo ${k + 1}` : nom} width={1050} height={1400} sizes="100vw" loading={k === 0 ? "eager" : "lazy"} />
+            <Image key={src} src={src} className={src === detoure ? "detouree" : ""} alt={k ? `${nom}, photo ${k + 1}` : nom} width={1050} height={1400} sizes="100vw" loading={k === 0 ? "eager" : "lazy"} />
           ))}
         </div>
         {images.length > 1 && (

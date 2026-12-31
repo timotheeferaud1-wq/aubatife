@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { prix, memeModele, pourCompleter, categorie } from "@/lib/produits";
+import { prix, fondPastille, memeModele, pourCompleter, categorie } from "@/lib/produits";
 import { chargerCatalogue, chargerLooks } from "@/lib/catalogue";
 import PhotoLook from "../../components/PhotoLook";
 
@@ -83,12 +83,12 @@ export default async function FicheProduit({ params }) {
 
       <div className="fiche entree">
         <div className="fiche-photos">
-          <Galerie images={p.images} nom={p.nomComplet} />
+          <Galerie images={p.images} detoure={p.detoure} nom={p.nomComplet} />
           <div className="fiche-favori-photo"><BoutonFavori slug={p.slug} nom={p.nomComplet} /></div>
         </div>
 
         <div className="fiche-texte">
-          {p.nouveau && <span className="badge badge-inline">Nouveau</span>}
+          {p.badge && <span className="badge badge-inline">Nouveau</span>}
           <h1>{p.nomComplet.charAt(0).toUpperCase() + p.nomComplet.slice(1)}</h1>
           <p className="fiche-prix">{prix(p.prix)}</p>
           <p className="fiche-accroche">{p.accroche}</p>
@@ -99,7 +99,7 @@ export default async function FicheProduit({ params }) {
               <div className="pastilles-grandes">
                 {variantes.map((v) => (
                   <Link key={v.slug} href={`/boutique/${v.slug}`} title={v.couleurLabel} aria-label={v.couleurLabel}
-                    className={v.slug === p.slug ? "actif" : ""} style={{ background: v.couleurHex }} />
+                    className={v.slug === p.slug ? "actif" : ""} style={{ background: fondPastille(v.couleur, v.couleurHex) }} />
                 ))}
               </div>
             </div>
@@ -107,9 +107,13 @@ export default async function FicheProduit({ params }) {
 
           <AjoutPanier slug={p.slug} nom={p.nomComplet} tailles={p.tailles} stock={p.stock} surCommande={p.surCommande} prix={p.prix}
             favori={<BoutonFavori slug={p.slug} nom={p.nomComplet} />}
-            variantes={variantes.map((v) => ({ slug: v.slug, label: v.couleurLabel, hex: v.couleurHex }))} />
+            variantes={variantes.map((v) => ({ slug: v.slug, label: v.couleurLabel, hex: fondPastille(v.couleur, v.couleurHex) }))} />
           <div className="fiche-favori-texte"><BoutonFavori slug={p.slug} nom={p.nomComplet} avecTexte /></div>
-          <p className="note fiche-rassurance">Livraison 3,99 € · Retour ou échange sous 14 jours (voir les <Link href="/cgv" className="lien-souligne">conditions</Link>)</p>
+          <ul className="fiche-rassurance">
+            <li><strong>Cousu pour toi</strong> en 1 à 2 semaines</li>
+            <li><strong>Livré en 2 à 4 jours</strong> en France, 3,99 € par commande</li>
+            <li><strong>Retour ou échange</strong> sous 14 jours (voir les <Link href="/cgv" className="lien-souligne">conditions</Link>)</li>
+          </ul>
 
           <div className="accordeons">
             <details open>

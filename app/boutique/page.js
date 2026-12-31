@@ -2,7 +2,7 @@ import Link from "next/link";
 import CarteModele from "./CarteModele";
 import FiltresMobile from "./FiltresMobile";
 import Tri from "./Tri";
-import { couleursDispo, filtrer, memeModele, familles, typesDe, categorie } from "@/lib/produits";
+import { FAMILLES_COULEURS, MOTIFS, aCouleur, couleursDispo, fondPastille, filtrer, memeModele, familles, typesDe, categorie } from "@/lib/produits";
 import { chargerCatalogue } from "@/lib/catalogue";
 
 export const revalidate = 60;
@@ -64,10 +64,15 @@ export default async function Boutique({ searchParams }) {
     const variantes = memeModele(produits, p).filter((v) => v.actif !== false);
     return { variantes, depart: Math.max(0, variantes.findIndex((v) => v.slug === p.slug)) };
   });
-  const couleurs = couleursDispo(produits);
+  // Filtres : des familles de couleurs et des motifs (seulement ceux qui existent).
+  const visibles = (g) => produits.some((p) => aCouleur(p, g.id));
+  const couleurs = FAMILLES_COULEURS.filter(visibles).map((g) => ({ ...g, fond: g.hex }));
+  const motifs = MOTIFS.filter(visibles).map((g) => ({ ...g, fond: fondPastille(g.modele) }));
+  // Une nuance précise dans l'adresse (« ?couleur=olive », anciens liens) : on la montre pour pouvoir l'enlever.
+  const nuance = couleur && ![...couleurs, ...motifs].some((g) => g.id === couleur) ? couleursDispo(produits).find((c) => c.id === couleur) : null;
   const texteCompte = `${modeles.length} modèle${modeles.length > 1 ? "s" : ""} · ${liste.length} coloris`;
   const liensMobile = {
-    couleur: Object.fromEntries(couleurs.map((c) => [c.id, lienAvec(params, { couleur: couleur === c.id ? "" : c.id })])),
+    couleur: Object.fromEntries([...couleurs, ...motifs].map((c) => [c.id, lienAvec(params, { couleur: couleur === c.id ? "" : c.id })])),
     tri: Object.fromEntries(["vedette", "nouveautes", "prix-asc", "prix-desc"].map((t) => [t, lienAvec(params, { tri: t })])),
     effacer: lienAvec(params, { couleur: "", tri: "" }),
   };
@@ -75,7 +80,6 @@ export default async function Boutique({ searchParams }) {
   return (
     <main className="page">
       <header className="boutique-entete entree">
-        <p className="surtitre">{fam ? `La boutique · ${fam.nom}` : "La boutique"}</p>
         <h1>{typ ? typ.nom : fam ? fam.nom : "Toute la collection"}</h1>
         <p className="sous-titre">
           {typ?.description || fam?.description || "Chaque pièce est cousue à la main, à la commande, dans des velours et cotons choisis pour leur douceur."}
@@ -84,8 +88,11 @@ export default async function Boutique({ searchParams }) {
 
       <nav className="filtres" aria-label="Familles">
         <Link href={lienAvec(params, { famille: "", type: "" })} className={!fam ? "actif" : ""}>Tout voir</Link>
+        {categorie(categories, "bloomers") && (
+          <Link href={lienAvec(params, { famille: "pantalons", type: "bloomers" })} className={typ?.id === "bloomers" ? "actif" : ""}>Bloomers</Link>
+        )}
         {familles(categories).map((f) => (
-          <Link key={f.id} href={lienAvec(params, { famille: f.id, type: "" })} className={fam?.id === f.id ? "actif" : ""}>
+          <Link key={f.id} href={lienAvec(params, { famille: f.id, type: "" })} className={fam?.id === f.id && typ?.id !== "bloomers" ? "actif" : ""}>
             {f.nom} <span className="compte">{compte({ famille: f.id })}</span>
           </Link>
         ))}
@@ -103,22 +110,28 @@ export default async function Boutique({ searchParams }) {
       )}
 
       <div className="barre-outils">
-        <div className="filtre-couleurs">
-          <span className="note">Couleur</span>
+        <div className="filtre-ligne">
+          <span>Couleur</span>
           {couleurs.map((c) => (
-            <Link key={c.id} href={lienAvec(params, { couleur: couleur === c.id ? "" : c.id })}
-              className={`pastille ${couleur === c.id ? "actif" : ""}`} title={c.label} aria-label={c.label}
-              style={{ background: c.hex }} />
+            <Link key={c.id} scroll={false} href={liensMobile.couleur[c.id]} className={`puce puce-tissu ${couleur === c.id ? "actif" : ""}`}><i style={{ background: c.fond }} />{c.label}</Link>
           ))}
-          {couleur && <Link href={lienAvec(params, { couleur: "" })} className="note lien-souligne">Effacer</Link>}
         </div>
-        <div className="barre-droite">
-          <span className="note">{texteCompte}</span>
-          <Tri valeur={tri} />
+        <div className="filtre-ligne">
+          <span>Motif</span>
+          {motifs.map((c) => (
+            <Link key={c.id} scroll={false} href={liensMobile.couleur[c.id]} className={`puce puce-tissu ${couleur === c.id ? "actif" : ""}`}><i style={{ background: c.fond }} />{c.label}</Link>
+          ))}
         </div>
       </div>
+      <div className="barre-bilan">
+        <p>
+          {texteCompte}{nuance && ` en ${nuance.label.toLowerCase()}`}
+          {couleur && <Link href={lienAvec(params, { couleur: "" })} scroll={false} className="lien-souligne">Effacer les filtres</Link>}
+        </p>
+        <Tri valeur={tri} />
+      </div>
 
-      <FiltresMobile couleurs={couleurs} couleur={couleur} tri={tri} liens={liensMobile} compte={texteCompte} />
+      <FiltresMobile couleurs={couleurs} motifs={motifs} couleur={couleur} tri={tri} liens={liensMobile} compte={texteCompte} />
 
       {liste.length === 0 ? (
         <div className="vide">

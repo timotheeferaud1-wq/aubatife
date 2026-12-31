@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { offreNoelActive } from "@/lib/site";
-import CarteProduit from "./components/CarteProduit";
-import NewsletterForm from "./components/NewsletterForm";
-import { memeModele } from "@/lib/produits";
+import Image from "next/image";
+import { prix } from "@/lib/produits";
 import { chargerProduits, chargerLooks } from "@/lib/catalogue";
+import { looksDetoures } from "@/lib/detoures";
 import PhotoLook from "./components/PhotoLook";
 import { SITE } from "@/lib/site";
 
@@ -27,112 +27,110 @@ const MARQUE = {
   ],
 };
 
-const UNIVERS = [
-  { titre: "Bloomers", lien: "/boutique?famille=pantalons&type=bloomers", image: "/produits/bloomer-moutarde-solo.jpg" },
-  { titre: "Pantalons velours", lien: "/boutique?famille=pantalons&type=pantalons-velours", image: "/produits/pantalons-trio.jpg" },
-  { titre: "Hauts & accessoires", lien: "/boutique?famille=hauts", image: "/ambiance/tenue-blouse-fuchsia.jpg" },
+// Une seule rubrique pour entrer dans la boutique : quatre rayons, avec leur pièce vedette et leur premier prix.
+const RAYONS = [
+  { titre: "Bloomers", lien: "/boutique?famille=pantalons&type=bloomers", vedette: "bouffant-olive", dedans: (p) => p.categorie === "bloomers" },
+  { titre: "Pantalons", lien: "/boutique?famille=pantalons", vedette: "ourle-terracotta", dedans: (p) => p.famille === "pantalons" && p.categorie !== "bloomers" },
+  { titre: "Hauts", lien: "/boutique?famille=hauts", vedette: "chemise-rayee-bleue", dedans: (p) => p.famille === "hauts" },
+  { titre: "Accessoires", lien: "/boutique?famille=accessoires", vedette: "felin-sauge", dedans: (p) => p.famille === "accessoires" },
 ];
+
+const court = (n) => (Number.isInteger(n) ? `${n} €` : prix(n));
 
 export default async function Home() {
   const [produits, looks] = await Promise.all([chargerProduits(), chargerLooks()]);
-  // Vitrine : seulement les pièces qui ont leur propre photo produit (pas une simple photo de groupe)
-  const aSaPhoto = (p) => !p.photos || p.photos.some((x) => x.role === "packshot");
-  const nouveautes = produits.filter((p) => p.nouveau && aSaPhoto(p)).slice(0, 4);
+  const rayons = RAYONS.map((r) => {
+    const pieces = produits.filter(r.dedans);
+    const vedette = pieces.find((p) => p.slug === r.vedette) || pieces.find((p) => p.detoure) || pieces[0];
+    const tarifs = pieces.map((p) => p.prix);
+    const mini = Math.min(...tarifs);
+    return { ...r, vedette, tarif: Math.max(...tarifs) === mini ? court(mini) : `Dès ${court(mini)}` };
+  }).filter((r) => r.vedette);
+
+  const look = looks[0];
+  const tenue = look ? look.points.map((pt) => produits.find((p) => p.slug === pt.slug)).filter(Boolean).sort((a, b) => b.prix - a.prix) : [];
+  const total = tenue.reduce((s, p) => s + p.prix, 0);
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(MARQUE).replace(/</g, "\\u003c") }} />
-      <section className="accueil-hero">
-        <div className="accueil-hero-texte">
-          <p className="surtitre">Collection hiver · velours côtelé</p>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(MARQUE).replace(/</g, "\u003c") }} />
+
+      <section className="acc-ouverture">
+        <div className="acc-ouverture-texte">
           <h1>Des petits habits tout doux, cousus main.</h1>
+          <p>Bloomers, pantalons baggy et blouses à collerette en velours côtelé. De 3 mois à 6 ans, dès 33 €.</p>
           <div className="actions">
             <Link href="/boutique" className="bouton bouton-plein">Découvrir la collection</Link>
+            <Link href="/lookbook" className="bouton bouton-clair">Voir les tenues</Link>
           </div>
         </div>
-        <div className="accueil-hero-images">
-          <picture>
-            <source media="(max-width: 760px)" srcSet="/ambiance/accueil-tenues-tel.jpg" />
-            <img className="hero-img-unique" src="/ambiance/accueil-tenues-chaud.jpg" alt="Trois tenues Aubatifé accrochées au mur, avec une guirlande lumineuse" fetchPriority="high" />
-          </picture>
-          <Link href="/boutique" className="hero-lien-photo">Découvrir la collection</Link>
-        </div>
-      </section>
-
-      <section className="bandeau-valeurs">
-        {[0, 1].map((copie) => (
-          <div key={copie} className="bandeau-valeurs-ligne" aria-hidden={copie ? "true" : undefined}>
-            <span>Cousu main</span>
-            <span>Livraison 3,99 €</span>
-            <span>Fabriqué à la commande</span>
-            <span>Velours 100 % coton</span>
-            <span>Revers qui grandissent avec l&apos;enfant</span>
-          </div>
-        ))}
+        <Image className="acc-ouverture-photo" src="/detoures/accueil-tenues.jpg" alt="Trois tenues Aubatifé accrochées au mur, avec une guirlande lumineuse"
+          width={1600} height={1200} sizes="(max-width: 900px) 100vw, 60vw" quality={85} priority />
       </section>
 
       <section className="section">
-        <div className="section-entete anim">
-          <h2>Nouveautés de l&apos;atelier</h2>
-          <Link href="/boutique?tri=nouveautes" className="lien-souligne">Voir les nouveautés →</Link>
+        <div className="section-entete">
+          <h2>La collection</h2>
+          <Link href="/boutique" className="lien-souligne">Tout voir</Link>
         </div>
-        <div className="grille">
-          {nouveautes.map((p) => <CarteProduit key={p.slug} p={p} couleurs={memeModele(produits, p)} />)}
-        </div>
-      </section>
-
-      <section className="section">
-        <div className="section-entete anim">
-          <h2>Les univers</h2>
-          <Link href="/boutique" className="lien-souligne">Tout voir →</Link>
-        </div>
-        <div className="univers">
-          {UNIVERS.map((u) => (
-            <Link key={u.titre} href={u.lien} className="univers-carte anim">
-              <span className="univers-photo"><img src={u.image} alt={u.titre} loading="lazy" /></span>
-              <span className="univers-titre">{u.titre} <span aria-hidden="true">→</span></span>
+        <div className="acc-rayons">
+          {rayons.map((r) => (
+            <Link key={r.titre} href={r.lien} className="acc-rayon">
+              <span className={`carte-image ${r.vedette.detoure ? "detouree" : ""}`}>
+                <Image src={r.vedette.detoure || r.vedette.images[0]} alt="" width={800} height={1000} sizes="(max-width: 900px) 50vw, 25vw" />
+              </span>
+              <strong>{r.titre}</strong>
+              <span className="note">{r.tarif}</span>
             </Link>
           ))}
         </div>
       </section>
 
-      {looks[0] && (
-        <section className="section">
-          <div className="section-entete anim">
-            <h2>Shop the look</h2>
-            <Link href="/lookbook" className="lien-souligne">Toutes mes idées d&apos;associations →</Link>
-          </div>
-          {offreNoelActive() && (
-            <p className="offre-ouverture anim">
-              À l&apos;occasion de l&apos;ouverture de la boutique Aubatifé, pour 2 produits achetés,
-              un foulard t&apos;est offert, jusqu&apos;à fin décembre.
-            </p>
-          )}
-          <div className="accueil-look anim">
-            <PhotoLook look={looks[0]} produits={produits} />
+      {look && (
+        <section className="section acc-tenue">
+          <PhotoLook look={{ ...look, image: looksDetoures[look.image] || look.image }} produits={produits} compact />
+          <div className="acc-tenue-texte">
+            <h2>{look.titre}</h2>
+            {look.description && <p>{look.description}</p>}
+            {offreNoelActive() && <p className="offre-ouverture">Pour 2 pièces achetées, je t&apos;offre un foulard, jusqu&apos;au 31 décembre.</p>}
+            <ul>
+              {tenue.map((p) => (
+                <li key={p.slug}>
+                  <Link href={`/boutique/${p.slug}`}>
+                    <Image src={p.detoure || p.images[0]} alt="" width={160} height={200} sizes="80px" />
+                    <strong>{p.nomComplet}</strong>
+                    <span>{prix(p.prix)}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <p className="acc-tenue-total">La tenue complète <strong>{prix(total)}</strong></p>
+            <Link href="/lookbook" className="bouton bouton-clair">Toutes mes idées d&apos;associations</Link>
           </div>
         </section>
       )}
 
-      <section className="histoire anim">
-        <img src="/ambiance/bloomers-collection.jpg" alt="Les bloomers en velours de l'atelier" loading="lazy" />
-        <div className="histoire-texte">
-          <p className="surtitre">L&apos;atelier</p>
-          <h2>Des couleurs d&apos;hiver, des matières qui durent</h2>
+      <section className="section acc-atelier">
+        <div>
+          <h2>Augustin, Baptiste, Timothée et Félix</h2>
           <p>
-            Olive, moutarde, brique, caramel… Je choisis des velours côtelés aux couleurs chaudes, faciles
-            à mélanger entre eux. Chaque pièce est coupée et cousue à la main, en petite quantité, pour
-            habiller les tout-petits sans rien gaspiller.
+            Aubatifé, ce sont les prénoms de mes quatre garçons. J&apos;ai commencé par les habiller eux, avec une machine
+            à coudre et quelques coupons. Aujourd&apos;hui, je coupe et je couds chaque pièce à la main, à ta commande,
+            dans mon atelier en France.
           </p>
           <Link href="/qui-suis-je" className="bouton bouton-clair">Découvrir l&apos;atelier</Link>
         </div>
+        <Image src="/detoures/bloomers-atelier.jpg" alt="Des bloomers en velours olive, caramel, taupe et brique avec leurs collants" width={900} height={760} sizes="(max-width: 900px) 100vw, 50vw" />
       </section>
 
-
-      <section className="newsletter anim">
-        <h2>La lettre de l&apos;atelier</h2>
-        <p>Les nouvelles couleurs, les ventes privées et les coulisses, une fois par mois.</p>
-        <NewsletterForm />
+      <section className="section acc-questions">
+        <h2>Tes questions</h2>
+        <div className="accordeons">
+          <details open><summary>Quand vais-je recevoir ma commande&nbsp;?</summary><p>Compte 1 à 2 semaines de fabrication, puis 2 à 4 jours de livraison en France.</p></details>
+          <details><summary>Comment choisir la bonne taille&nbsp;?</summary><p>Les tailles vont de 3 mois à 6 ans. Tu as les mesures exactes de ton enfant ? Choisis « Sur mesure » sur la fiche du produit.</p></details>
+          <details><summary>Et si ça ne va pas&nbsp;?</summary><p>Retour ou échange sous 14 jours, selon les <Link href="/cgv" className="lien-souligne">conditions de vente</Link>.</p></details>
+          <details><summary>Comment laver le velours côtelé&nbsp;?</summary><p>En machine à 30 °C, à l&apos;envers. Pas de sèche-linge, séchage à plat.</p></details>
+        </div>
       </section>
     </>
   );

@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import CarteProduit from "../components/CarteProduit";
-import { memeModele } from "@/lib/produits";
+import { memeModele, fondPastille } from "@/lib/produits";
 
 const normaliser = (s = "") => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 const SUGGESTIONS = ["Bloomer", "Pantalon baggy", "Collerette", "Chemise", "Foulard", "Trousse"];
@@ -22,7 +22,7 @@ export default function RechercheClient({ produits }) {
   // Couleurs proposées : une pastille par couleur présente dans la boutique
   const couleurs = useMemo(() => {
     const vues = new Map();
-    for (const p of produits) if (p.couleurLabel && !vues.has(p.couleurLabel)) vues.set(p.couleurLabel, p.couleurHex);
+    for (const p of produits) if (p.couleurLabel && !vues.has(p.couleurLabel)) vues.set(p.couleurLabel, fondPastille(p.couleur, p.couleurHex));
     return [...vues].slice(0, 16);
   }, [produits]);
   const nouveautes = useMemo(() => {

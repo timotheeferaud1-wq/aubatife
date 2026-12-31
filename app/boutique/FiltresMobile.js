@@ -7,7 +7,7 @@ import Link from "next/link";
 const TRIS = [["vedette", "En vedette"], ["nouveautes", "Nouveautés"], ["prix-asc", "Prix croissant"], ["prix-desc", "Prix décroissant"]];
 
 // Téléphone : un seul bouton « Filtrer et trier » qui ouvre une feuille depuis le bas de l'écran.
-export default function FiltresMobile({ couleurs, couleur, tri, liens, compte }) {
+export default function FiltresMobile({ couleurs, motifs = [], couleur, tri, liens, compte }) {
   const [ouvert, setOuvert] = useState(false);
   useEffect(() => { document.body.style.overflow = ouvert ? "hidden" : ""; return () => { document.body.style.overflow = ""; }; }, [ouvert]);
   const actifs = (couleur ? 1 : 0) + (tri && tri !== "vedette" ? 1 : 0);
@@ -21,14 +21,18 @@ export default function FiltresMobile({ couleurs, couleur, tri, liens, compte })
         <div className="feuille-fond" onClick={() => setOuvert(false)}>
           <div className="feuille" role="dialog" aria-label="Filtrer et trier" onClick={(e) => e.stopPropagation()}>
             <div className="feuille-tete"><strong>Filtrer et trier</strong><button type="button" aria-label="Fermer" onClick={() => setOuvert(false)}>×</button></div>
-            <p className="libelle">Couleur</p>
-            <div className="feuille-couleurs">
-              {couleurs.map((c) => (
-                <Link key={c.id} href={liens.couleur[c.id]} scroll={false} onClick={() => setOuvert(false)} className={couleur === c.id ? "actif" : ""}>
-                  <i style={{ background: c.hex }} />{c.label}
-                </Link>
-              ))}
-            </div>
+            {[["Couleur", couleurs], ["Motif", motifs]].map(([titre, liste]) => liste.length > 0 && (
+              <div key={titre}>
+                <p className="libelle">{titre}</p>
+                <div className="feuille-couleurs">
+                  {liste.map((c) => (
+                    <Link key={c.id} href={liens.couleur[c.id]} scroll={false} onClick={() => setOuvert(false)} className={couleur === c.id ? "actif" : ""}>
+                      <i style={{ background: c.fond }} />{c.label}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            ))}
             <p className="libelle">Trier par</p>
             <div className="feuille-tris">
               {TRIS.map(([v, l]) => (
