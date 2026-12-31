@@ -38,11 +38,10 @@ const RAYONS = [
   { titre: "Accessoires", lien: "/boutique?famille=accessoires", vedette: "felin-sauge", dedans: (p) => p.famille === "accessoires" },
 ];
 
-// La même tenue portée, en trois photos
+// La même tenue portée, en deux photos
 const PORTE_PHOTOS = [
-  ["/ambiance/petit-assis.jpg", "Un tout-petit assis par terre, en chemise rayée bleue et pantalon baggy taupe"],
-  ["/ambiance/petit-debout.jpg", "La même tenue vue de dos, debout contre un mur"],
-  ["/ambiance/petit-xylophone.jpg", "La même tenue vue du dessus, pendant qu'il joue du xylophone"],
+  ["/ambiance/flanelle-sourire.jpg", "Un bébé assis, tout sourire, en chemisette à carreaux et pantalon baggy terracotta"],
+  ["/ambiance/flanelle-bottes.jpg", "La même tenue vue du dessus, avec des bottes de pluie"],
 ];
 
 const court = (n) => (Number.isInteger(n) ? `${n} €` : prix(n));
@@ -58,7 +57,7 @@ export default async function Home() {
   }).filter((r) => r.vedette);
 
   // Photo portée : les deux pièces que l'on voit sur l'enfant
-  const porte = ["chemise-rayee-bleue", "ourle-taupe"].map((slug) => produits.find((p) => p.slug === slug)).filter(Boolean);
+  const porte = ["flanelle-carreaux", "ourle-terracotta"].map((slug) => produits.find((p) => p.slug === slug)).filter(Boolean);
 
   const look = looks[0];
   const tenue = look ? look.points.map((pt) => produits.find((p) => p.slug === pt.slug)).filter(Boolean).sort((a, b) => b.prix - a.prix) : [];

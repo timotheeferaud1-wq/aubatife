@@ -174,7 +174,7 @@ html:not(:has(.bo, .bo-connexion)) .pied-mention { padding: 0 3rem 1.6rem; backg
 
 @media (max-width: 900px) {
 html:not(:has(.bo, .bo-connexion)) .acc-ouverture { grid-template-columns: minmax(0, 1fr); padding: 0.8rem 1.2rem 0; }
-html:not(:has(.bo, .bo-connexion)) .acc-ouverture-photo { order: -1; max-width: none; }
+html:not(:has(.bo, .bo-connexion)) .acc-ouverture-photo { max-width: none; }
 html:not(:has(.bo, .bo-connexion)) .acc-porte { flex-direction: column; align-items: stretch; margin-bottom: 0.6rem; }
 html:not(:has(.bo, .bo-connexion)) .acc-porte p a { display: flex; justify-content: space-between; }
 html:not(:has(.bo, .bo-connexion)) .acc-rayons { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem 0.8rem; }
@@ -193,6 +193,10 @@ html:not(:has(.bo, .bo-connexion)) .ligne-achat { background: var(--fond); box-s
 html:not(:has(.bo, .bo-connexion)) .fiche-texte .fiche-rassurance { margin-top: 0; }
 }
 @media (max-width: 760px) {
+html:not(:has(.bo, .bo-connexion)) .acc-ouverture-texte { gap: 0.8rem; }
+html:not(:has(.bo, .bo-connexion)) .acc-ouverture h1 { font-size: 1.6rem; line-height: 1.15; }
+html:not(:has(.bo, .bo-connexion)) .acc-ouverture-texte .bouton { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1.3rem; font-size: 0.92rem; line-height: 1.2; }
+html:not(:has(.bo, .bo-connexion)) .acc-ouverture-texte .bouton-clair { display: none; }
 html:not(:has(.bo, .bo-connexion)) .barre-bilan { display: none; }
 html:not(:has(.bo, .bo-connexion)) .filtres a.actif { background: none; color: var(--kaki); border-bottom-color: var(--kaki); }
 html:not(:has(.bo, .bo-connexion)) .grille-boutique { margin: 0; }
