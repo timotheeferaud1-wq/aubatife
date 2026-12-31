@@ -5,6 +5,7 @@ import { prix } from "@/lib/produits";
 import { chargerProduits, chargerLooks } from "@/lib/catalogue";
 import { looksDetoures } from "@/lib/detoures";
 import PhotoLook from "./components/PhotoLook";
+import PrendreTout from "./components/PrendreTout";
 import { SITE } from "@/lib/site";
 
 export const revalidate = 60;
@@ -128,7 +129,10 @@ export default async function Home() {
               ))}
             </ul>
             <p className="acc-tenue-total">La tenue complète <strong>{prix(total)}</strong></p>
-            <Link href="/lookbook" className="bouton bouton-clair">Toutes mes idées d&apos;associations</Link>
+            <div className="actions">
+              <PrendreTout pieces={tenue} titre={look.titre} />
+              <Link href="/lookbook" className="bouton bouton-clair">Toutes mes idées d&apos;associations</Link>
+            </div>
           </div>
         </section>
       )}
@@ -143,7 +147,7 @@ export default async function Home() {
           </p>
           <Link href="/qui-suis-je" className="bouton bouton-clair">Découvrir l&apos;atelier</Link>
         </div>
-        <Image src="/detoures/bloomers-atelier.jpg" alt="Des bloomers en velours olive, caramel, taupe et brique avec leurs collants" width={900} height={760} sizes="(max-width: 900px) 100vw, 50vw" />
+        <Image className="acc-portraits" src="/detoures/portraits-garcons.webp" alt="Les portraits dessinés d'Augustin, Baptiste, Timothée et Félix, encadrés" width={1136} height={1476} sizes="(max-width: 900px) 100vw, 50vw" />
       </section>
 
       <section className="section acc-questions">

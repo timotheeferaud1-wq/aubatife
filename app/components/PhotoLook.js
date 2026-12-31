@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { prix } from "@/lib/produits";
 import EtiquetteProduit from "./EtiquetteProduit";
+import PrendreTout from "./PrendreTout";
 
 // Photo de look avec des points : on touche un vêtement, sa fiche s'ouvre, puis on va sur le produit.
 export default function PhotoLook({ look, produits, compact = false }) {
@@ -35,6 +36,7 @@ export default function PhotoLook({ look, produits, compact = false }) {
               <Link key={pt.slug} href={`/boutique/${pt.slug}`} className="lien-souligne">{pt.p.nomComplet} · {prix(pt.p.prix)}</Link>
             ))}
           </span>
+          <PrendreTout pieces={points.map((pt) => pt.p)} titre={look.titre} />
         </figcaption>
       )}
     </figure>
