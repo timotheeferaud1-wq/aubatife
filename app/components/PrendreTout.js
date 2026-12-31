@@ -10,7 +10,7 @@ import { dispo } from "./AjoutPanier";
 const taillesOk = (p) => p.tailles.filter((t) => dispo(p.stock, p.surCommande, t).ok);
 
 // « Je prends tout » : toute la tenue d'un coup, avec une taille à choisir pour chaque pièce.
-export default function PrendreTout({ pieces, titre }) {
+export default function PrendreTout({ pieces, titre, className = "bouton-plein" }) {
   const enVente = pieces.filter((p) => taillesOk(p).length > 0);
   const [ouvert, setOuvert] = useState(false);
   const [tailles, setTailles] = useState({});
@@ -62,7 +62,7 @@ export default function PrendreTout({ pieces, titre }) {
 
   return (
     <>
-      <button type="button" ref={declencheur} className="bouton bouton-plein prendre-tout" aria-haspopup="dialog" onClick={ouvrir}>
+      <button type="button" ref={declencheur} className={`bouton ${className} prendre-tout`} aria-haspopup="dialog" onClick={ouvrir}>
         Je prends tout · {prix(enVente.reduce((x, p) => x + p.prix, 0))}
       </button>
       {ouvert && createPortal(

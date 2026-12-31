@@ -5,6 +5,8 @@ import { prix } from "@/lib/produits";
 import { chargerProduits, chargerLooks } from "@/lib/catalogue";
 import { looksDetoures } from "@/lib/detoures";
 import PhotoLook from "./components/PhotoLook";
+import Diaporama from "./components/Diaporama";
+import { nomCourt } from "./components/CarteProduit";
 import PrendreTout from "./components/PrendreTout";
 import { SITE } from "@/lib/site";
 
@@ -74,8 +76,19 @@ export default async function Home() {
             <Link href="/lookbook" className="bouton bouton-clair">Voir les tenues</Link>
           </div>
         </div>
-        <Image className="acc-ouverture-photo" src="/detoures/accueil-tenues.jpg" alt="Trois tenues Aubatifé accrochées au mur, avec une guirlande lumineuse"
-          width={1600} height={1200} sizes="(max-width: 900px) 100vw, 60vw" quality={85} priority />
+        <div className="acc-ouverture-photo">
+          <Diaporama photos={PORTE_PHOTOS} />
+          {porte.length > 0 && (
+            <div className="acc-porte">
+              <p>
+                {porte.map((p) => (
+                  <Link key={p.slug} href={`/boutique/${p.slug}`}><span>{nomCourt(p)}</span> {prix(p.prix)}</Link>
+                ))}
+              </p>
+              <PrendreTout pieces={porte} titre="La tenue de la photo" className="bouton-clair" />
+            </div>
+          )}
+        </div>
       </section>
 
       <section className="section">
@@ -95,30 +108,6 @@ export default async function Home() {
           ))}
         </div>
       </section>
-
-      {porte.length > 0 && (
-        <section className="section acc-porte">
-          <div className="section-entete"><h2>Faits pour jouer</h2></div>
-          <div className="acc-porte-photos" tabIndex={0} role="group" aria-label="La tenue portée, en trois photos">
-            {PORTE_PHOTOS.map(([src, alt]) => (
-              <Image key={src} src={src} alt={alt} width={1080} height={1440} sizes="(max-width: 900px) 80vw, 33vw" />
-            ))}
-          </div>
-          <div className="acc-porte-pieces">
-            <ul>
-              {porte.map((p) => (
-                <li key={p.slug}>
-                  <Link href={`/boutique/${p.slug}`}>
-                    <Image src={p.detoure || p.images[0]} alt="" width={160} height={200} sizes="80px" />
-                    <span><strong>{p.nomComplet}</strong>{prix(p.prix)}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            <PrendreTout pieces={porte} titre="Faits pour jouer" />
-          </div>
-        </section>
-      )}
 
       {look && (
         <section className="section acc-tenue">

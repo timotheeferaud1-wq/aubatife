@@ -93,11 +93,24 @@ html:not(:has(.bo, .bo-connexion)) .volet { background: var(--fond); }
 html:not(:has(.bo, .bo-connexion)) .panier-recap { background: var(--lin); }
 
 /* Accueil */
-html:not(:has(.bo, .bo-connexion)) .acc-ouverture { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr); align-items: center; gap: 1rem; max-width: 1500px; margin: 0 auto; padding: 1.6rem 2.2rem 0 3rem; }
+html:not(:has(.bo, .bo-connexion)) .acc-ouverture { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 1rem; max-width: 1500px; margin: 0 auto; padding: 2rem 3rem 0; }
 html:not(:has(.bo, .bo-connexion)) .acc-ouverture-texte { display: flex; flex-direction: column; gap: 1.2rem; }
 html:not(:has(.bo, .bo-connexion)) .acc-ouverture h1 { font-size: clamp(2.6rem, 4.9vw, 4.4rem); line-height: 1.02; font-weight: 600; }
 html:not(:has(.bo, .bo-connexion)) .acc-ouverture-texte > p { font-size: 1.08rem; max-width: 28rem; }
-html:not(:has(.bo, .bo-connexion)) .acc-ouverture-photo { width: 100%; height: auto; }
+html:not(:has(.bo, .bo-connexion)) .acc-ouverture-photo { width: 100%; max-width: 580px; justify-self: end; }
+html:not(:has(.bo, .bo-connexion)) .diaporama { position: relative; aspect-ratio: 5 / 6; border-radius: 18px; overflow: hidden; background: var(--doux); }
+html:not(:has(.bo, .bo-connexion)) .diaporama img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1.2s ease; }
+html:not(:has(.bo, .bo-connexion)) .diaporama img.visible { opacity: 1; }
+html:not(:has(.bo, .bo-connexion)) .diaporama-commandes { position: absolute; right: 0.7rem; bottom: 0.7rem; display: flex; align-items: center; padding: 0 0.3rem; border-radius: 999px; background: rgba(46, 43, 36, 0.62); }
+html:not(:has(.bo, .bo-connexion)) .diaporama-commandes button { width: 28px; height: 36px; padding: 0; border: 0; display: grid; place-items: center; background: none; color: #ffffff; cursor: pointer; }
+html:not(:has(.bo, .bo-connexion)) .diaporama-commandes button.pause { width: 36px; }
+html:not(:has(.bo, .bo-connexion)) .diaporama-commandes i { width: 8px; height: 8px; border-radius: 50%; background: rgba(255, 255, 255, 0.55); }
+html:not(:has(.bo, .bo-connexion)) .diaporama-commandes .actif i { background: #ffffff; width: 18px; border-radius: 4px; }
+html:not(:has(.bo, .bo-connexion)) .diaporama-commandes button:focus-visible { outline: 2px solid #ffffff; outline-offset: -4px; border-radius: 999px; }
+html:not(:has(.bo, .bo-connexion)) .acc-porte { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem 1.2rem; margin-top: 0.8rem; }
+html:not(:has(.bo, .bo-connexion)) .acc-porte p { display: flex; flex-direction: column; gap: 0.2rem; margin: 0; line-height: 1.4; }
+html:not(:has(.bo, .bo-connexion)) .acc-porte p span { text-decoration: underline; text-underline-offset: 3px; font-weight: 600; margin-right: 0.3rem; }
+html:not(:has(.bo, .bo-connexion)) .acc-porte .prendre-tout { flex: none; }
 html:not(:has(.bo, .bo-connexion)) .section-entete h2, html:not(:has(.bo, .bo-connexion)) .acc-tenue h2, html:not(:has(.bo, .bo-connexion)) .acc-atelier h2, html:not(:has(.bo, .bo-connexion)) .acc-questions h2 { font-size: 2.4rem; font-weight: 600; }
 html:not(:has(.bo, .bo-connexion)) .acc-rayons { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.3rem; }
 html:not(:has(.bo, .bo-connexion)) .acc-rayon { display: flex; flex-direction: column; }
@@ -118,15 +131,6 @@ html:not(:has(.bo, .bo-connexion)) .acc-atelier { display: grid; grid-template-c
 html:not(:has(.bo, .bo-connexion)) .acc-atelier > div { display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; }
 html:not(:has(.bo, .bo-connexion)) .acc-atelier > img { width: 100%; height: auto; }
 html:not(:has(.bo, .bo-connexion)) .acc-atelier > img.acc-portraits { max-width: 460px; justify-self: center; }
-html:not(:has(.bo, .bo-connexion)) .acc-porte-photos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
-html:not(:has(.bo, .bo-connexion)) .acc-porte-photos img { width: 100%; height: auto; border-radius: 16px; }
-html:not(:has(.bo, .bo-connexion)) .acc-porte-pieces { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem 2rem; margin-top: 1.2rem; }
-html:not(:has(.bo, .bo-connexion)) .acc-porte-pieces ul { display: flex; flex-wrap: wrap; gap: 0.8rem 2.4rem; list-style: none; margin: 0; padding: 0; }
-html:not(:has(.bo, .bo-connexion)) .acc-porte-pieces li a { display: flex; align-items: center; gap: 0.9rem; }
-html:not(:has(.bo, .bo-connexion)) .acc-porte-pieces li img { width: 58px; height: 68px; object-fit: contain; flex: none; }
-html:not(:has(.bo, .bo-connexion)) .acc-porte-pieces li span { display: flex; flex-direction: column; line-height: 1.35; }
-html:not(:has(.bo, .bo-connexion)) .acc-porte-pieces li strong { font-weight: 600; }
-html:not(:has(.bo, .bo-connexion)) .acc-porte-pieces .prendre-tout { flex: none; }
 html:not(:has(.bo, .bo-connexion)) .photo-look figcaption .prendre-tout { align-self: flex-start; margin-top: 0.7rem; }
 html:not(:has(.bo, .bo-connexion)) .tenue-pieces { list-style: none; margin: 0; padding: 0; }
 html:not(:has(.bo, .bo-connexion)) .tenue-pieces li { padding: 0.9rem 0; border-top: 1px solid var(--filet); }
@@ -170,11 +174,7 @@ html:not(:has(.bo, .bo-connexion)) .pied-mention { padding: 0 3rem 1.6rem; backg
 
 @media (max-width: 900px) {
 html:not(:has(.bo, .bo-connexion)) .acc-ouverture { grid-template-columns: minmax(0, 1fr); padding: 0.8rem 1.2rem 0; }
-html:not(:has(.bo, .bo-connexion)) .acc-ouverture-photo { order: -1; }
-html:not(:has(.bo, .bo-connexion)) .acc-porte-photos { display: flex; gap: 0.7rem; margin: 0 -1.2rem; padding: 0 1.2rem; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 1.2rem; scrollbar-width: none; }
-html:not(:has(.bo, .bo-connexion)) .acc-porte-photos img { width: 78%; flex: none; scroll-snap-align: start; }
-html:not(:has(.bo, .bo-connexion)) .acc-porte-pieces { flex-direction: column; align-items: stretch; }
-html:not(:has(.bo, .bo-connexion)) .acc-porte-pieces ul { flex-direction: column; }
+html:not(:has(.bo, .bo-connexion)) .acc-ouverture-photo { order: -1; max-width: none; }
 html:not(:has(.bo, .bo-connexion)) .acc-rayons { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem 0.8rem; }
 html:not(:has(.bo, .bo-connexion)) .acc-tenue, html:not(:has(.bo, .bo-connexion)) .acc-atelier, html:not(:has(.bo, .bo-connexion)) .acc-questions { grid-template-columns: minmax(0, 1fr); gap: 1.6rem; }
 html:not(:has(.bo, .bo-connexion)) .acc-questions { padding-bottom: 3.5rem; }
