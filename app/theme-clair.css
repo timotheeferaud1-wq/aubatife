@@ -37,6 +37,8 @@ html:not(:has(.bo, .bo-connexion)) .compte-danger { border-top-color: var(--file
 html:not(:has(.bo, .bo-connexion)) .panier-offre { border-color: #a89f8c; }
 html:not(:has(.bo, .bo-connexion)) .panier-offre.gagnee { background: var(--lin); }
 html:not(:has(.bo, .bo-connexion)) .offre-ouverture { color: var(--accent); margin: 0; font-weight: 600; }
+html:not(:has(.bo, .bo-connexion)) .prix-offert { color: var(--accent); font-weight: 600; }
+html:not(:has(.bo, .bo-connexion)) s { opacity: 0.6; margin-right: 0.25rem; }
 
 /* Cartes produit : les vêtements détourés sont posés sur la page */
 html:not(:has(.bo, .bo-connexion)) .carte-image { background: var(--lin); }

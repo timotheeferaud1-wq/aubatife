@@ -7,6 +7,7 @@ import MannequinLook, { PEAUX, CHEVEUX, COIFFURES, APPARENCE_DEFAUT } from "../c
 import { SLOTS, proposerLook } from "@/lib/looks";
 import { prix, TAILLES } from "@/lib/produits";
 import { ajouterAuPanier } from "@/lib/panier";
+import { tarifTenue } from "@/lib/offre";
 
 export default function LookClient({ produits, lookInitial, profils = [] }) {
   const [mode, setMode] = useState(profils.length ? "photo" : "illustre");
@@ -30,7 +31,7 @@ export default function LookClient({ produits, lookInitial, profils = [] }) {
 
   const de = (famille) => produits.filter((p) => p.famille === famille);
   const pieces = SLOTS.map((s) => look[s.id]).filter(Boolean);
-  const total = pieces.reduce((s, p) => s + p.prix, 0);
+  const { total, offert } = tarifTenue(pieces);
 
   function changer(slot, sens) {
     const s = SLOTS.find((x) => x.id === slot);
@@ -132,7 +133,7 @@ export default function LookClient({ produits, lookInitial, profils = [] }) {
                   <span>
                     <span className="slot-label">{s.label}</span>
                     <span className="slot-nom">{p ? p.nomComplet : "Sans"}</span>
-                    {p && <span className="note">{prix(p.prix)}</span>}
+                    {p && <span className="note">{p.slug === offert ? "Offert" : prix(p.prix)}</span>}
                   </span>
                 </button>
                 <button className="slot-fleche" onClick={() => changer(s.id, 1)} aria-label={`${s.label} suivant`}>›</button>

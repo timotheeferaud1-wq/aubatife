@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import Link from "next/link";
 import { ajouterAuPanier } from "@/lib/panier";
 import { prix } from "@/lib/produits";
+import { tarifTenue } from "@/lib/offre";
 import { dispo } from "./AjoutPanier";
 
 const taillesOk = (p) => p.tailles.filter((t) => dispo(p.stock, p.surCommande, t).ok);
@@ -23,7 +24,7 @@ export default function PrendreTout({ pieces, titre, className = "bouton-plein" 
   const tailleDe = (p) => tailles[p.slug] || (p.tailles.length === 1 ? p.tailles[0] : null);
   const prises = enVente.filter((p) => !sans.includes(p.slug));
   const manque = prises.filter((p) => !tailleDe(p));
-  const total = prises.reduce((s, p) => s + p.prix, 0);
+  const { total, offert } = tarifTenue(prises);
 
   function ouvrir() { setAjoute(false); setEssai(false); setSans([]); setOuvert(true); }
   function fermer() { setOuvert(false); setTimeout(() => declencheur.current?.focus(), 30); }
@@ -63,7 +64,7 @@ export default function PrendreTout({ pieces, titre, className = "bouton-plein" 
   return (
     <>
       <button type="button" ref={declencheur} className={`bouton ${className} prendre-tout`} aria-haspopup="dialog" onClick={ouvrir}>
-        Je prends tout · {prix(enVente.reduce((x, p) => x + p.prix, 0))}
+        Je prends tout · {prix(tarifTenue(enVente).total)}
       </button>
       {ouvert && createPortal(
         <div className="volet-voile" onClick={(e) => e.target === e.currentTarget && fermer()}>
@@ -86,7 +87,7 @@ export default function PrendreTout({ pieces, titre, className = "bouton-plein" 
                       <img src={p.detoure || p.images[0]} alt="" loading="lazy" />
                       <div>
                         <strong>{p.nomComplet}</strong>
-                        <span>{prix(p.prix)}{ajoute || p.tailles.length === 1 ? ` · ${tailleDe(p)}` : ""}</span>
+                        <span>{p.slug === offert ? <><s>{prix(p.prix)}</s> <strong className="prix-offert">Offert</strong></> : prix(p.prix)}{ajoute || p.tailles.length === 1 ? ` · ${tailleDe(p)}` : ""}</span>
                       </div>
                       {!ajoute && (
                         <button type="button" className="volet-lien" aria-label={`${retiree ? "Remettre" : "Retirer"} ${p.nomComplet}`}

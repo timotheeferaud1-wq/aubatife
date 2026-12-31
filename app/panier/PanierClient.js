@@ -5,6 +5,7 @@ import Link from "next/link";
 import { lirePanier, ecrirePanier } from "@/lib/panier";
 import { prix } from "@/lib/produits";
 import { FRAIS_PORT, offreNoelActive } from "@/lib/site";
+import { indiceFoulardOffert } from "@/lib/offre";
 import { Connexion } from "@/app/compte/EspaceClient";
 import EnteteFenetre from "@/app/components/EnteteFenetre";
 
@@ -123,7 +124,9 @@ export default function PanierClient({ produits, paiementEnLigne = false }) {
   }
 
   const detail = lignes.map((l) => ({ ...l, p: produits.find((x) => x.slug === l.slug) })).filter((l) => l.p);
-  const sousTotal = detail.reduce((s, l) => s + l.p.prix * l.quantite, 0);
+  const iOffert = indiceFoulardOffert(detail.map((l) => ({ categorie: l.p.categorie, prix: l.p.prix, quantite: l.quantite })));
+  const aPayer = (l, i) => l.p.prix * (l.quantite - (i === iOffert ? 1 : 0));
+  const sousTotal = detail.reduce((s, l, i) => s + aPayer(l, i), 0);
   const total = Math.round((sousTotal + FRAIS_PORT) * 100) / 100;
   const maj = (cle) => (e) => setClient({ ...client, [cle]: e.target.value });
 
@@ -143,7 +146,9 @@ export default function PanierClient({ produits, paiementEnLigne = false }) {
             return (
               <p className={`panier-offre ${pieces >= 2 ? "gagnee" : ""}`}>
                 {pieces >= 2
-                  ? <>✶ <strong>Ton foulard est offert</strong> avec cette commande. Tu peux m&apos;indiquer ta couleur préférée dans le message.</>
+                  ? iOffert >= 0
+                    ? <>✶ <strong>Ton foulard est offert</strong> : il est déjà déduit du total.</>
+                    : <>✶ <strong>Ton foulard est offert</strong> avec cette commande. <Link href="/boutique?famille=accessoires&type=foulards" className="lien-souligne">Choisis-le ici</Link>, il passera à 0 € dans ton panier.</>
                   : <>✶ Ajoute <strong>encore 1 pièce</strong> et je t&apos;offre un foulard (jusqu&apos;au 31 décembre). <Link href="/boutique" className="lien-souligne">Voir la boutique</Link></>}
               </p>
             );
@@ -161,7 +166,9 @@ export default function PanierClient({ produits, paiementEnLigne = false }) {
                   <span>{l.quantite}</span>
                   <button onClick={() => changer(i, 1)} aria-label="Ajouter un">+</button>
                 </div>
-                <span>{prix(l.p.prix * l.quantite)}</span>
+                <span>{i === iOffert
+                  ? <><s>{prix(l.p.prix * l.quantite)}</s> <strong className="prix-offert">{l.quantite > 1 ? prix(aPayer(l, i)) : "Offert"}</strong></>
+                  : prix(l.p.prix * l.quantite)}</span>
               </li>
             ))}
           </ul>

@@ -6,6 +6,7 @@ import { stripeActif, creerSessionPaiement } from "@/lib/stripe";
 import { normaliserEmail, emailValide, trouverOuCreerClient, clientConnecte } from "@/lib/comptes";
 import { PHOTOS_RETIREES } from "@/lib/catalogue";
 import { FRAIS_PORT } from "@/lib/site";
+import { indiceFoulardOffert } from "@/lib/offre";
 
 const texte = (v, max) => String(v ?? "").trim().slice(0, max);
 const plusJours = (n) => new Date(Date.now() + n * 864e5).toLocaleDateString("sv-SE", { timeZone: "Europe/Paris" });
@@ -46,7 +47,7 @@ export async function POST(req) {
   // Les prix sont relus dans la base : le navigateur ne décide jamais du montant.
   const slugs = [...new Set(demandees.map((l) => String(l.slug)))];
   const { data: produits, error: errProduits } = await db
-    .from("produits").select("slug, nom, couleur_label, prix, tailles, stock, sur_commande, produit_images(url, role, ordre)").in("slug", slugs).eq("actif", true);
+    .from("produits").select("slug, nom, couleur_label, prix, categorie_id, tailles, stock, sur_commande, produit_images(url, role, ordre)").in("slug", slugs).eq("actif", true);
   if (errProduits) return NextResponse.json({ erreur: errProduits.message }, { status: 500 });
 
   const lignes = [];
@@ -62,6 +63,15 @@ export async function POST(req) {
     lignes.push({ slug: p.slug, nom: `${p.nom} ${p.couleur_label.toLowerCase()}`, taille: l.taille, quantite, prix_unitaire: Number(p.prix) });
   }
   if (!lignes.length) return NextResponse.json({ erreur: "Ces pièces ne sont plus disponibles." }, { status: 400 });
+
+  // Foulard offert dès 2 autres pièces : une unité passe à 0 €, sur sa propre ligne
+  const iOffert = indiceFoulardOffert(lignes.map((l) => ({
+    categorie: produits.find((p) => p.slug === l.slug).categorie_id, prix: l.prix_unitaire, quantite: l.quantite,
+  })));
+  if (iOffert >= 0) {
+    const l = lignes[iOffert];
+    lignes.splice(iOffert, 1, ...(l.quantite > 1 ? [{ ...l, quantite: l.quantite - 1 }] : []), { ...l, nom: `${l.nom} (offert)`, quantite: 1, prix_unitaire: 0 });
+  }
 
   const sousTotal = lignes.reduce((s, l) => s + l.prix_unitaire * l.quantite, 0);
   // Livraison ajoutée à chaque commande ; le total enregistré l'inclut (le détail se recalcule depuis les lignes)

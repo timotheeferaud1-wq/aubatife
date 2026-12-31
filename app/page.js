@@ -9,6 +9,7 @@ import Diaporama from "./components/Diaporama";
 import { nomCourt } from "./components/CarteProduit";
 import PrendreTout from "./components/PrendreTout";
 import { SITE } from "@/lib/site";
+import { tarifTenue } from "@/lib/offre";
 
 export const revalidate = 60;
 
@@ -61,7 +62,7 @@ export default async function Home() {
 
   const look = looks[0];
   const tenue = look ? look.points.map((pt) => produits.find((p) => p.slug === pt.slug)).filter(Boolean).sort((a, b) => b.prix - a.prix) : [];
-  const total = tenue.reduce((s, p) => s + p.prix, 0);
+  const { total, offert } = tarifTenue(tenue);
 
   return (
     <>
@@ -121,7 +122,7 @@ export default async function Home() {
                   <Link href={`/boutique/${p.slug}`}>
                     <Image src={p.detoure || p.images[0]} alt="" width={160} height={200} sizes="80px" />
                     <strong>{p.nomComplet}</strong>
-                    <span>{prix(p.prix)}</span>
+                    <span>{p.slug === offert ? <><s>{prix(p.prix)}</s> <strong className="prix-offert">Offert</strong></> : prix(p.prix)}</span>
                   </Link>
                 </li>
               ))}
