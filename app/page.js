@@ -36,6 +36,13 @@ const RAYONS = [
   { titre: "Accessoires", lien: "/boutique?famille=accessoires", vedette: "felin-sauge", dedans: (p) => p.famille === "accessoires" },
 ];
 
+// La même tenue portée, en trois photos
+const PORTE_PHOTOS = [
+  ["/ambiance/petit-assis.jpg", "Un tout-petit assis par terre, en chemise rayée bleue et pantalon baggy taupe"],
+  ["/ambiance/petit-debout.jpg", "La même tenue vue de dos, debout contre un mur"],
+  ["/ambiance/petit-xylophone.jpg", "La même tenue vue du dessus, pendant qu'il joue du xylophone"],
+];
+
 const court = (n) => (Number.isInteger(n) ? `${n} €` : prix(n));
 
 export default async function Home() {
@@ -90,23 +97,26 @@ export default async function Home() {
       </section>
 
       {porte.length > 0 && (
-        <section className="section acc-tenue acc-porte">
-          <div className="acc-tenue-texte">
-            <h2>Faits pour jouer</h2>
+        <section className="section acc-porte">
+          <div className="section-entete"><h2>Faits pour jouer</h2></div>
+          <div className="acc-porte-photos" tabIndex={0} role="group" aria-label="La tenue portée, en trois photos">
+            {PORTE_PHOTOS.map(([src, alt]) => (
+              <Image key={src} src={src} alt={alt} width={1080} height={1440} sizes="(max-width: 900px) 80vw, 33vw" />
+            ))}
+          </div>
+          <div className="acc-porte-pieces">
             <ul>
               {porte.map((p) => (
                 <li key={p.slug}>
                   <Link href={`/boutique/${p.slug}`}>
                     <Image src={p.detoure || p.images[0]} alt="" width={160} height={200} sizes="80px" />
-                    <strong>{p.nomComplet}</strong>
-                    <span>{prix(p.prix)}</span>
+                    <span><strong>{p.nomComplet}</strong>{prix(p.prix)}</span>
                   </Link>
                 </li>
               ))}
             </ul>
+            <PrendreTout pieces={porte} titre="Faits pour jouer" />
           </div>
-          <Image className="acc-porte-photo" src="/ambiance/petit-xylophone.jpg" alt="Un tout-petit assis par terre joue du xylophone, en chemise rayée bleue et pantalon baggy taupe"
-            width={1280} height={1600} sizes="(max-width: 900px) 100vw, 50vw" />
         </section>
       )}
 
