@@ -109,6 +109,9 @@ html:not(:has(.bo, .bo-connexion)) .diaporama-commandes button.pause { width: 36
 html:not(:has(.bo, .bo-connexion)) .diaporama-commandes i { width: 8px; height: 8px; border-radius: 50%; background: rgba(255, 255, 255, 0.55); }
 html:not(:has(.bo, .bo-connexion)) .diaporama-commandes .actif i { background: #ffffff; width: 18px; border-radius: 4px; }
 html:not(:has(.bo, .bo-connexion)) .diaporama-commandes button:focus-visible { outline: 2px solid #ffffff; outline-offset: -4px; border-radius: 999px; }
+html:not(:has(.bo, .bo-connexion)) .diaporama-legendes { display: grid; }
+html:not(:has(.bo, .bo-connexion)) .diaporama-legendes > div { grid-area: 1 / 1; visibility: hidden; }
+html:not(:has(.bo, .bo-connexion)) .diaporama-legendes > div.visible { visibility: visible; }
 html:not(:has(.bo, .bo-connexion)) .acc-porte { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem 1.2rem; margin-top: 0.8rem; }
 html:not(:has(.bo, .bo-connexion)) .acc-porte p { display: flex; flex-direction: column; gap: 0.2rem; margin: 0; line-height: 1.4; }
 html:not(:has(.bo, .bo-connexion)) .acc-porte p span { text-decoration: underline; text-underline-offset: 3px; font-weight: 600; margin-right: 0.3rem; }

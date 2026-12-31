@@ -39,10 +39,12 @@ const RAYONS = [
   { titre: "Accessoires", lien: "/boutique?famille=accessoires", vedette: "felin-sauge", dedans: (p) => p.famille === "accessoires" },
 ];
 
-// La même tenue portée, en deux photos
+// Photos portées : [image, description, pièces que l'on voit]. Une pièce masquée dans l'admin n'apparaît pas dans la légende.
+const FLANELLE = ["flanelle-carreaux", "ourle-terracotta"];
 const PORTE_PHOTOS = [
-  ["/ambiance/flanelle-sourire.jpg", "Un bébé assis, tout sourire, en chemisette à carreaux et pantalon baggy terracotta"],
-  ["/ambiance/flanelle-bottes.jpg", "La même tenue vue du dessus, avec des bottes de pluie"],
+  ["/ambiance/flanelle-sourire.jpg", "Un bébé assis, tout sourire, en chemisette à carreaux et pantalon baggy terracotta", FLANELLE],
+  ["/ambiance/rayures-olive-assis.jpg", "Le même bébé en chemise rayée bleue et pantalon baggy olive, la main à la bouche", ["chemise-rayee-bleue", "ourle-olive"]],
+  ["/ambiance/flanelle-bottes.jpg", "La tenue terracotta vue du dessus, avec des bottes de pluie", FLANELLE],
 ];
 
 const court = (n) => (Number.isInteger(n) ? `${n} €` : prix(n));
@@ -57,8 +59,20 @@ export default async function Home() {
     return { ...r, vedette, tarif: Math.max(...tarifs) === mini ? court(mini) : `Dès ${court(mini)}` };
   }).filter((r) => r.vedette);
 
-  // Photo portée : les deux pièces que l'on voit sur l'enfant
-  const porte = ["flanelle-carreaux", "ourle-terracotta"].map((slug) => produits.find((p) => p.slug === slug)).filter(Boolean);
+  // Sous chaque photo portée : les pièces que l'on voit sur l'enfant
+  const legendes = PORTE_PHOTOS.map(([src, , slugs]) => {
+    const porte = slugs.map((slug) => produits.find((p) => p.slug === slug)).filter(Boolean);
+    return porte.length > 0 && (
+      <div key={src} className="acc-porte">
+        <p>
+          {porte.map((p) => (
+            <Link key={p.slug} href={`/boutique/${p.slug}`}><span>{nomCourt(p)}</span> {prix(p.prix)}</Link>
+          ))}
+        </p>
+        <PrendreTout pieces={porte} titre="La tenue de la photo" className="bouton-clair" />
+      </div>
+    );
+  });
 
   const look = looks[0];
   const tenue = look ? look.points.map((pt) => produits.find((p) => p.slug === pt.slug)).filter(Boolean).sort((a, b) => b.prix - a.prix) : [];
@@ -77,17 +91,7 @@ export default async function Home() {
           </div>
         </div>
         <div className="acc-ouverture-photo">
-          <Diaporama photos={PORTE_PHOTOS} />
-          {porte.length > 0 && (
-            <div className="acc-porte">
-              <p>
-                {porte.map((p) => (
-                  <Link key={p.slug} href={`/boutique/${p.slug}`}><span>{nomCourt(p)}</span> {prix(p.prix)}</Link>
-                ))}
-              </p>
-              <PrendreTout pieces={porte} titre="La tenue de la photo" className="bouton-clair" />
-            </div>
-          )}
+          <Diaporama photos={PORTE_PHOTOS} legendes={legendes} />
         </div>
       </section>
 
