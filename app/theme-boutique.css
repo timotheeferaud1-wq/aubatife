@@ -104,15 +104,12 @@ html:not(:has(.bo, .bo-connexion)) .acc-tenue li strong { flex: 1; font-weight: 
 html:not(:has(.bo, .bo-connexion)) .acc-tenue-total { display: flex; justify-content: space-between; width: 100%; padding-top: 0.8rem; border-top: 1px solid var(--filet); }
 html:not(:has(.bo, .bo-connexion)) .acc-tenue-total strong { font-weight: 600; }
 
-/* Accueil : tous les looks défilent */
-html:not(:has(.bo, .bo-connexion)) .acc-looks-ouverture { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }
-html:not(:has(.bo, .bo-connexion)) .acc-looks-ouverture > img { width: 100%; height: auto; border-radius: 22px; }
-html:not(:has(.bo, .bo-connexion)) .looks-piste { display: flex; align-items: center; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
-html:not(:has(.bo, .bo-connexion)) .looks-piste::-webkit-scrollbar { display: none; }
-html:not(:has(.bo, .bo-connexion)) .looks-diapo { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; }
-html:not(:has(.bo, .bo-connexion)) .looks-commandes { display: flex; align-items: center; justify-content: center; gap: 0.5rem; margin-top: 1.2rem; }
-html:not(:has(.bo, .bo-connexion)) .looks-commandes span { min-width: 4.2rem; text-align: center; font-variant-numeric: tabular-nums; }
-html:not(:has(.bo, .bo-connexion)) .looks-commandes button { width: 44px; height: 44px; padding: 0; display: grid; place-items: center; border: 1px solid var(--filet); border-radius: 50%; background: none; color: inherit; font-size: 1.5rem; line-height: 1; cursor: pointer; }
+/* Accueil : le titre, la photo, puis tous les looks de haut en bas */
+html:not(:has(.bo, .bo-connexion)) .acc-looks { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4rem; }
+html:not(:has(.bo, .bo-connexion)) .acc-looks-ouverture { width: 100%; max-width: 1000px; margin: 0 auto; }
+html:not(:has(.bo, .bo-connexion)) .acc-looks-ouverture h2 { font-size: 2.4rem; font-weight: 600; }
+html:not(:has(.bo, .bo-connexion)) .acc-looks-ouverture p { margin: 0.4rem 0 1.4rem; }
+html:not(:has(.bo, .bo-connexion)) .acc-looks-ouverture img { display: block; width: 100%; height: auto; border-radius: 22px; }
 html:not(:has(.bo, .bo-connexion)) .acc-atelier { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3.5rem; align-items: center; }
 html:not(:has(.bo, .bo-connexion)) .acc-atelier > div { display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; }
 html:not(:has(.bo, .bo-connexion)) .acc-atelier > img { width: 100%; height: auto; }
@@ -161,11 +158,7 @@ html:not(:has(.bo, .bo-connexion)) .pied-mention { padding: 0 3rem 1.6rem; backg
 @media (max-width: 900px) {
 html:not(:has(.bo, .bo-connexion)) .acc-ouverture { grid-template-columns: minmax(0, 1fr); padding: 0.8rem 1.2rem 0; }
 html:not(:has(.bo, .bo-connexion)) .acc-ouverture-photo { max-width: none; }
-html:not(:has(.bo, .bo-connexion)) .looks-piste { align-items: flex-start; }
-html:not(:has(.bo, .bo-connexion)) .looks-defile { display: flex; flex-direction: column; }
-html:not(:has(.bo, .bo-connexion)) .looks-commandes { order: -1; margin: 0 0 1rem; }
-html:not(:has(.bo, .bo-connexion)) .looks-diapo:first-child { align-self: center; }
-html:not(:has(.bo, .bo-connexion)) .acc-looks-ouverture { grid-template-columns: minmax(0, 1fr); }
+html:not(:has(.bo, .bo-connexion)) .acc-looks-ouverture h2 { font-size: 2rem; }
 html:not(:has(.bo, .bo-connexion)) .acc-porte { flex-direction: column; align-items: stretch; margin-bottom: 0.6rem; }
 html:not(:has(.bo, .bo-connexion)) .acc-porte p a { display: flex; justify-content: space-between; }
 html:not(:has(.bo, .bo-connexion)) .acc-rayons { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem 0.8rem; }

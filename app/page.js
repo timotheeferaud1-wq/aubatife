@@ -5,7 +5,6 @@ import { prix } from "@/lib/produits";
 import { chargerProduits, chargerLooks } from "@/lib/catalogue";
 import PhotoLook from "./components/PhotoLook";
 import Diaporama from "./components/Diaporama";
-import DefileLooks from "./components/DefileLooks";
 import { nomCourt } from "./components/CarteProduit";
 import PrendreTout from "./components/PrendreTout";
 import { SITE } from "@/lib/site";
@@ -74,7 +73,7 @@ export default async function Home() {
     );
   });
 
-  // Tous les looks visibles, dans l'ordre de l'admin : le look n° 1 ouvre le défilé
+  // Tous les looks visibles, dans l'ordre de l'admin : ils se suivent de haut en bas
   const tenues = looks.map((look) => {
     const pieces = look.points.map((pt) => produits.find((p) => p.slug === pt.slug)).filter(Boolean).sort((a, b) => b.prix - a.prix);
     return { look, pieces, ...tarifTenue(pieces) };
@@ -117,42 +116,34 @@ export default async function Home() {
 
       {tenues.length > 0 && (
         <section className="section acc-looks">
-          <DefileLooks titres={["Mes idées de tenues", ...looks.map((l) => l.titre)]}>
-            <div className="acc-tenue acc-looks-ouverture">
-              <Image src="/ambiance/looks-ouverture.jpg" alt="Trois tenues accrochées au mur, entourées d'une guirlande lumineuse : blouse camel et bloomer écru, chemise à carreaux et pantalon rose, chemise rayée bleue et pantalon terracotta" width={1206} height={888} sizes="(max-width: 900px) 100vw, 60vw" />
+          <div className="acc-looks-ouverture">
+            <h2>Mes idées de tenues</h2>
+            <p>Touche un vêtement sur les photos pour le découvrir.</p>
+            <Image src="/ambiance/looks-ouverture.jpg" alt="Trois tenues accrochées au mur, entourées d'une guirlande lumineuse : blouse camel et bloomer écru, chemise à carreaux et pantalon rose, chemise rayée bleue et pantalon terracotta" width={1206} height={888} sizes="(max-width: 900px) 100vw, 1000px" />
+          </div>
+          {tenues.map(({ look, pieces, total, offert }) => (
+            <div key={look.id} className="acc-tenue">
+              <PhotoLook look={look} produits={produits} compact />
               <div className="acc-tenue-texte">
-                <h2>Mes idées de tenues</h2>
-                <p>Fais défiler les looks et touche un vêtement pour le découvrir.</p>
-                <Link href="/lookbook" className="bouton bouton-clair">Voir toutes les tenues</Link>
+                <h2>{look.titre}</h2>
+                {look.description && <p>{look.description}</p>}
+                {offreNoelActive() && <p className="offre-ouverture">Pour 2 pièces achetées, je t&apos;offre un foulard, jusqu&apos;au 31 décembre.</p>}
+                {pieces.length > 0 && <ul>
+                  {pieces.map((p) => (
+                    <li key={p.slug}>
+                      <Link href={`/boutique/${p.slug}`}>
+                        <Image src={p.detoure || p.images[0]} alt="" width={160} height={200} sizes="80px" />
+                        <strong>{p.nomComplet}</strong>
+                        <span>{p.slug === offert ? <><s>{prix(p.prix)}</s> <strong className="prix-offert">Offert</strong></> : prix(p.prix)}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>}
+                {pieces.length > 1 && <p className="acc-tenue-total">La tenue complète <strong>{prix(total)}</strong></p>}
+                <PrendreTout pieces={pieces} titre={look.titre} />
               </div>
             </div>
-            {tenues.map(({ look, pieces, total, offert }) => (
-              <div key={look.id} className="acc-tenue">
-                <PhotoLook look={look} produits={produits} compact />
-                <div className="acc-tenue-texte">
-                  <h2>{look.titre}</h2>
-                  {look.description && <p>{look.description}</p>}
-                  {offreNoelActive() && <p className="offre-ouverture">Pour 2 pièces achetées, je t&apos;offre un foulard, jusqu&apos;au 31 décembre.</p>}
-                  {pieces.length > 0 && <ul>
-                    {pieces.map((p) => (
-                      <li key={p.slug}>
-                        <Link href={`/boutique/${p.slug}`}>
-                          <Image src={p.detoure || p.images[0]} alt="" width={160} height={200} sizes="80px" />
-                          <strong>{p.nomComplet}</strong>
-                          <span>{p.slug === offert ? <><s>{prix(p.prix)}</s> <strong className="prix-offert">Offert</strong></> : prix(p.prix)}</span>
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>}
-                  {pieces.length > 1 && <p className="acc-tenue-total">La tenue complète <strong>{prix(total)}</strong></p>}
-                  <div className="actions">
-                    <PrendreTout pieces={pieces} titre={look.titre} />
-                    <Link href="/lookbook" className="bouton bouton-clair">Toutes mes idées d&apos;associations</Link>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </DefileLooks>
+          ))}
         </section>
       )}
 
