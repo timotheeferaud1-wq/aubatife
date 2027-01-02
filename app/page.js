@@ -3,7 +3,6 @@ import { offreNoelActive } from "@/lib/site";
 import Image from "next/image";
 import { prix } from "@/lib/produits";
 import { chargerProduits, chargerLooks } from "@/lib/catalogue";
-import { looksDetoures } from "@/lib/detoures";
 import PhotoLook from "./components/PhotoLook";
 import Diaporama from "./components/Diaporama";
 import { nomCourt } from "./components/CarteProduit";
@@ -115,7 +114,7 @@ export default async function Home() {
 
       {look && (
         <section className="section acc-tenue">
-          <PhotoLook look={{ ...look, image: looksDetoures[look.image] || look.image }} produits={produits} compact />
+          <PhotoLook look={look} produits={produits} compact />
           <div className="acc-tenue-texte">
             <h2>{look.titre}</h2>
             {look.description && <p>{look.description}</p>}

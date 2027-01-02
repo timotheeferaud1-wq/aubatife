@@ -1,98 +1,69 @@
 /* ============================================================
-   Thème clair (décembre 2026) : fond crème, kaki en signature, vêtements détourés.
+   Thème boutique (janvier 2027) : fond kaki profond, écriture blanche, produits posés sur des tuiles blanches.
    Chargé après globals.css. Le préfixe laisse l'espace atelier (/admin) intact.
    ============================================================ */
 /* variables */
-html:not(:has(.bo, .bo-connexion)) { --fond: #f9f6ef; --fond-voile: rgba(249, 246, 239, 0.94); --lin: #ebe5d8; --filet: #cfc7b6; --kaki: #484636; --encre: #3f332b; --rose-texte: #3f332b; --rose-titre: #484636; --rose-vif: #484636; --or-clair: #96502f; --or: #96502f; --gris: #6a5b50; --creme: #f1ece1; --doux: #ebe5d8; --sable: #cfc7b6; --accent: #96502f; --accent-fonce: #7a3f24; }
-html:not(:has(.bo, .bo-connexion)) body { background-color: var(--fond); color: var(--encre); }
+html:not(:has(.bo, .bo-connexion)) { --fond: #4a4637; --fond-voile: rgba(74, 70, 55, 0.94); --lin: #3d3a2d; --filet: rgba(255, 255, 255, 0.28); --tuile: #ffffff; }
+html:not(:has(.bo, .bo-connexion)) body { background-color: var(--fond); color: #ffffff; }
 html:not(:has(.bo, .bo-connexion)) h1, html:not(:has(.bo, .bo-connexion)) h2 { text-wrap: balance; }
-html:not(:has(.bo, .bo-connexion)) .surtitre { color: var(--accent); }
-html:not(:has(.bo, .bo-connexion)) .annonce { background: var(--kaki); color: #ffffff; }
-html:not(:has(.bo, .bo-connexion)) .bouton, html:not(:has(.bo, .bo-connexion)) .bouton-plein { background: var(--kaki); border-color: var(--kaki); color: #ffffff; }
-html:not(:has(.bo, .bo-connexion)) .bouton:hover, html:not(:has(.bo, .bo-connexion)) .bouton-plein:hover { background: #34321f; border-color: #34321f; color: #ffffff; }
-html:not(:has(.bo, .bo-connexion)) .bouton-clair { background: transparent; border-color: var(--kaki); color: var(--encre); }
-html:not(:has(.bo, .bo-connexion)) .bouton-clair:hover { background: var(--kaki); border-color: var(--kaki); color: #ffffff; }
 html:not(:has(.bo, .bo-connexion)) .bouton-danger { background: #9b2c2c; border-color: #9b2c2c; }
-html:not(:has(.bo, .bo-connexion)) .obligatoire { color: var(--accent); }
 html:not(:has(.bo, .bo-connexion)) .volet .obligatoire { color: #a8402d; }
-html:not(:has(.bo, .bo-connexion)) .ess-erreur { color: #a32d2d; font-weight: 600; }
-html:not(:has(.bo, .bo-connexion)) .merci-demande .merci-manuscrit { color: var(--accent); }
-html:not(:has(.bo, .bo-connexion)) .badge, html:not(:has(.bo, .bo-connexion)) .carte .badge, html:not(:has(.bo, .bo-connexion)) .carte-modele .badge { background: var(--accent); color: #ffffff; letter-spacing: 0.02em; text-transform: none; font-size: 0.75rem; font-weight: 600; border-radius: 999px; padding: 0.15rem 0.7rem; }
-html:not(:has(.bo, .bo-connexion)) .fiche-texte .badge.badge-inline { background: var(--accent); color: #ffffff; font-size: 0.78rem; letter-spacing: 0.02em; border-radius: 999px; padding: 0.2rem 0.8rem; text-transform: none; }
+html:not(:has(.bo, .bo-connexion)) .badge, html:not(:has(.bo, .bo-connexion)) .carte .badge, html:not(:has(.bo, .bo-connexion)) .carte-modele .badge { background: var(--kaki); color: #ffffff; letter-spacing: 0.02em; text-transform: none; font-size: 0.75rem; font-weight: 600; border-radius: 999px; padding: 0.15rem 0.7rem; }
+html:not(:has(.bo, .bo-connexion)) .fiche-texte .badge.badge-inline { background: var(--kaki); color: #ffffff; font-size: 0.78rem; letter-spacing: 0.02em; border-radius: 999px; padding: 0.2rem 0.8rem; text-transform: none; }
 
 /* En-tête */
-html:not(:has(.bo, .bo-connexion)) .entete, html:not(:has(.bo, .bo-connexion)) .entete.defile { background: rgba(249, 246, 239, 0.9); border-bottom: 1px solid var(--filet); box-shadow: none; }
-html:not(:has(.bo, .bo-connexion)) .icone-bouton:hover { background: rgba(72, 70, 54, 0.09); }
-html:not(:has(.bo, .bo-connexion)) .compteur-doux { background: #e3b9a4; color: var(--encre); }
-html:not(:has(.bo, .bo-connexion)) .tiroir-famille-nom { color: var(--kaki) !important; }
-html:not(:has(.bo, .bo-connexion)) .tiroir-types a { color: var(--gris) !important; }
+html:not(:has(.bo, .bo-connexion)) .entete, html:not(:has(.bo, .bo-connexion)) .entete.defile { background: var(--fond-voile); border-bottom: 1px solid var(--filet); box-shadow: none; }
 
 /* Champs */
-html:not(:has(.bo, .bo-connexion)) :is(input, select, textarea):not([type="checkbox"]):not([type="radio"]):not([type="range"]) { border-color: #a89f8c; }
-html:not(:has(.bo, .bo-connexion)) .formulaire input, html:not(:has(.bo, .bo-connexion)) .formulaire select, html:not(:has(.bo, .bo-connexion)) .formulaire textarea, html:not(:has(.bo, .bo-connexion)) .champ-recherche, html:not(:has(.bo, .bo-connexion)) .tri select { background: #fffdf9; color: var(--encre); }
-html:not(:has(.bo, .bo-connexion)) :is(input, select, textarea):focus-visible { outline-color: var(--kaki); }
-html:not(:has(.bo, .bo-connexion)) :is(a, button, summary):focus-visible { outline: 2px solid var(--kaki); outline-offset: 3px; }
-html:not(:has(.bo, .bo-connexion)) .compte-onglets button.actif { background: var(--kaki); color: #ffffff; }
+html:not(:has(.bo, .bo-connexion)) :is(a, button, summary):focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 html:not(:has(.bo, .bo-connexion)) .compte-danger { border-top-color: var(--filet); }
-html:not(:has(.bo, .bo-connexion)) .panier-offre { border-color: #a89f8c; }
-html:not(:has(.bo, .bo-connexion)) .panier-offre.gagnee { background: var(--lin); }
-html:not(:has(.bo, .bo-connexion)) .offre-ouverture { color: var(--accent); margin: 0; font-weight: 600; }
-html:not(:has(.bo, .bo-connexion)) .prix-offert { color: var(--accent); font-weight: 600; }
+html:not(:has(.bo, .bo-connexion)) .offre-ouverture { color: #ffffff; margin: 0; font-weight: 600; }
+html:not(:has(.bo, .bo-connexion)) .prix-offert { color: inherit; font-weight: 600; }
 html:not(:has(.bo, .bo-connexion)) s { opacity: 0.6; margin-right: 0.25rem; }
 
 /* Cartes produit : les vêtements détourés sont posés sur la page */
-html:not(:has(.bo, .bo-connexion)) .carte-image { background: var(--lin); }
-html:not(:has(.bo, .bo-connexion)) .carte-image.detouree { background: none; border-radius: 0; aspect-ratio: 1 / 1.1; overflow: visible; }
-html:not(:has(.bo, .bo-connexion)) .carte-image.detouree img { object-fit: contain; }
+html:not(:has(.bo, .bo-connexion)) .carte-image { background: var(--tuile); }
+html:not(:has(.bo, .bo-connexion)) .carte-image.detouree { background: var(--tuile); border-radius: 14px; aspect-ratio: 4 / 5; overflow: hidden; }
+html:not(:has(.bo, .bo-connexion)) .carte-image.detouree img { object-fit: contain; padding: 7%; }
 html:not(:has(.bo, .bo-connexion)) .carte:hover .carte-image.detouree img { transform: translateY(-4px); }
-html:not(:has(.bo, .bo-connexion)) .carte-titre { font-weight: 600; color: var(--encre); }
-html:not(:has(.bo, .bo-connexion)) .favori-carte, html:not(:has(.bo, .bo-connexion)) .carte .favori-carte, html:not(:has(.bo, .bo-connexion)) .carte-modele .favori-carte { background: rgba(249, 246, 239, 0.85); box-shadow: none; color: var(--encre); }
-html:not(:has(.bo, .bo-connexion)) .pastilles i, html:not(:has(.bo, .bo-connexion)) .pastilles-choix button { box-shadow: inset 0 0 0 1px rgba(63, 51, 43, 0.22); }
+html:not(:has(.bo, .bo-connexion)) .carte-titre { font-weight: 600; color: #ffffff; }
+html:not(:has(.bo, .bo-connexion)) .favori-carte, html:not(:has(.bo, .bo-connexion)) .carte .favori-carte, html:not(:has(.bo, .bo-connexion)) .carte-modele .favori-carte { background: rgba(255, 255, 255, 0.9); box-shadow: none; color: var(--encre); }
+html:not(:has(.bo, .bo-connexion)) .pastilles i, html:not(:has(.bo, .bo-connexion)) .pastilles-choix button { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45); }
 html:not(:has(.bo, .bo-connexion)) .pastilles-choix button { width: 24px; height: 24px; }
-html:not(:has(.bo, .bo-connexion)) .pastilles-choix button.actif { box-shadow: inset 0 0 0 1px rgba(63, 51, 43, 0.22), 0 0 0 2px var(--fond), 0 0 0 3.5px var(--kaki); }
+html:not(:has(.bo, .bo-connexion)) .pastilles-choix button.actif { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45), 0 0 0 2px var(--fond), 0 0 0 3.5px #ffffff; }
 html:not(:has(.bo, .bo-connexion)) .pastilles i { width: 16px; height: 16px; }
-html:not(:has(.bo, .bo-connexion)) .pastilles-grandes a { box-shadow: inset 0 0 0 1px rgba(63, 51, 43, 0.22); }
-html:not(:has(.bo, .bo-connexion)) .pastilles-grandes a.actif { box-shadow: 0 0 0 3px var(--fond), 0 0 0 5px var(--kaki); }
-html:not(:has(.bo, .bo-connexion)) .panier-image { background: none; }
+html:not(:has(.bo, .bo-connexion)) .pastilles-grandes a { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45); }
+html:not(:has(.bo, .bo-connexion)) .pastilles-grandes a.actif { box-shadow: 0 0 0 3px var(--fond), 0 0 0 5px #ffffff; }
+html:not(:has(.bo, .bo-connexion)) .panier-image { background: var(--tuile); }
 html:not(:has(.bo, .bo-connexion)) .panier-image img { object-fit: contain; }
 
 /* Boutique */
+html:not(:has(.bo, .bo-connexion)) .sous-filtres a.actif { border-bottom-color: #ffffff; }
 html:not(:has(.bo, .bo-connexion)) .filtres a { border-color: var(--filet); font-weight: 600; }
-html:not(:has(.bo, .bo-connexion)) .filtres a:hover { border-color: var(--kaki); }
-html:not(:has(.bo, .bo-connexion)) .filtres a.actif { background: var(--kaki); border-color: var(--kaki); color: #ffffff; }
+html:not(:has(.bo, .bo-connexion)) .filtres a:hover { border-color: #ffffff; }
+html:not(:has(.bo, .bo-connexion)) .filtres a.actif { background: #ffffff; border-color: #ffffff; color: var(--kaki); }
 html:not(:has(.bo, .bo-connexion)) .barre-outils { flex-direction: column; align-items: stretch; gap: 0.75rem; padding: 1.1rem 0; margin-bottom: 0; border-color: var(--filet); }
 html:not(:has(.bo, .bo-connexion)) .filtre-ligne { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.88rem; }
 html:not(:has(.bo, .bo-connexion)) .filtre-ligne > span { width: 4.4rem; font-weight: 600; }
 html:not(:has(.bo, .bo-connexion)) .puce { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 40px; padding: 0 0.95rem; border: 1px solid var(--filet); border-radius: 999px; }
-html:not(:has(.bo, .bo-connexion)) .puce:hover { border-color: var(--kaki); }
-html:not(:has(.bo, .bo-connexion)) .puce.actif { background: var(--kaki); border-color: var(--kaki); color: #ffffff; }
+html:not(:has(.bo, .bo-connexion)) .puce:hover { border-color: #ffffff; }
+html:not(:has(.bo, .bo-connexion)) .puce.actif { background: #ffffff; border-color: #ffffff; color: var(--kaki); }
 html:not(:has(.bo, .bo-connexion)) .puce-tissu { padding-left: 0.5rem; }
-html:not(:has(.bo, .bo-connexion)) .puce-tissu.actif { background: var(--lin); color: var(--encre); box-shadow: inset 0 0 0 1px var(--kaki); }
-html:not(:has(.bo, .bo-connexion)) .puce i { width: 24px; height: 24px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(63, 51, 43, 0.22); }
+html:not(:has(.bo, .bo-connexion)) .puce-tissu.actif { background: #ffffff; color: var(--kaki); }
+html:not(:has(.bo, .bo-connexion)) .puce i { width: 24px; height: 24px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45); }
 html:not(:has(.bo, .bo-connexion)) .barre-bilan { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin: 0.9rem 0 1.4rem; font-size: 0.92rem; }
 html:not(:has(.bo, .bo-connexion)) .barre-bilan .lien-souligne { margin-left: 1rem; font-weight: 600; }
 html:not(:has(.bo, .bo-connexion)) .grille-boutique { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.6rem 1.6rem; }
 html:not(:has(.bo, .bo-connexion)) .filtres-mobile { border-color: var(--filet); }
-html:not(:has(.bo, .bo-connexion)) .filtres-mobile-compte { background: var(--kaki); color: #ffffff; }
-html:not(:has(.bo, .bo-connexion)) .feuille-tete button { background: rgba(72, 70, 54, 0.09); }
-html:not(:has(.bo, .bo-connexion)) .feuille-couleurs a.actif { border-color: var(--kaki); }
-html:not(:has(.bo, .bo-connexion)) .feuille-couleurs i { box-shadow: inset 0 0 0 1px rgba(63, 51, 43, 0.22); }
-html:not(:has(.bo, .bo-connexion)) .feuille-tris a.actif { background: var(--kaki); border-color: var(--kaki); color: #ffffff; }
+html:not(:has(.bo, .bo-connexion)) .feuille-couleurs i { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45); }
 
 /* Fiche produit */
-html:not(:has(.bo, .bo-connexion)) .galerie-principale.detouree { background: none; border-radius: 0; }
-html:not(:has(.bo, .bo-connexion)) .galerie-principale.detouree img { object-fit: contain; }
-html:not(:has(.bo, .bo-connexion)) .galerie-vignettes button { background: none; }
-html:not(:has(.bo, .bo-connexion)) .choix-taille { border-color: #a89f8c; background: #fffdf9; color: var(--encre); }
-html:not(:has(.bo, .bo-connexion)) .choix-taille:hover { border-color: var(--kaki); background: #ffffff; }
-html:not(:has(.bo, .bo-connexion)) .choix-taille.erreur { border-color: #a32d2d; }
-html:not(:has(.bo, .bo-connexion)) .choix-taille:focus-visible { outline-color: var(--kaki); }
+html:not(:has(.bo, .bo-connexion)) .galerie-principale.detouree { background: var(--tuile); }
+html:not(:has(.bo, .bo-connexion)) .galerie-principale.detouree img { object-fit: contain; padding: 6%; }
+html:not(:has(.bo, .bo-connexion)) .galerie-vignettes button { background: var(--tuile); }
+html:not(:has(.bo, .bo-connexion)) .galerie-vignettes button.actif { border-color: #ffffff; outline: 2px solid var(--kaki); }
 html:not(:has(.bo, .bo-connexion)) .fiche-rassurance { list-style: none; display: grid; gap: 0.3rem; padding: 0.95rem 1.2rem; border-radius: 14px; background: var(--lin); font-size: 0.9rem; }
 html:not(:has(.bo, .bo-connexion)) .fiche-rassurance strong { font-weight: 600; }
-html:not(:has(.bo, .bo-connexion)) .fiche-texte .accordeons { background: none; padding: 0; border-radius: 0; border-top: 1px solid var(--filet); }
-html:not(:has(.bo, .bo-connexion)) .fiche-texte .accordeons details, html:not(:has(.bo, .bo-connexion)) .fiche-texte .accordeons details:last-child { border-bottom: 1px solid var(--filet) !important; }
-html:not(:has(.bo, .bo-connexion)) .volet { background: var(--fond); }
-html:not(:has(.bo, .bo-connexion)) .panier-recap { background: var(--lin); }
 
 /* Accueil */
 html:not(:has(.bo, .bo-connexion)) .acc-ouverture { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 1rem; max-width: 1500px; margin: 0 auto; padding: 2rem 3rem 0; }
@@ -123,12 +94,12 @@ html:not(:has(.bo, .bo-connexion)) .acc-rayon .carte-image { display: block; mar
 html:not(:has(.bo, .bo-connexion)) .acc-rayon:hover img { transform: translateY(-4px); }
 html:not(:has(.bo, .bo-connexion)) .acc-rayon strong { font-weight: 600; font-size: 1.05rem; }
 html:not(:has(.bo, .bo-connexion)) .acc-tenue { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3.5rem; align-items: center; }
-html:not(:has(.bo, .bo-connexion)) .acc-tenue .photo-look-cadre { background: none; border-radius: 0; }
+html:not(:has(.bo, .bo-connexion)) .acc-tenue .photo-look-cadre { background: none; }
 html:not(:has(.bo, .bo-connexion)) .acc-tenue .photo-look { max-width: 520px; width: 100%; justify-self: center; margin: 0; }
 html:not(:has(.bo, .bo-connexion)) .acc-tenue-texte { display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; }
 html:not(:has(.bo, .bo-connexion)) .acc-tenue ul { list-style: none; width: 100%; }
 html:not(:has(.bo, .bo-connexion)) .acc-tenue li a { display: flex; align-items: center; gap: 1rem; padding: 0.6rem 0; border-top: 1px solid var(--filet); }
-html:not(:has(.bo, .bo-connexion)) .acc-tenue li img { width: 62px; height: 72px; object-fit: contain; flex: none; }
+html:not(:has(.bo, .bo-connexion)) .acc-tenue li img { width: 62px; height: 72px; object-fit: contain; flex: none; padding: 4px; border-radius: 8px; background: var(--tuile); }
 html:not(:has(.bo, .bo-connexion)) .acc-tenue li strong { flex: 1; font-weight: 600; line-height: 1.3; }
 html:not(:has(.bo, .bo-connexion)) .acc-tenue-total { display: flex; justify-content: space-between; width: 100%; padding-top: 0.8rem; border-top: 1px solid var(--filet); }
 html:not(:has(.bo, .bo-connexion)) .acc-tenue-total strong { font-weight: 600; }
@@ -159,17 +130,17 @@ html:not(:has(.bo, .bo-connexion)) .acc-questions { display: grid; grid-template
 html:not(:has(.bo, .bo-connexion)) .acc-questions .accordeons, html:not(:has(.bo, .bo-connexion)) .acc-questions .accordeons details { border-color: var(--filet); }
 
 /* Pied de page */
-html:not(:has(.bo, .bo-connexion)) .pied { background: none; color: var(--encre); border: 0; padding: 0; text-align: left; font-size: 0.92rem; }
+html:not(:has(.bo, .bo-connexion)) .pied { background: none; color: #ffffff; border: 0; padding: 0; text-align: left; font-size: 0.92rem; }
 html:not(:has(.bo, .bo-connexion)) .pied-reassurance { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.4rem; padding: 2.2rem 3rem; background: var(--lin); text-align: center; line-height: 1.4; }
 html:not(:has(.bo, .bo-connexion)) .pied-reassurance li { display: flex; flex-direction: column; align-items: center; }
-html:not(:has(.bo, .bo-connexion)) .pied-reassurance svg { color: var(--accent); margin-bottom: 0.35rem; }
+html:not(:has(.bo, .bo-connexion)) .pied-reassurance svg { color: #ffffff; margin-bottom: 0.35rem; }
 html:not(:has(.bo, .bo-connexion)) .pied-reassurance strong { font-weight: 600; font-size: 1rem; }
 html:not(:has(.bo, .bo-connexion)) .pied-bas { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2rem 4rem; padding: 2.8rem 3rem 1.6rem; background: var(--kaki); color: #ffffff; }
 html:not(:has(.bo, .bo-connexion)) .pied-lettre { flex: 1 1 320px; max-width: 480px; }
 html:not(:has(.bo, .bo-connexion)) .pied-lettre h2 { color: #ffffff; font-size: 1.8rem; font-weight: 600; }
 html:not(:has(.bo, .bo-connexion)) .pied-lettre p { margin: 0.4rem 0 0.9rem; color: #ffffff; }
 html:not(:has(.bo, .bo-connexion)) .pied .newsletter-form { justify-content: flex-start; }
-html:not(:has(.bo, .bo-connexion)) .pied .newsletter-form input { flex: 1 1 200px; min-width: 0; padding: 0.7rem 1.1rem; background: var(--fond); border-color: var(--fond); color: var(--encre); }
+html:not(:has(.bo, .bo-connexion)) .pied .newsletter-form input { flex: 1 1 200px; min-width: 0; padding: 0.7rem 1.1rem; background: #ffffff; border-color: #ffffff; color: var(--encre); }
 html:not(:has(.bo, .bo-connexion)) .pied .newsletter-form .bouton { background: transparent; border-color: #ffffff; color: #ffffff; padding: 0.7rem 1.4rem; }
 html:not(:has(.bo, .bo-connexion)) .pied .newsletter-form .bouton:hover { background: #ffffff; color: var(--kaki); }
 html:not(:has(.bo, .bo-connexion)) .pied nav { display: grid; grid-template-columns: repeat(2, auto); align-content: start; justify-content: start; gap: 0.5rem 2.6rem; margin: 0; }
@@ -191,10 +162,9 @@ html:not(:has(.bo, .bo-connexion)) .pied-reassurance { grid-template-columns: re
 html:not(:has(.bo, .bo-connexion)) .pied-bas { padding: 2.2rem 1.2rem 1.4rem; }
 html:not(:has(.bo, .bo-connexion)) .pied-mention { padding: 0 1.2rem 1.4rem; }
 html:not(:has(.bo, .bo-connexion)) .grille-boutique { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.8rem 0.8rem; }
-html:not(:has(.bo, .bo-connexion)) .galerie-defile img.detouree { object-fit: contain; background: none; }
-html:not(:has(.bo, .bo-connexion)) .galerie-points button { background: rgba(72, 70, 54, 0.28); box-shadow: none; }
+html:not(:has(.bo, .bo-connexion)) .galerie-defile img.detouree { object-fit: contain; background: var(--tuile); padding: 6%; }
+html:not(:has(.bo, .bo-connexion)) .galerie-points button { background: rgba(54, 51, 42, 0.35); box-shadow: none; }
 html:not(:has(.bo, .bo-connexion)) .galerie-points button.actif { background: var(--kaki); }
-html:not(:has(.bo, .bo-connexion)) .ligne-achat { background: var(--fond); box-shadow: 0 -10px 26px -20px rgba(63, 51, 43, 0.5); border-top-color: var(--filet); }
 html:not(:has(.bo, .bo-connexion)) .fiche-texte .fiche-rassurance { margin-top: 0; }
 }
 @media (max-width: 760px) {
@@ -203,7 +173,7 @@ html:not(:has(.bo, .bo-connexion)) .acc-ouverture h1 { font-size: 1.6rem; line-h
 html:not(:has(.bo, .bo-connexion)) .acc-ouverture-texte .bouton { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1.3rem; font-size: 0.92rem; line-height: 1.2; }
 html:not(:has(.bo, .bo-connexion)) .acc-ouverture-texte .bouton-clair { display: none; }
 html:not(:has(.bo, .bo-connexion)) .barre-bilan { display: none; }
-html:not(:has(.bo, .bo-connexion)) .filtres a.actif { background: none; color: var(--kaki); border-bottom-color: var(--kaki); }
+html:not(:has(.bo, .bo-connexion)) .filtres a.actif { background: none; color: #ffffff; border-bottom-color: #ffffff; }
 html:not(:has(.bo, .bo-connexion)) .grille-boutique { margin: 0; }
 html:not(:has(.bo, .bo-connexion)) .carte-modele .carte-titre, html:not(:has(.bo, .bo-connexion)) .carte .carte-titre { font-size: 0.95rem; }
 html:not(:has(.bo, .bo-connexion)) .carte-modele .carte-prix, html:not(:has(.bo, .bo-connexion)) .carte .carte-prix { font-size: 0.92rem; font-weight: 600; }
