@@ -4,6 +4,7 @@ import Image from "next/image";
 import { prix } from "@/lib/produits";
 import { chargerProduits, chargerLooks } from "@/lib/catalogue";
 import PhotoLook from "./components/PhotoLook";
+import DefileLooks from "./components/DefileLooks";
 import Diaporama from "./components/Diaporama";
 import { nomCourt } from "./components/CarteProduit";
 import PrendreTout from "./components/PrendreTout";
@@ -93,6 +94,8 @@ export default async function Home() {
           <Diaporama photos={PORTE_PHOTOS} legendes={legendes} />
         </div>
       </section>
+
+      {looks.length > 0 && <DefileLooks looks={looks} produits={produits.filter((p) => looks.some((l) => l.points.some((pt) => pt.slug === p.slug)))} />}
 
       <section className="section">
         <div className="section-entete">

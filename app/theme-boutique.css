@@ -182,3 +182,22 @@ html:not(:has(.bo, .bo-connexion)) .pastilles-choix { gap: 8px; }
 html:not(:has(.bo, .bo-connexion)) .pastilles-choix button { width: 20px; height: 20px; }
 html:not(:has(.bo, .bo-connexion)) .badge, html:not(:has(.bo, .bo-connexion)) .carte .badge, html:not(:has(.bo, .bo-connexion)) .carte-modele .badge { font-size: 0.72rem; }
 }
+
+/* Accueil : looks qui défilent */
+html:not(:has(.bo, .bo-connexion)) .defile-actions { display: flex; align-items: center; gap: 0.6rem; }
+html:not(:has(.bo, .bo-connexion)) .defile-actions .lien-souligne { margin-right: 0.6rem; }
+html:not(:has(.bo, .bo-connexion)) .defile-actions button { width: 44px; height: 44px; border: 1.5px solid #ffffff; border-radius: 50%; background: none; color: #ffffff; font-size: 1.5rem; line-height: 1; cursor: pointer; }
+html:not(:has(.bo, .bo-connexion)) .defile-actions button:hover { background: #ffffff; color: var(--kaki); }
+html:not(:has(.bo, .bo-connexion)) .defile-rail { --h: 420px; list-style: none; display: flex; gap: 1.2rem; overflow-x: auto; scroll-snap-type: x proximity; padding: 4px 4px 1rem; margin: -4px; scroll-padding: 0 4px; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.4) transparent; }
+html:not(:has(.bo, .bo-connexion)) .defile-rail li { flex: 0 0 auto; width: calc(var(--h) * 825 / 1024); scroll-snap-align: start; display: flex; flex-direction: column; align-items: flex-start; gap: 0.7rem; }
+html:not(:has(.bo, .bo-connexion)) .defile-rail .photo-look { width: 100%; margin: 0; }
+html:not(:has(.bo, .bo-connexion)) .defile-rail li.defile-ouverture { width: calc(var(--h) * 4 / 3); }
+html:not(:has(.bo, .bo-connexion)) .defile-ouverture img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 22px; }
+html:not(:has(.bo, .bo-connexion)) .defile-rail li > strong { font-family: var(--titre); font-size: 1.3rem; font-weight: 600; line-height: 1.2; }
+html:not(:has(.bo, .bo-connexion)) .defile-rail .prendre-tout { padding: 0.65rem 1.1rem; font-size: 0.88rem; }
+@media (max-width: 900px) {
+html:not(:has(.bo, .bo-connexion)) .defile-actions button { display: none; }
+html:not(:has(.bo, .bo-connexion)) .defile-actions .lien-souligne { margin-right: 0; }
+html:not(:has(.bo, .bo-connexion)) .defile-rail { --h: 66vw; gap: 0.8rem; margin: 0 -1.2rem; padding: 0 1.2rem 0.6rem; scroll-padding: 0 1.2rem; scrollbar-width: none; }
+html:not(:has(.bo, .bo-connexion)) .defile-rail li.defile-ouverture { width: 82vw; }
+}
